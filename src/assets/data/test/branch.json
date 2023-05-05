@@ -1,0 +1,137 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature",
+      "properties": {
+        "br_r": 0.001279876821728532,
+        "rate_a": 17,
+        "shift": 0,
+        "pt": -9.03514503037978,
+        "br_x": 0.012113119919930748,
+        "g_to": 0,
+        "g_fr": 0,
+        "b_fr": 0,
+        "f_bus": 4437,
+        "br_status": 1,
+        "t_bus": 5464,
+        "b_to": 0,
+        "index": 4304,
+        "qf": 0,
+        "angmin": -1.0471975511965976,
+        "angmax": 1.0471975511965976,
+        "transformer": false,
+        "qt": 0,
+        "tap": 1,
+        "pf": 9.03514503037978
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [ [ [
+          [14.787598, 45.344424],
+          [14.139404, 45.759859]
+        ]]
+        ]
+      }
+    },
+    { "type": "Feature",
+      "properties": {
+        "br_r": 0.0016130782662105263,
+        "rate_a": 17,
+        "shift": 0,
+        "pt": -9.79376681155128,
+        "br_x": 0.015266633590921052,
+        "g_to": 0,
+        "g_fr": 0,
+        "b_fr": 0,
+        "f_bus": 4075,
+        "br_status": 1,
+        "t_bus": 4104,
+        "b_to": 0,
+        "index": 3935,
+        "qf": 0,
+        "angmin": -1.0471975511965976,
+        "angmax": 1.0471975511965976,
+        "transformer": false,
+        "qt": 0,
+        "tap": 1,
+        "pf": 9.79376681155128
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [ [ [
+          [23.302002, 47.746711],
+          [22.785645, 48.429201]
+        ]]
+        ]
+      }
+    },
+    { "type": "Feature",
+      "properties": {
+        "br_r": 0.004298473631714876,
+        "rate_a": 4.9,
+        "shift": 0,
+        "pt": 0.08994273109752626,
+        "br_x": 0.024562706466942148,
+        "g_to": 0,
+        "g_fr": 0,
+        "b_fr": 0,
+        "f_bus": 4890,
+        "br_status": 1,
+        "t_bus": 4904,
+        "b_to": 0,
+        "index": 5422,
+        "qf": 0,
+        "angmin": -1.0471975511965976,
+        "angmax": 1.0471975511965976,
+        "transformer": false,
+        "qt": 0,
+        "tap": 1,
+        "pf": -0.08994273109752626
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [ [ [
+          [3.405762,
+            49.674738],
+          [  2.966309,
+            49.674738]
+        ]]
+        ]
+      }
+    },
+    { "type": "Feature",
+      "properties": {
+        "br_r": 0.00034858191979501385,
+        "rate_a": 17,
+        "shift": 0,
+        "pt": 0.33748940498042046,
+        "br_x": 0.0032990788837742382,
+        "g_to": 0,
+        "g_fr": 0,
+        "b_fr": 0,
+        "f_bus": 5053,
+        "br_status": 1,
+        "t_bus": 6951,
+        "b_to": 0,
+        "index": 5734,
+        "qf": 0,
+        "angmin": -1.0471975511965976,
+        "angmax": 1.0471975511965976,
+        "transformer": false,
+        "qt": 0,
+        "tap": 1,
+        "pf": -0.33748940498042046
+      },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [ [ [
+          [3.72436500000001,
+            48.085419],
+          [  3.56979699528977,
+            47.9598457410931]
+        ]]
+        ]
+      }
+    }
+  ]
+}
