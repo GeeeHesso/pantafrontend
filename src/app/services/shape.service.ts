@@ -52,8 +52,8 @@ export class ShapeService {
           style: () => ({
             weight: 2,
             opacity: 1,
-            //color: 'grey',
-            color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
+            color: 'grey',
+            //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
           })
         });
         /*if (data.branch[b].index == 4519){
