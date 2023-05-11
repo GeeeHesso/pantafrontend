@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as L from 'leaflet';
 import { PopupService } from './popup.service';
-import {Icon} from "leaflet";
+import {Browser} from "leaflet";
 import {Pantagruel} from "../models/pantagruel";
 
 @Injectable({
@@ -21,7 +21,7 @@ export class MarkerService {
         //radius: (MarkerService.scaledRadius(data.bus[b].population, maxPopulation))
         radius: 0.5
       });
-      circle.setStyle({fillColor: 'grey', color: 'grey', fillOpacity: 1, opacity: 1});
+      circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1});
       circle.bindPopup(this.popupService.makeBusPopup(data.bus[b]));
       circle.addTo(map);
     })
@@ -45,18 +45,26 @@ export class MarkerService {
     Object.keys(data.gen).forEach(g => {
       const lon = data.bus[data.gen[g].gen_bus].coord[0];
       const lat = data.bus[data.gen[g].gen_bus].coord[1];
-      const size = 5;
+      const size = 10;
       //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
+
+      const svgIcon = L.divIcon({
+        html: this._constructIcon(data.gen[g].category),
+        className: "svg-icon",
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, 0],
+      });
       let icon = L.marker([lat, lon], {
-        icon:
-          new Icon({
+        icon: svgIcon
+          /*new Icon({
             iconSize: [size, size],
             iconAnchor: [size / 2, size / 2],
             popupAnchor: [0, 0],
             iconUrl: 'assets/icon/squareBlack.svg'
             //iconUrl: this._getIconUrlByType(data.gen[g].type)
             //iconUrl: this._getIconUrlByPercent(data.gen[g].pg, data.gen[g].pmax)
-          })
+          })*/
       });
       /*if (data.bus[data.gen[g].gen_bus].index == 4519){
         icon = L.marker([lat, lon], {
@@ -82,6 +90,28 @@ export class MarkerService {
     return radius + 3; // increase global size
   }
 
+  private _constructIcon(category: string){
+    let color = "Yellow";
+    if (category == "C")
+      color = "Sienna"
+    if (category == "F")
+      color = "DimGrey"
+    if (category == "G")
+      color = "Orange"
+    if (category == "H")
+      color = "Blue"
+    if (category == "N")
+      color = "Red"
+    if (category == "O")
+      color = "MediumOrchid"
+    if (category == "R")
+      color = "Green"
+    if (category == "X")
+      color = "Black"
+    return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 936V216h720v720H120Z" fill="`+ color +`"></path>
+        </svg>`
+  }
   private _getIconUrlByPercent(pg: number, pmax: number){
     if (pg == 0){
       return 'assets/icon/squareBlack.svg'
@@ -106,29 +136,5 @@ export class MarkerService {
       return 'assets/icon/squareDarkOrange.svg'
     }
       return 'assets/icon/squareRed.svg'
-
-  }
-
-  private _getIconUrlByType(genType: string) {
-    if (genType.includes('hydro') || genType.includes('Hydro'))
-      return 'assets/icon/squareBlue.svg'
-    if (genType.includes('fossil')
-      || genType.includes('coal')
-      || genType.includes('Coal')
-      || genType.includes('Oil')) {
-      return 'assets/icon/squareBrown.svg'
-    }
-    if (genType.includes('nuclear')) {
-      return 'assets/icon/squareYellow.svg'
-    }
-    if (genType.includes('Gas')) {
-      return 'assets/icon/squarePink.svg'
-    }
-    if (genType.includes('biomass') || genType.includes('Biomass'))
-      return 'assets/icon/squareGreen.svg'
-    if (genType.includes('other'))
-      return 'assets/icon/squareBlack.svg'
-
-    return 'assets/icon/squareRed.svg'
   }
 }
