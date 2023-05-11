@@ -61,10 +61,12 @@ export class MarkerService {
       //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
 
       let html: any;
-      if (data.gen[g].pg/data.gen[g].pmax*100 < 95){
-        html = this._halfSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
-      } else {
+      if (data.gen[g].pg/data.gen[g].pmax*100 > 99){
         html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+      } else if (data.gen[g].pg/data.gen[g].pmax*100 < 6){
+        html = this._emptySquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+      } else {
+        html = this._halfSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
       }
       const svgIcon = L.divIcon({
         html: html,
@@ -123,6 +125,7 @@ export class MarkerService {
     return color;
   }
 
+
   private _fullSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
@@ -135,5 +138,13 @@ export class MarkerService {
     return `<svg height="10" width="10" xmlns="http://www.w3.org/2000/svg">
         <path d="M 0 0 l 0 150 l 150 -150 l 0 150" fill="`+ color +`"></path>
         </svg>`
+  }
+
+  private _emptySquare(gen: Gen, bus: Bus){
+    const color = this._getColorOfGen(gen, bus);
+    return `<svg width="10" height="10">
+  <rect  width="10" height="10"
+              style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1" />
+</svg>`
   }
 }
