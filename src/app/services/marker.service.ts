@@ -74,9 +74,9 @@ export class MarkerService {
   }
 
   static scaledRadius(val: number, maxVal: number): number {
-    let radius = (val / maxVal) * 8; // increase difference
-    if (radius < 0.1){ // set a min
-      radius = 0.1;
+    let radius = (val / maxVal) * 10; // increase difference
+    if (radius < 0.01){ // set a min
+      radius = 0.01;
     }
     return radius + 3; // increase global size
   }

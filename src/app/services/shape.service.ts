@@ -36,6 +36,18 @@ export class ShapeService {
       return "black"
   }
 
+  getWidth(val: number): number {
+    console.log(val)
+    let width = val/4; // increase difference
+    if (width < 2){ // set a min
+      width = 2;
+    }
+    if (width > 5){ // set a min
+      width = 5;
+    }
+    return width; // increase global size
+  }
+
   drawBranch(map: L.Map, data: any): void {
       Object.keys(data.branch).forEach(b => {
         data.branch.properties = data.branch[b]
@@ -50,7 +62,7 @@ export class ShapeService {
         }
         let branchLayer = L.geoJSON(data.branch, {
           style: () => ({
-            weight: 2,
+            weight: this.getWidth(data.branch.properties.rate_a),
             opacity: 1,
             color: 'grey',
             //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),

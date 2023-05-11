@@ -59,12 +59,12 @@ export class MapComponent implements AfterViewInit {
      this._getAPI().subscribe({
        next: data => {
          console.log('Work with API data!');
-         //this._drawOnMap(data, this._getMaxPopulation(data.bus) );
+         this._drawOnMap(data, this._getMaxPopulation(data.bus) );
        },
        error: error => {
          console.error('There was an error with API, work with local data!', error);
          this._getJSON().subscribe(data => {
-           //this._drawOnMap(data, this._getMaxPopulation(data.bus));
+           this._drawOnMap(data, this._getMaxPopulation(data.bus));
          })
        }
      })
@@ -83,9 +83,9 @@ export class MapComponent implements AfterViewInit {
 
   private _drawOnMap(data: any, maxPopulation: number): void {
     this.shapeService.drawBranch(this._map, data)
-    this.markerService.drawBus(this._map, data, maxPopulation)
-    this.markerService.drawLoad(this._map, data, maxPopulation)
-    this.markerService.drawGen(this._map, data, maxPopulation)
+    //this.markerService.drawBus(this._map, data, maxPopulation)
+    //this.markerService.drawLoad(this._map, data, maxPopulation)
+    //this.markerService.drawGen(this._map, data, maxPopulation)
   }
 
 }
