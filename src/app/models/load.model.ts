@@ -2,11 +2,12 @@ import {Bus} from "./bus.model";
 
 export class Load {
 
-  constructor(public index: number,
-              public load_bus: number,
-              public pd: number,
-              public qd: number,
+  constructor(
               public status: number,
+              public load_bus: number,
+              public qd: number,
+              public index: number,
+              public pd: number,
               public bus?: Bus) {
 
   }
