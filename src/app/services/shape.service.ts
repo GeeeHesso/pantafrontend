@@ -1,16 +1,22 @@
 import { Injectable } from '@angular/core';
 import {PopupService} from "./popup.service";
 import * as L from "leaflet";
+import {inactiveColor} from "../models/global";
+import {Branch} from "../models/branch.model";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ShapeService {
+  private _basePF!: number;
   constructor(
     private popupService: PopupService
   ) { }
 
-  drawBranch(map: L.Map, data: any): void {
+  drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
+    this._basePF = this._getBasePf(minLoad, maxLoad)
+    console.log("Min load of branches: " + minLoad)
+    console.log("Max load of branches: " + maxLoad)
     Object.keys(data.branch).forEach(b => {
       data.branch.properties = data.branch[b]
       data.branch.type = "Feature";
@@ -23,48 +29,69 @@ export class ShapeService {
         ]
       }
 
-      let color = 'grey';
-      if (data.branch[b].br_status == 0)
-        color = 'lime'
-
-      let branchLayer = L.geoJSON(data.branch, {
-        style: () => ({
-          weight: 3,
-          //weight: this._getWidth(data.branch.properties.rate_a),
-          opacity: 1,
-          color: color,
-          //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
-        })
-      });
-      branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
-      map.addLayer(branchLayer);
+      const load = (Math.abs(data.branch[b].pf)/data.branch[b].rate_a);
+      // Style of branch
+        let branchLayer = L.geoJSON(data.branch, {
+          style: () => ({
+            weight: 3,
+            //weight: this._getWidth(data.branch.properties.rate_a),
+            opacity: 1,
+            color: this._getColorOfBranch(data.branch[b], load, maxLoad),
+            //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
+          })
+        });
+        branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
+        map.addLayer(branchLayer);
     })
   }
 
-  private _getColor(pf: number, rate_a: number){
-    const percent = pf/rate_a * 100;
-    if (percent < 10){
-      return "blue"
+  private _getBasePf(min: number, max: number){
+    return max - min;
+  }
+
+  private _getColorOfBranch(branch: Branch, load: number, maxPf: number) {
+    // Inactive branches
+    if (branch.br_status == 0) {
+      console.log("Inactive branch: " + branch.index)
+      return inactiveColor
     }
-    if (percent < 30){
-      return "DodgerBlue"
+
+    const percentage = load / maxPf * 100;
+    let r = 255;
+    let g = 255;
+    let b = 255;
+
+    if (percentage == 50){
+      r = 0;
+      b = 0;
     }
-    if (percent < 40){
-      return "Green"
+    if (percentage < 50) {
+      r = 0;
+      if (percentage < 25){
+        g = percentage/25*255
+      } else {
+        b = 255-((percentage-25)/25*255)
+        //console.log("percentage:" + percentage + " " +Math.round(r) + " " + Math.round(g) + " " + Math.round(b))
+      }
+    } else {
+      b = 0;
+      if (percentage < 75){
+        r = (percentage-50)/25*255
+      } else {
+        g = 255-((percentage-75)/25*255)
+        //console.log("percentage:" + percentage + " " +Math.round(r) + " " + Math.round(g) + " " + Math.round(b))
+      }
     }
-    if (percent < 60){
-      return "LimeGreen"
-    }
-    if (percent < 70){
-      return "Gold"
-    }
-    if (percent < 80){
-      return "darkorange"
-    }
-    if (percent < 90){
-      return "red"
-    }
-      return "black"
+    return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b));
+  }
+
+  private componentToHex(c: number) {
+    let hex = c.toString(16);
+    return hex.length == 1 ? "0" + hex : hex;
+  }
+
+  private rgbToHex(r: number, g: number, b: number) {
+    return "#" + this.componentToHex(r) + this.componentToHex(g) + this.componentToHex(b);
   }
 
   private _getWidth(val: number): number {
