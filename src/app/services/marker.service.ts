@@ -60,8 +60,14 @@ export class MarkerService {
       const size = 10;
       //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
 
+      let html: any;
+      if (data.gen[g].pg/data.gen[g].pmax*100 < 95){
+        html = this._halfSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+      } else {
+        html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+      }
       const svgIcon = L.divIcon({
-        html: this._constructIcon(data.gen[g], data.bus[data.gen[g].gen_bus]),
+        html: html,
         className: "svg-icon",
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
@@ -91,7 +97,7 @@ export class MarkerService {
     return radius + 3; // increase global size
   }
 
-  private _constructIcon(gen: Gen, bus: Bus){
+  private _getColorOfGen(gen: Gen, bus: Bus){
     let color = "Yellow"; //TODO: define color
     if (bus.status == 0) {
       console.log("Inactive bus: " + bus.index)
@@ -113,33 +119,21 @@ export class MarkerService {
       color = "Green"
     else if  (gen.category == "X")
       color = "Black"
+
+    return color;
+  }
+
+  private _fullSquare(gen: Gen, bus: Bus){
+    const color = this._getColorOfGen(gen, bus);
     return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
         <path d="M120 936V216h720v720H120Z" fill="`+ color +`"></path>
         </svg>`
   }
-  private _getIconUrlByPercent(pg: number, pmax: number){
-    if (pg == 0){
-      return 'assets/icon/squareBlack.svg'
-    }
-    const percent = pg/pmax * 100;
-    if (percent < 50){
-      return 'assets/icon/squareBlue.svg'
-    }
-    if (percent < 60){
-      return 'assets/icon/squareDodgerBlue.svg'
-    }
-    if (percent < 70){
-      return 'assets/icon/squareGreen.svg'
-    }
-    if (percent < 80){
-      return 'assets/icon/squareLimeGreen.svg'
-    }
-    if (percent < 90){
-      return 'assets/icon/squareGold.svg'
-    }
-    if (percent < 99){
-      return 'assets/icon/squareDarkOrange.svg'
-    }
-      return 'assets/icon/squareRed.svg'
+
+  private _halfSquare(gen: Gen, bus: Bus){
+    const color = this._getColorOfGen(gen, bus);
+    return `<svg height="10" width="10" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 0 0 l 0 150 l 150 -150 l 0 150" fill="`+ color +`"></path>
+        </svg>`
   }
 }
