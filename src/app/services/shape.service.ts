@@ -10,6 +10,32 @@ export class ShapeService {
     private popupService: PopupService
   ) { }
 
+  drawBranch(map: L.Map, data: any): void {
+    Object.keys(data.branch).forEach(b => {
+      data.branch.properties = data.branch[b]
+      data.branch.type = "Feature";
+      data.branch.geometry = {
+        "type": "MultiPolygon",
+        "coordinates": [[[
+          data.bus[data.branch[b].f_bus].coord,
+          data.bus[data.branch[b].t_bus].coord
+        ]]
+        ]
+      }
+      let branchLayer = L.geoJSON(data.branch, {
+        style: () => ({
+          weight: 3,
+          //weight: this._getWidth(data.branch.properties.rate_a),
+          opacity: 1,
+          color: 'grey',
+          //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
+        })
+      });
+      branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
+      map.addLayer(branchLayer);
+    })
+  }
+
   private _getColor(pf: number, rate_a: number){
     const percent = pf/rate_a * 100;
     if (percent < 10){
@@ -36,7 +62,7 @@ export class ShapeService {
       return "black"
   }
 
-  getWidth(val: number): number {
+  private _getWidth(val: number): number {
     console.log(val)
     let width = val/4; // increase difference
     if (width < 2){ // set a min
@@ -46,41 +72,5 @@ export class ShapeService {
       width = 5;
     }
     return width; // increase global size
-  }
-
-  drawBranch(map: L.Map, data: any): void {
-      Object.keys(data.branch).forEach(b => {
-        data.branch.properties = data.branch[b]
-        data.branch.type = "Feature";
-        data.branch.geometry = {
-          "type": "MultiPolygon",
-          "coordinates": [[[
-            data.bus[data.branch[b].f_bus].coord,
-            data.bus[data.branch[b].t_bus].coord
-          ]]
-          ]
-        }
-        let branchLayer = L.geoJSON(data.branch, {
-          style: () => ({
-            weight: this.getWidth(data.branch.properties.rate_a),
-            opacity: 1,
-            color: 'grey',
-            //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
-          })
-        });
-        /*if (data.branch[b].index == 4519){
-          branchLayer = L.geoJSON(data.branch, {
-            style: () => ({
-              weight: 2,
-              opacity: 1,
-              color: 'darkorange',
-              //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
-            })
-          });
-        }*/
-
-        branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
-        map.addLayer(branchLayer);
-      })
   }
 }
