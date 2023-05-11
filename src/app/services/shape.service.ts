@@ -22,12 +22,17 @@ export class ShapeService {
         ]]
         ]
       }
+
+      let color = 'grey';
+      if (data.branch[b].br_status == 0)
+        color = 'lime'
+
       let branchLayer = L.geoJSON(data.branch, {
         style: () => ({
           weight: 3,
           //weight: this._getWidth(data.branch.properties.rate_a),
           opacity: 1,
-          color: 'grey',
+          color: color,
           //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
         })
       });

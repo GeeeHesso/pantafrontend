@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import * as L from 'leaflet';
 import { PopupService } from './popup.service';
-import {Browser} from "leaflet";
 import {Pantagruel} from "../models/pantagruel";
+import {inactiveColor} from "../models/global";
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +21,12 @@ export class MarkerService {
         //radius: (MarkerService.scaledRadius(data.bus[b].population, maxPopulation))
         radius: 0.5
       });
+
+      if (data.bus[b].status == 0)
+        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1});
+      else
       circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1});
+
       circle.bindPopup(this.popupService.makeBusPopup(data.bus[b]));
       circle.addTo(map);
     })
@@ -35,7 +40,12 @@ export class MarkerService {
         radius: 5
         //radius: (this._getRadius(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
-      circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5});
+
+      if (data.bus[data.load[l].load_bus].status == 0)
+        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5});
+      else
+        circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5});
+
       circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
       circle.addTo(map);
     })
@@ -49,7 +59,7 @@ export class MarkerService {
       //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
 
       const svgIcon = L.divIcon({
-        html: this._constructIcon(data.gen[g].category),
+        html: this._constructIcon(data.gen[g].category, data.bus[data.gen[g].gen_bus].status),
         className: "svg-icon",
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
@@ -90,23 +100,25 @@ export class MarkerService {
     return radius + 3; // increase global size
   }
 
-  private _constructIcon(category: string){
-    let color = "Yellow";
-    if (category == "C")
+  private _constructIcon(category: string, status: number){
+    let color = "Yellow"; //TODO: define color
+    if (status == 0)
+      color = inactiveColor;
+    else if (category == "C")
       color = "Sienna"
-    if (category == "F")
+    else if (category == "F")
       color = "DimGrey"
-    if (category == "G")
+    else if  (category == "G")
       color = "Orange"
-    if (category == "H")
+    else if  (category == "H")
       color = "Blue"
-    if (category == "N")
+    else if  (category == "N")
       color = "Red"
-    if (category == "O")
+    else if  (category == "O")
       color = "MediumOrchid"
-    if (category == "R")
+    else if  (category == "R")
       color = "Green"
-    if (category == "X")
+    else if  (category == "X")
       color = "Black"
     return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
         <path d="M120 936V216h720v720H120Z" fill="`+ color +`"></path>
