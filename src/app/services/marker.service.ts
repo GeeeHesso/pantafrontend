@@ -32,7 +32,8 @@ export class MarkerService {
       const lon = data.bus[data.load[l].load_bus].coord[0];
       const lat = data.bus[data.load[l].load_bus].coord[1];
       const circle = L.circleMarker([lat, lon], {
-        radius: (MarkerService.scaledRadius(data.bus[data.load[l].load_bus].population, maxPopulation))+3
+        radius: 5
+        //radius: (this._getRadius(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
       circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5});
       circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
@@ -44,8 +45,8 @@ export class MarkerService {
     Object.keys(data.gen).forEach(g => {
       const lon = data.bus[data.gen[g].gen_bus].coord[0];
       const lat = data.bus[data.gen[g].gen_bus].coord[1];
-
-      const size = MarkerService.scaledRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
+      const size = 5;
+      //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
       let icon = L.marker([lat, lon], {
         icon:
           new Icon({
@@ -73,7 +74,7 @@ export class MarkerService {
     })
   }
 
-  static scaledRadius(val: number, maxVal: number): number {
+  private _getRadius(val: number, maxVal: number): number {
     let radius = (val / maxVal) * 10; // increase difference
     if (radius < 0.01){ // set a min
       radius = 0.01;
