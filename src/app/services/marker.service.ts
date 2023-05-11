@@ -3,6 +3,8 @@ import * as L from 'leaflet';
 import { PopupService } from './popup.service';
 import {Pantagruel} from "../models/pantagruel";
 import {inactiveColor} from "../models/global";
+import {Gen} from "../models/gen.model";
+import {Bus} from "../models/bus.model";
 
 @Injectable({
   providedIn: 'root'
@@ -59,7 +61,7 @@ export class MarkerService {
       //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
 
       const svgIcon = L.divIcon({
-        html: this._constructIcon(data.gen[g].category, data.bus[data.gen[g].gen_bus].status),
+        html: this._constructIcon(data.gen[g], data.bus[data.gen[g].gen_bus]),
         className: "svg-icon",
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
@@ -76,17 +78,6 @@ export class MarkerService {
             //iconUrl: this._getIconUrlByPercent(data.gen[g].pg, data.gen[g].pmax)
           })*/
       });
-      /*if (data.bus[data.gen[g].gen_bus].index == 4519){
-        icon = L.marker([lat, lon], {
-          icon:
-            new Icon({
-              iconSize: [size, size],
-              iconAnchor: [size / 2, size / 2],
-              popupAnchor: [0, 0],
-              iconUrl: 'assets/icon/squareDarkOrange.svg'
-            })
-        });
-      }*/
       icon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
       icon.addTo(map);
     })
@@ -100,25 +91,27 @@ export class MarkerService {
     return radius + 3; // increase global size
   }
 
-  private _constructIcon(category: string, status: number){
+  private _constructIcon(gen: Gen, bus: Bus){
     let color = "Yellow"; //TODO: define color
-    if (status == 0)
+    if (bus.status == 0) {
+      console.log("Inactive bus: " + bus.index)
       color = inactiveColor;
-    else if (category == "C")
+    }
+    else if (gen.category == "C")
       color = "Sienna"
-    else if (category == "F")
+    else if (gen.category == "F")
       color = "DimGrey"
-    else if  (category == "G")
+    else if  (gen.category == "G")
       color = "Orange"
-    else if  (category == "H")
+    else if  (gen.category == "H")
       color = "Blue"
-    else if  (category == "N")
+    else if  (gen.category == "N")
       color = "Red"
-    else if  (category == "O")
+    else if  (gen.category == "O")
       color = "MediumOrchid"
-    else if  (category == "R")
+    else if  (gen.category == "R")
       color = "Green"
-    else if  (category == "X")
+    else if  (gen.category == "X")
       color = "Black"
     return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
         <path d="M120 936V216h720v720H120Z" fill="`+ color +`"></path>
