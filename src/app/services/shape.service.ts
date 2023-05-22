@@ -33,11 +33,9 @@ export class ShapeService {
       // Style of branch
         let branchLayer = L.geoJSON(data.branch, {
           style: () => ({
-            weight: 3,
-            //weight: this._getWidth(data.branch.properties.rate_a),
+            weight: this._getWidth(data.branch.properties.rate_a),
             opacity: 1,
             color: this._getColorOfBranch(data.branch[b], load, maxLoad),
-            //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
           })
         });
         branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
