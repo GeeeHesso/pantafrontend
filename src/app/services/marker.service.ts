@@ -10,7 +10,7 @@ import {Bus} from "../models/bus.model";
   providedIn: 'root'
 })
 export class MarkerService {
-  private _sizeGen = sizeGen;
+  private _sizeGen = sizeGen
   constructor(
     private popupService: PopupService
   ) {
@@ -19,34 +19,34 @@ export class MarkerService {
 
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach(b => {
-      const lon = data.bus[b].coord[0];
-      const lat = data.bus[b].coord[1];
+      const lon = data.bus[b].coord[0]
+      const lat = data.bus[b].coord[1]
       const circle = L.circleMarker([lat, lon], {
         radius: 0.5
       });
 
       if (data.bus[b].status == 0)
-        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1});
+        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1})
       else
-      circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1});
+      circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1})
 
-      //circle.bindPopup(this.popupService.makeBusPopup(data.bus[b]));
-      circle.addTo(map);
+      //circle.bindPopup(this.popupService.drawPopup(data.bus[b]))
+      circle.addTo(map)
     })
   }
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
     Object.keys(data.load).forEach(l => {
-      const lon = data.bus[data.load[l].load_bus].coord[0];
-      const lat = data.bus[data.load[l].load_bus].coord[1];
+      const lon = data.bus[data.load[l].load_bus].coord[0]
+      const lat = data.bus[data.load[l].load_bus].coord[1]
       const circle = L.circleMarker([lat, lon], {
         radius: (this._getSizeProportionalMax(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
 
       if (data.bus[data.load[l].load_bus].status == 0)
-        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5});
+        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5})
       else
-        circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5});
+        circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
 
       //circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
       circle.addTo(map);
@@ -55,17 +55,17 @@ export class MarkerService {
 
   drawGen(map: L.Map, data: any, maxProduction: number): void {
     Object.keys(data.gen).forEach(g => {
-      const lon = data.bus[data.gen[g].gen_bus].coord[0];
-      const lat = data.bus[data.gen[g].gen_bus].coord[1];
-      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, maxProduction)+3;
+      const lon = data.bus[data.gen[g].gen_bus].coord[0]
+      const lat = data.bus[data.gen[g].gen_bus].coord[1]
+      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, maxProduction)+3
 
       let html: any;
       if (data.gen[g].pg/data.gen[g].pmax*100 > 99){
-        html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+        html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       } else if (data.gen[g].pg/data.gen[g].pmax*100 < 6){
-        html = this._inactiveStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+        html = this._inactiveStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       } else {
-        html = this._halfStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+        html = this._halfStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       }
       const svgIcon = L.divIcon({
         html: html,
@@ -113,19 +113,19 @@ export class MarkerService {
     else if  (gen.category == "X")
       color = "#000000"
 
-    return color;
+    return color
   }
 
 
   private _fullSquare(gen: Gen, bus: Bus){
-    const color = this._getColorOfGen(gen, bus);
+    const color = this._getColorOfGen(gen, bus)
     return `<svg>
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" fill="`+ color +`"></rect>
         </svg>`
   }
 
   private _halfStrokeSquare(gen: Gen, bus: Bus){
-    const color = this._getColorOfGen(gen, bus);
+    const color = this._getColorOfGen(gen, bus)
     return `<svg>
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+inactiveColor+`;stroke:`+color+`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
         <path d="M 0 `+this._sizeGen+` L `+this._sizeGen+` 0 L `+this._sizeGen+` `+this._sizeGen+`" fill="`+ color +`"></path>
@@ -133,7 +133,7 @@ export class MarkerService {
   }
 
   private _halfSquare(gen: Gen, bus: Bus){
-    const color = this._getColorOfGen(gen, bus);
+    const color = this._getColorOfGen(gen, bus)
     return `<svg>
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" fill="`+ inactiveColor +`"></rect>
         <path d="M 0 `+this._sizeGen+` L `+this._sizeGen+` 0 L `+this._sizeGen+` `+this._sizeGen+`" fill="`+ color +`"></path>
@@ -147,14 +147,14 @@ export class MarkerService {
   }
 
   private _inactiveStrokeSquare(gen: Gen, bus: Bus){
-    const color = this._getColorOfGen(gen, bus);
+    const color = this._getColorOfGen(gen, bus)
     return `<svg>
        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+ inactiveColor +`;stroke:`+ color +`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
   }
 
   private _strokeSquare(gen: Gen, bus: Bus){
-    const color = this._getColorOfGen(gen, bus);
+    const color = this._getColorOfGen(gen, bus)
     return `<svg>
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`"  style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
     </svg>`

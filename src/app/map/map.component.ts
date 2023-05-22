@@ -22,9 +22,9 @@ import {Gen} from "../models/gen.model";
 })
 export class MapComponent implements AfterViewInit {
   private _map! : L.Map;
-  private _pantagruel = '/assets/data/pantagruel.json';
-  private _pantagruelAPI = 'http://127.0.0.1:8080/networks/pantagruel';
-  public pantagruelData! : Pantagruel;
+  private _pantagruel = '/assets/data/pantagruel.json'
+  private _pantagruelAPI = 'http://127.0.0.1:8080/networks/pantagruel'
+  public pantagruelData! : Pantagruel
 
   constructor(
     private markerService: MarkerService,
@@ -35,7 +35,7 @@ export class MapComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this._initMap();
-    this.pantagruelData = this._initData();
+    this.pantagruelData = this._initData()
   }
 
   private _initMap(): void {
@@ -48,21 +48,21 @@ export class MapComponent implements AfterViewInit {
     const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     });
-    tiles.addTo(this._map);
+    tiles.addTo(this._map)
   }
 
    private _initData(): any {
      this._getAPI().subscribe({
        next: data => {
-         console.log('Work with API data!');
-         this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen) );
-          return data;
+         console.log('Work with API data!')
+         this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen) )
+          return data
          },
        error: error => {
          console.log('There was an error with API, work with local data!', error);
          this._getJSON().subscribe(data => {
-           this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen));
-           return data;
+           this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen))
+           return data
          })
        }
      })
@@ -70,9 +70,9 @@ export class MapComponent implements AfterViewInit {
 
   private _drawOnMap(data: any, maxPopulation: number, maxProduction: number): void {
     this.shapeService.drawBranch(this._map, data, this._getMinPf(data.branch), this._getMaxPf(data.branch))
-    this.markerService.drawBus(this._map, data)
     this.markerService.drawLoad(this._map, data, maxPopulation)
     this.markerService.drawGen(this._map, data, maxProduction)
+    this.markerService.drawBus(this._map, data)
   }
 
   private _getMaxPopulation(buses: {[key: string]: Bus }) {
@@ -80,7 +80,7 @@ export class MapComponent implements AfterViewInit {
     Object.keys(buses).forEach(b => {
       if (max < buses[b].population)
       {
-        max = buses[b].population;
+        max = buses[b].population
       }
     })
     return max;
@@ -99,11 +99,11 @@ export class MapComponent implements AfterViewInit {
   }
 
   private _getJSON(): Observable<any> {
-    return this.http.get(this._pantagruel);
+    return this.http.get(this._pantagruel)
   }
 
   private _getAPI(): Observable<any> {
-    return this.http.get<any>(this._pantagruelAPI);
+    return this.http.get<any>(this._pantagruelAPI)
   }
 
   private _getMaxPf(branches: {[key: string]: Branch }) {
@@ -111,7 +111,7 @@ export class MapComponent implements AfterViewInit {
     Object.keys(branches).forEach(b => {
       if (max < Math.abs(branches[b].pf)/branches[b].rate_a)
       {
-        max = Math.abs(branches[b].pf)/branches[b].rate_a;
+        max = Math.abs(branches[b].pf)/branches[b].rate_a
         //console.log("new max " + max)
       }
     })
@@ -123,11 +123,11 @@ export class MapComponent implements AfterViewInit {
     Object.keys(branches).forEach(b => {
       if (min > Math.abs(branches[b].pf)/branches[b].rate_a)
       {
-        min = Math.abs(branches[b].pf/branches[b].rate_a);
+        min = Math.abs(branches[b].pf/branches[b].rate_a)
         //console.log("new min " + min)
       }
     })
-    return min;
+    return min
   }
 
 }

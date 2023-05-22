@@ -39,12 +39,12 @@ export class ShapeService {
           })
         });
         branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
-        map.addLayer(branchLayer);
+        map.addLayer(branchLayer)
     })
   }
 
   private _getBasePf(min: number, max: number){
-    return max - min;
+    return max - min
   }
 
   private _getColorOfBranch(branch: Branch, load: number, maxPf: number) {
@@ -54,7 +54,7 @@ export class ShapeService {
       return inactiveColor
     }
 
-    const percentage = load / maxPf * 100;
+    const percentage = load / maxPf * 100
     let r = 255;
     let g = 255;
     let b = 255;
@@ -80,20 +80,19 @@ export class ShapeService {
         //console.log("percentage:" + percentage + " " +Math.round(r) + " " + Math.round(g) + " " + Math.round(b))
       }
     }
-    return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b));
+    return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b))
   }
 
   private componentToHex(c: number) {
-    let hex = c.toString(16);
-    return hex.length == 1 ? "0" + hex : hex;
+    let hex = c.toString(16)
+    return hex.length == 1 ? "0" + hex : hex
   }
 
   private rgbToHex(r: number, g: number, b: number) {
-    return "#" + this.componentToHex(r) + this.componentToHex(g) + this.componentToHex(b);
+    return "#" + this.componentToHex(r) + this.componentToHex(g) + this.componentToHex(b)
   }
 
   private _getWidth(val: number): number {
-    console.log(val)
     let width = val/4; // increase difference
     if (width < 2){ // set a min
       width = 2;
