@@ -22,7 +22,6 @@ export class MarkerService {
       const lon = data.bus[b].coord[0];
       const lat = data.bus[b].coord[1];
       const circle = L.circleMarker([lat, lon], {
-        //radius: (MarkerService.scaledRadius(data.bus[b].population, maxPopulation))
         radius: 0.5
       });
 
@@ -31,7 +30,7 @@ export class MarkerService {
       else
       circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1});
 
-      circle.bindPopup(this.popupService.makeBusPopup(data.bus[b]));
+      //circle.bindPopup(this.popupService.makeBusPopup(data.bus[b]));
       circle.addTo(map);
     })
   }
@@ -41,7 +40,6 @@ export class MarkerService {
       const lon = data.bus[data.load[l].load_bus].coord[0];
       const lat = data.bus[data.load[l].load_bus].coord[1];
       const circle = L.circleMarker([lat, lon], {
-        //radius: 5
         radius: (this._getRadius(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
 
@@ -50,7 +48,7 @@ export class MarkerService {
       else
         circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5});
 
-      circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
+      //circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
       circle.addTo(map);
     })
   }
@@ -78,14 +76,6 @@ export class MarkerService {
       });
       let icon = L.marker([lat, lon], {
         icon: svgIcon
-          /*new Icon({
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size / 2],
-            popupAnchor: [0, 0],
-            iconUrl: 'assets/icon/squareBlack.svg'
-            //iconUrl: this._getIconUrlByType(data.gen[g].type)
-            //iconUrl: this._getIconUrlByPercent(data.gen[g].pg, data.gen[g].pmax)
-          })*/
       });
       //icon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
       icon.addTo(map);
