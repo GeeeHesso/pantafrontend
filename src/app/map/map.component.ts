@@ -92,7 +92,7 @@ export class MapComponent implements AfterViewInit {
       if (max < gens[b].pmax)
       {
         max = gens[b].pmax;
-        console.log("new max: " + max)
+        //console.log("new max: " + max)
       }
     })
     return max;
