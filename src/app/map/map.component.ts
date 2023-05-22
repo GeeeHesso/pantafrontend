@@ -8,6 +8,7 @@ import {PopupService} from "../services/popup.service";
 import {Pantagruel} from "../models/pantagruel";
 import {Bus} from "../models/bus.model";
 import {Branch} from "../models/branch.model";
+import {Gen} from "../models/gen.model";
 
 @Component({
   selector: 'app-map',
@@ -54,24 +55,24 @@ export class MapComponent implements AfterViewInit {
      this._getAPI().subscribe({
        next: data => {
          console.log('Work with API data!');
-         this._drawOnMap(data, this._getMaxPopulation(data.bus) );
+         this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen) );
           return data;
          },
        error: error => {
          console.log('There was an error with API, work with local data!', error);
          this._getJSON().subscribe(data => {
-           this._drawOnMap(data, this._getMaxPopulation(data.bus));
+           this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen));
            return data;
          })
        }
      })
    }
 
-  private _drawOnMap(data: any, maxPopulation: number): void {
+  private _drawOnMap(data: any, maxPopulation: number, maxProduction: number): void {
     this.shapeService.drawBranch(this._map, data, this._getMinPf(data.branch), this._getMaxPf(data.branch))
-    this.markerService.drawBus(this._map, data, maxPopulation)
+    this.markerService.drawBus(this._map, data)
     this.markerService.drawLoad(this._map, data, maxPopulation)
-    this.markerService.drawGen(this._map, data, maxPopulation)
+    this.markerService.drawGen(this._map, data, maxProduction)
   }
 
   private _getMaxPopulation(buses: {[key: string]: Bus }) {
@@ -80,6 +81,18 @@ export class MapComponent implements AfterViewInit {
       if (max < buses[b].population)
       {
         max = buses[b].population;
+      }
+    })
+    return max;
+  }
+
+  private _getMaxProduction(gens: {[key: string]: Gen }) {
+    let max: number = 0;
+    Object.keys(gens).forEach(b => {
+      if (max < gens[b].pmax)
+      {
+        max = gens[b].pmax;
+        console.log("new max: " + max)
       }
     })
     return max;

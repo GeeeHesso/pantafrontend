@@ -10,14 +10,14 @@ import {Bus} from "../models/bus.model";
   providedIn: 'root'
 })
 export class MarkerService {
+  private _sizeGen = sizeGen;
   constructor(
     private popupService: PopupService
-
   ) {
   }
 
 
-  drawBus(map: L.Map, data: Pantagruel, maxPopulation: number) {
+  drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach(b => {
       const lon = data.bus[b].coord[0];
       const lat = data.bus[b].coord[1];
@@ -40,7 +40,7 @@ export class MarkerService {
       const lon = data.bus[data.load[l].load_bus].coord[0];
       const lat = data.bus[data.load[l].load_bus].coord[1];
       const circle = L.circleMarker([lat, lon], {
-        radius: (this._getRadius(data.bus[data.load[l].load_bus].population, maxPopulation))+3
+        radius: (this._getSizeProportionalMax(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
 
       if (data.bus[data.load[l].load_bus].status == 0)
@@ -53,11 +53,11 @@ export class MarkerService {
     })
   }
 
-  drawGen(map: L.Map, data: any, maxPopulation: number): void {
+  drawGen(map: L.Map, data: any, maxProduction: number): void {
     Object.keys(data.gen).forEach(g => {
       const lon = data.bus[data.gen[g].gen_bus].coord[0];
       const lat = data.bus[data.gen[g].gen_bus].coord[1];
-      //const size = this._getRadius(data.bus[data.gen[g].gen_bus].population, maxPopulation)+3;
+      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, maxProduction)+3;
 
       let html: any;
       if (data.gen[g].pg/data.gen[g].pmax*100 > 99){
@@ -70,8 +70,8 @@ export class MarkerService {
       const svgIcon = L.divIcon({
         html: html,
         className: "svg-icon",
-        iconSize: [sizeGen, sizeGen],
-        iconAnchor: [sizeGen / 2, sizeGen / 2],
+        iconSize: [this._sizeGen, this._sizeGen],
+        iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
         popupAnchor: [0, 0],
       });
       let icon = L.marker([lat, lon], {
@@ -82,7 +82,7 @@ export class MarkerService {
     })
   }
 
-  private _getRadius(val: number, maxVal: number): number {
+  private _getSizeProportionalMax(val: number, maxVal: number): number {
     let radius = (val / maxVal) * 10; // increase difference
     if (radius < 0.01){ // set a min
       radius = 0.01;
@@ -120,43 +120,43 @@ export class MarkerService {
   private _fullSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg>
-        <rect width="`+sizeGen+`" height="`+sizeGen+`" fill="`+ color +`"></rect>
+        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" fill="`+ color +`"></rect>
         </svg>`
   }
 
   private _halfStrokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg>
-        <rect width="`+sizeGen+`" height="`+sizeGen+`" style="fill:`+inactiveColor+`;stroke:`+color+`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
-        <path d="M 0 `+sizeGen+` L `+sizeGen+` 0 L `+sizeGen+` `+sizeGen+`" fill="`+ color +`"></path>
+        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+inactiveColor+`;stroke:`+color+`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 `+this._sizeGen+` L `+this._sizeGen+` 0 L `+this._sizeGen+` `+this._sizeGen+`" fill="`+ color +`"></path>
         </svg>`
   }
 
   private _halfSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg>
-        <rect width="`+sizeGen+`" height="`+sizeGen+`" fill="`+ inactiveColor +`"></rect>
-        <path d="M 0 `+sizeGen+` L `+sizeGen+` 0 L `+sizeGen+` `+sizeGen+`" fill="`+ color +`"></path>
+        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" fill="`+ inactiveColor +`"></rect>
+        <path d="M 0 `+this._sizeGen+` L `+this._sizeGen+` 0 L `+this._sizeGen+` `+this._sizeGen+`" fill="`+ color +`"></path>
         </svg>`
   }
 
   private _inactiveSquare(gen: Gen, bus: Bus){
     return `<svg>
-       <rect width="`+sizeGen+`" height="`+sizeGen+`"  fill="`+ inactiveColor +`"></rect>
+       <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`"  fill="`+ inactiveColor +`"></rect>
     </svg>`
   }
 
   private _inactiveStrokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg>
-       <rect width="`+sizeGen+`" height="`+sizeGen+`" style="fill:`+ inactiveColor +`;stroke:`+ color +`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
+       <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+ inactiveColor +`;stroke:`+ color +`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
   }
 
   private _strokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
     return `<svg>
-        <rect width="`+sizeGen+`" height="`+sizeGen+`"  style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
+        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`"  style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
     </svg>`
   }
 }
