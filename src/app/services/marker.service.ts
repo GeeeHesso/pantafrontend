@@ -16,22 +16,19 @@ export class MarkerService {
   ) {
   }
 
-
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach(b => {
       const lon = data.bus[b].coord[0]
       const lat = data.bus[b].coord[1]
-      const circle = L.circleMarker([lat, lon], {
+      const busIcon = L.circleMarker([lat, lon], {
         radius: 0.5
       });
-
       if (data.bus[b].status == 0)
-        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1})
+        busIcon.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1})
       else
-      circle.setStyle({fillColor: 'DarkGrey', color: 'DarkGrey', fillOpacity: 1, opacity: 1})
-
-      //circle.bindPopup(this.popupService.drawPopup(data.bus[b]))
-      circle.addTo(map)
+      busIcon.setStyle({color: '#757575'})
+      busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
+      busIcon.addTo(map)
     })
   }
 
@@ -39,17 +36,15 @@ export class MarkerService {
     Object.keys(data.load).forEach(l => {
       const lon = data.bus[data.load[l].load_bus].coord[0]
       const lat = data.bus[data.load[l].load_bus].coord[1]
-      const circle = L.circleMarker([lat, lon], {
+      const loadIcon = L.circleMarker([lat, lon], {
         radius: (this._getSizeProportionalMax(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
-
       if (data.bus[data.load[l].load_bus].status == 0)
-        circle.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5})
+        loadIcon.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5})
       else
-        circle.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
-
-      //circle.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
-      circle.addTo(map);
+        loadIcon.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
+      loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
+      loadIcon.addTo(map);
     })
   }
 
@@ -59,16 +54,16 @@ export class MarkerService {
       const lat = data.bus[data.gen[g].gen_bus].coord[1]
       this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, maxProduction)+3
 
-      let html: any;
+      let svgHtml: any;
       if (data.gen[g].pg/data.gen[g].pmax*100 > 99){
-        html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
+        svgHtml = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       } else if (data.gen[g].pg/data.gen[g].pmax*100 < 6){
-        html = this._inactiveStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
+        svgHtml = this._inactiveStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       } else {
-        html = this._halfStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
+        svgHtml = this._halfStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus])
       }
       const svgIcon = L.divIcon({
-        html: html,
+        html: svgHtml,
         className: "svg-icon",
         iconSize: [this._sizeGen, this._sizeGen],
         iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
@@ -77,7 +72,7 @@ export class MarkerService {
       let icon = L.marker([lat, lon], {
         icon: svgIcon
       });
-      //icon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
+      icon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
       icon.addTo(map);
     })
   }
@@ -91,7 +86,7 @@ export class MarkerService {
   }
 
   private _getColorOfGen(gen: Gen, bus: Bus){
-    let color = "Yellow"; //TODO: define color
+    let color = "#000000";
     if (bus.status == 0) {
       console.log("Inactive bus: " + bus.index)
       color = inactiveColor;

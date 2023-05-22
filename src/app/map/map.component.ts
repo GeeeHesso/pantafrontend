@@ -70,9 +70,9 @@ export class MapComponent implements AfterViewInit {
 
   private _drawOnMap(data: any, maxPopulation: number, maxProduction: number): void {
     this.shapeService.drawBranch(this._map, data, this._getMinPf(data.branch), this._getMaxPf(data.branch))
+    this.markerService.drawBus(this._map, data)
     this.markerService.drawLoad(this._map, data, maxPopulation)
     this.markerService.drawGen(this._map, data, maxProduction)
-    this.markerService.drawBus(this._map, data)
   }
 
   private _getMaxPopulation(buses: {[key: string]: Bus }) {
