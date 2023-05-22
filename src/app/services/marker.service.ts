@@ -64,9 +64,9 @@ export class MarkerService {
       if (data.gen[g].pg/data.gen[g].pmax*100 > 99){
         html = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
       } else if (data.gen[g].pg/data.gen[g].pmax*100 < 6){
-        html = this._emptySquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+        html = this._inactiveStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
       } else {
-        html = this._halfSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+        html = this._halfStrokeSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
       }
       const svgIcon = L.divIcon({
         html: html,
@@ -106,21 +106,21 @@ export class MarkerService {
       color = inactiveColor;
     }
     else if (gen.category == "C")
-      color = "Sienna"
+      color = "#ac4022"
     else if (gen.category == "F")
-      color = "DimGrey"
+      color = "#afafaf"
     else if  (gen.category == "G")
-      color = "Orange"
+      color = "#ff9f36"
     else if  (gen.category == "H")
-      color = "Blue"
+      color = "#008cff"
     else if  (gen.category == "N")
-      color = "Red"
+      color = "#ff0000"
     else if  (gen.category == "O")
-      color = "MediumOrchid"
+      color = "#a233ff"
     else if  (gen.category == "R")
-      color = "Green"
+      color = "#6aff43"
     else if  (gen.category == "X")
-      color = "Black"
+      color = "#000000"
 
     return color;
   }
@@ -128,23 +128,43 @@ export class MarkerService {
 
   private _fullSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
-    return `<svg viewBox="0 96 960 960" xmlns="http://www.w3.org/2000/svg">
-        <path d="M120 936V216h720v720H120Z" fill="`+ color +`"></path>
+    return `<svg>
+        <rect width="10" height="10" fill="`+ color +`"></rect>
         </svg>`
+  }
+
+  private _halfStrokeSquare(gen: Gen, bus: Bus){
+    const color = this._getColorOfGen(gen, bus);
+    return `<svg>
+        <rect width="10" height="10" style="fill:`+inactiveColor+`;stroke:`+color+`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 10 L 10 0 L 10 10" fill="`+ color +`"></path>        </svg>`
   }
 
   private _halfSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
-    return `<svg height="10" width="10" xmlns="http://www.w3.org/2000/svg">
-        <path d="M 0 0 l 0 150 l 150 -150 l 0 150" fill="`+ color +`"></path>
+    return `<svg>
+        <rect width="10" height="10" fill="`+ inactiveColor +`"></rect>
+        <path d="M 0 10 L 10 0 L 10 10" fill="`+ color +`"></path>
         </svg>`
   }
 
-  private _emptySquare(gen: Gen, bus: Bus){
+  private _inactiveSquare(gen: Gen, bus: Bus){
+    return `<svg>
+       <rect width="10" height="10" fill="`+ inactiveColor +`"></rect>
+    </svg>`
+  }
+
+  private _inactiveStrokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus);
-    return `<svg width="10" height="10">
-  <rect  width="10" height="10"
-              style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1" />
-</svg>`
+    return `<svg>
+       <rect width="10" height="10" style="fill:`+ inactiveColor +`;stroke:`+ color +`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
+    </svg>`
+  }
+
+  private _strokeSquare(gen: Gen, bus: Bus){
+    const color = this._getColorOfGen(gen, bus);
+    return `<svg>
+        <rect width="10" height="10" style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
+    </svg>`
   }
 }
