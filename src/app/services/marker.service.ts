@@ -18,15 +18,19 @@ export class MarkerService {
 
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach(b => {
+      //Position
       const lon = data.bus[b].coord[0]
       const lat = data.bus[b].coord[1]
       const busIcon = L.circleMarker([lat, lon], {
         radius: 0.5
       });
+
+      // Colors
       if (data.bus[b].status == 0)
         busIcon.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1})
       else
       busIcon.setStyle({color: '#757575'})
+
       busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
       busIcon.addTo(map)
     })
@@ -34,15 +38,19 @@ export class MarkerService {
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
     Object.keys(data.load).forEach(l => {
+      //Position
       const lon = data.bus[data.load[l].load_bus].coord[0]
       const lat = data.bus[data.load[l].load_bus].coord[1]
       const loadIcon = L.circleMarker([lat, lon], {
         radius: (this._getSizeProportionalMax(data.bus[data.load[l].load_bus].population, maxPopulation))+3
       });
+
+      //Colors
       if (data.bus[data.load[l].load_bus].status == 0)
         loadIcon.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 0.1, opacity: 1, weight: 0.5})
       else
         loadIcon.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
+
       loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
       loadIcon.addTo(map);
     })
@@ -66,15 +74,25 @@ export class MarkerService {
         html: svgHtml,
         className: "svg-icon",
         iconSize: [this._sizeGen, this._sizeGen],
-        iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
+        iconAnchor: [this._sizeGen/2, this._sizeGen/2],
         popupAnchor: [0, 0],
       });
-      let icon = L.marker([lat, lon], {
+      let genIcon = L.marker([lat, lon], {
         icon: svgIcon
       });
-      icon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
-      icon.addTo(map);
+      genIcon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
+      genIcon.on('click', e => {
+        this.onClickTest(data.bus[data.gen[g].gen_bus]);
+      })
+      genIcon.addTo(map);
     })
+  }
+
+  onClickTest(bus: any) {
+    console.log("name: " + bus.name); // get the coordinates
+    let drawer = document.getElementById("drawerButton");
+    // @ts-ignore
+    drawer.click();
   }
 
   private _getSizeProportionalMax(val: number, maxVal: number): number {
@@ -114,14 +132,14 @@ export class MarkerService {
 
   private _fullSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus)
-    return `<svg>
+    return `<svg width="`+this._sizeGen+`" height="`+this._sizeGen+`">
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" fill="`+ color +`"></rect>
         </svg>`
   }
 
   private _halfStrokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus)
-    return `<svg>
+    return `<svg width="`+this._sizeGen+`" height="`+this._sizeGen+`">
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+inactiveColor+`;stroke:`+color+`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
         <path d="M 0 `+this._sizeGen+` L `+this._sizeGen+` 0 L `+this._sizeGen+` `+this._sizeGen+`" fill="`+ color +`"></path>
         </svg>`
@@ -136,21 +154,21 @@ export class MarkerService {
   }
 
   private _inactiveSquare(gen: Gen, bus: Bus){
-    return `<svg>
+    return `<svg width="`+this._sizeGen+`" height="`+this._sizeGen+`">
        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`"  fill="`+ inactiveColor +`"></rect>
     </svg>`
   }
 
   private _inactiveStrokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus)
-    return `<svg>
+    return `<svg width="`+this._sizeGen+`" height="`+this._sizeGen+`">
        <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`" style="fill:`+ inactiveColor +`;stroke:`+ color +`;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
   }
 
   private _strokeSquare(gen: Gen, bus: Bus){
     const color = this._getColorOfGen(gen, bus)
-    return `<svg>
+    return `<svg width="`+this._sizeGen+`" height="`+this._sizeGen+`">
         <rect width="`+this._sizeGen+`" height="`+this._sizeGen+`"  style="fill:black;stroke:`+ color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
     </svg>`
   }

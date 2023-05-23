@@ -14,6 +14,7 @@ import {Gen} from "../models/gen.model";
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.scss'],
+  standalone: true,
   providers: [
     MarkerService,
     PopupService,
@@ -48,6 +49,11 @@ export class MapComponent implements AfterViewInit {
     const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     });
+    this._map.on('click',e => {
+      let drawer = document.getElementById("drawerButton");
+      // @ts-ignore
+      drawer.click();
+    })
     tiles.addTo(this._map)
   }
 

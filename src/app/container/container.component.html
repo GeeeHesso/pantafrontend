@@ -1,0 +1,14 @@
+<mat-drawer-container class="example-container" autosize>
+  <mat-drawer #drawer class="example-sidenav" mode="side" position="end">
+    <app-businfo [bus]='currentBus'></app-businfo>
+  </mat-drawer>
+
+  <div class="example-sidenav-content">
+    <app-map>
+    </app-map>
+    <button hidden id="drawerButton" type="button" mat-button (click)="drawer.toggle()">
+      Toggle sidenav
+    </button>
+  </div>
+
+</mat-drawer-container>
