@@ -4,7 +4,9 @@ import { PopupService } from './popup.service';
 import {Pantagruel} from "../models/pantagruel";
 import {inactiveColor, sizeGen} from "../models/global";
 import {Gen} from "../models/gen.model";
-import {Bus} from "../models/bus.model";
+import {Bus} from "../models/bus.model"
+import { NgElement, WithProperties } from '@angular/elements';
+import {BusinfoComponent} from "../businfo/businfo.component";
 
 @Injectable({
   providedIn: 'root'
@@ -12,8 +14,25 @@ import {Bus} from "../models/bus.model";
 export class MarkerService {
   private _sizeGen = sizeGen
   constructor(
-    private popupService: PopupService
+    //private popupService: PopupService
   ) {
+  }
+
+  private _createPopupWithTab(bus: Bus) {
+    const businfoEl: NgElement & WithProperties<BusinfoComponent> = document.createElement('businfo-element') as any;
+    // Listen to the close event
+    businfoEl.addEventListener('closed', () => document.body.removeChild(businfoEl));
+    businfoEl.bus = bus;
+    // Add to the DOM
+    document.body.appendChild(businfoEl);
+    return businfoEl;
+  }
+
+  private _openSidePanel(bus: Bus) {
+    console.log("name: " + bus.name); // get the coordinates
+    let drawer = document.getElementById("drawerButton");
+    // @ts-ignore
+    drawer.click();
   }
 
   drawBus(map: L.Map, data: Pantagruel) {
@@ -31,10 +50,16 @@ export class MarkerService {
       else
       busIcon.setStyle({color: '#757575'})
 
-      busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
+      //busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
+      busIcon.bindPopup(() => this._createPopupWithTab(data.bus[b]));
+      busIcon.on('click', () => {
+        this._openSidePanel(data.bus[b]);
+      })
       busIcon.addTo(map)
     })
   }
+
+
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
     Object.keys(data.load).forEach(l => {
@@ -51,7 +76,11 @@ export class MarkerService {
       else
         loadIcon.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
 
-      loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
+      //loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
+      loadIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.load[l].load_bus]));
+      loadIcon.on('click', () => {
+        this._openSidePanel(data.bus[data.load[l].load_bus]);
+      })
       loadIcon.addTo(map);
     })
   }
@@ -80,20 +109,16 @@ export class MarkerService {
       let genIcon = L.marker([lat, lon], {
         icon: svgIcon
       });
-      genIcon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
-      genIcon.on('click', e => {
-        this.onClickTest(data.bus[data.gen[g].gen_bus]);
+      //genIcon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
+      genIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.gen[g].gen_bus]));
+      genIcon.on('click', () => {
+        this._openSidePanel(data.bus[data.gen[g].gen_bus]);
       })
       genIcon.addTo(map);
     })
   }
 
-  onClickTest(bus: any) {
-    console.log("name: " + bus.name); // get the coordinates
-    let drawer = document.getElementById("drawerButton");
-    // @ts-ignore
-    drawer.click();
-  }
+
 
   private _getSizeProportionalMax(val: number, maxVal: number): number {
     let radius = (val / maxVal) * 10; // increase difference
