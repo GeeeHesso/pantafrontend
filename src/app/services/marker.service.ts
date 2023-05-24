@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import * as L from 'leaflet';
-import { PopupService } from './popup.service';
 import {Pantagruel} from "../models/pantagruel";
 import {inactiveColor, sizeGen} from "../models/global";
 import {Gen} from "../models/gen.model";
@@ -18,18 +17,46 @@ export class MarkerService {
   ) {
   }
 
-  private _createPopupWithTab(bus: Bus) {
+  private _createPopupWithTab(data: any, bus: Bus) {
     const businfoEl: NgElement & WithProperties<BusinfoComponent> = document.createElement('businfo-element') as any;
     // Listen to the close event
     businfoEl.addEventListener('closed', () => document.body.removeChild(businfoEl));
-    businfoEl.bus = bus;
+    businfoEl.bus1 = bus;
+    Object.keys(data.load).forEach(l => {
+      if (data.load[l].load_bus == bus.index){
+        businfoEl.load1 = data.load[l]
+      }
+    })
+
+    Object.keys(data.bus).forEach(b => {
+      if (data.bus[b].coord == bus.coord){
+          businfoEl.bus2 = data.bus[b]
+      }
+    })
+
+    Object.keys(data.load).forEach(l => {
+      if (data.load[l].load_bus == businfoEl.bus2.index){
+          businfoEl.load2 = data.load[l]
+      }
+    })
+
+    Object.keys(data.gen).forEach(g => {
+      if (data.gen[g].gen_bus == bus.index){
+        //console.log(data.gen[g])
+        if (businfoEl.gen1 == null){
+          businfoEl.gen1 = data.gen[g]
+        } else {
+          businfoEl.gen2 = data.gen[g]
+        }
+      }
+    })
+
     // Add to the DOM
     document.body.appendChild(businfoEl);
     return businfoEl;
   }
 
   private _openSidePanel(bus: Bus) {
-    console.log("name: " + bus.name); // get the coordinates
     let drawer = document.getElementById("drawerButton");
     // @ts-ignore
     drawer.click();
@@ -41,17 +68,17 @@ export class MarkerService {
       const lon = data.bus[b].coord[0]
       const lat = data.bus[b].coord[1]
       const busIcon = L.circleMarker([lat, lon], {
-        radius: 0.5
+        radius: 1
       });
 
       // Colors
       if (data.bus[b].status == 0)
         busIcon.setStyle({fillColor: inactiveColor, color: inactiveColor, fillOpacity: 1, opacity: 1})
       else
-      busIcon.setStyle({color: '#757575'})
+        busIcon.setStyle({fillColor: '#757575', color: '#ffffff', fillOpacity: 1, opacity: 0, weight: 15})
 
       //busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
-      busIcon.bindPopup(() => this._createPopupWithTab(data.bus[b]));
+      busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]));
       busIcon.on('click', () => {
         this._openSidePanel(data.bus[b]);
       })
@@ -63,6 +90,9 @@ export class MarkerService {
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
     Object.keys(data.load).forEach(l => {
+      if (data.load[l].load_bus == 4011){
+        console.log(data.load[l])
+      }
       //Position
       const lon = data.bus[data.load[l].load_bus].coord[0]
       const lat = data.bus[data.load[l].load_bus].coord[1]
@@ -77,10 +107,10 @@ export class MarkerService {
         loadIcon.setStyle({fillColor: 'grey', color: 'black', fillOpacity: 0.1, opacity: 1, weight: 0.5})
 
       //loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
-      loadIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.load[l].load_bus]));
+      /*loadIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.load[l].load_bus]));
       loadIcon.on('click', () => {
         this._openSidePanel(data.bus[data.load[l].load_bus]);
-      })
+      })*/
       loadIcon.addTo(map);
     })
   }
@@ -110,10 +140,13 @@ export class MarkerService {
         icon: svgIcon
       });
       //genIcon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
-      genIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.gen[g].gen_bus]));
+      /*genIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.gen[g].gen_bus]));
       genIcon.on('click', () => {
         this._openSidePanel(data.bus[data.gen[g].gen_bus]);
-      })
+      })*/
+      //TODO: duplicate because svg go above circole
+      genIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[data.gen[g].gen_bus]));
+
       genIcon.addTo(map);
     })
   }
