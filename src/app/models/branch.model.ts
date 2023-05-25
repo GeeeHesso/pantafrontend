@@ -19,7 +19,11 @@ export class Branch {
               public transformer: boolean,
               public qt: number,
               public tap: number,
-              public pf: number) {
+              public pf: number,
+              public loadInjected? : number,
+              public totalPowerMW? : number,
+              public losses? : number,
+              ) {
 
   }
 }

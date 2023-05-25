@@ -29,6 +29,10 @@ export class ShapeService {
         ]
       }
 
+      data.branch.properties.loadInjected =  Math.round(((Math.abs(data.branch.properties.pf) / data.branch.properties.rate_a) + Number.EPSILON) * 100) / 100
+      data.branch.properties.totalPowerMW = Math.round(((Math.abs(data.branch.properties.pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
+      data.branch.properties.losses = Math.round((Math.abs(data.branch.properties.pf) - Math.abs(data.branch.properties.pt) + Number.EPSILON) * 100) / 100
+
       const load = (Math.abs(data.branch[b].pf)/data.branch[b].rate_a);
       // Style of branch
         let branchLayer = L.geoJSON(data.branch, {
@@ -38,7 +42,8 @@ export class ShapeService {
             color: this._getColorOfBranch(data.branch[b], load, maxLoad),
           })
         });
-        branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
+
+        branchLayer.bindPopup(this.popupService.drawBranchPopup(data.branch.properties))
         map.addLayer(branchLayer)
     })
   }

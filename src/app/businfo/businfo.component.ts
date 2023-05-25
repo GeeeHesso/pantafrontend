@@ -39,7 +39,7 @@ export class BusinfoComponent implements OnInit {
         }
         this.gen1 = info.gen1;
         this.gen1.produceMW = Math.round(((this.gen1.pg * info.baseMVA) + Number.EPSILON) * 100) / 100;
-        this.gen1.maxMW = Math.round(((this.gen1.pg * info.baseMVA) + Number.EPSILON) * 100) / 100;
+        this.gen1.maxMW = Math.round(((this.gen1.pmax * info.baseMVA) + Number.EPSILON) * 100) / 100;
         if (info.gen2 != null){
           this.gen2 = info.gen2;
           this.gen2.produceMW = Math.round(((this.gen2.pg * info.baseMVA) + Number.EPSILON) * 100) / 100;

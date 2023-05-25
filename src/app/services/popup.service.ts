@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import {Branch} from "../models/branch.model";
 
 @Injectable({
   providedIn: 'root'
@@ -43,6 +44,27 @@ export class PopupService {
       `<div>status: ${ load.status }</div>` +
       `<div>qd: ${ load.qd }</div>` +
       `<div>pd: ${ load.pd }</div>`
+  }
+
+  drawBranchPopup(branch: Branch):string{
+    return `<table>
+      <tr>
+      <th>Branch index</th>
+      <th>${ branch.index }</th>
+      </tr>
+      <tr>
+        <th>Load injected</th>
+        <td>${ branch.loadInjected }</td>
+      </tr>
+      <tr>
+        <th>Total power</th>
+        <td>${ branch.totalPowerMW } MW</td>
+      </tr>
+      <tr>
+        <th>Losses</th>
+        <td>${ branch.losses }</td>
+      </tr>
+    </table>`
   }
 
   makeBranchPopup(data: any): string {
