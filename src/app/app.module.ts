@@ -1,16 +1,15 @@
-import {Injector, NgModule} from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule } from '@angular/common/http';
+import { Injector, NgModule } from '@angular/core';
+import { createCustomElement } from '@angular/elements';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
+import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
-import {BrowserAnimationsModule} from "@angular/platform-browser/animations";
-import {BusinfoComponent} from "./businfo/businfo.component";
-import {createCustomElement} from "@angular/elements";
+import { containerService } from './services/container.service';
 
 @NgModule({
-  declarations: [
-    AppComponent
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
     HttpClientModule,
@@ -18,11 +17,12 @@ import {createCustomElement} from "@angular/elements";
     ContainerComponent,
     BusinfoComponent,
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
+  providers: [containerService],
 })
 export class AppModule {
   constructor(private injector: Injector) {
-    const BusinfoElement = createCustomElement(BusinfoComponent, {injector});
+    const BusinfoElement = createCustomElement(BusinfoComponent, { injector });
     customElements.define('businfo-element', BusinfoElement);
   }
 }

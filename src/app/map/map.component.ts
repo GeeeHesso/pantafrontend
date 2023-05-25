@@ -1,25 +1,22 @@
-import {Component, AfterViewInit} from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { AfterViewInit, Component } from '@angular/core';
 import * as L from 'leaflet';
+import { Observable } from 'rxjs';
+import { Branch } from '../models/branch.model';
+import { Bus } from '../models/bus.model';
+import { Gen } from '../models/gen.model';
+import { Pantagruel } from '../models/pantagruel';
+import { containerService } from '../services/container.service';
 import { MarkerService } from '../services/marker.service';
+import { PopupService } from '../services/popup.service';
 import { ShapeService } from '../services/shape.service';
-import {HttpClient} from "@angular/common/http";
-import {Observable} from "rxjs";
-import {PopupService} from "../services/popup.service";
-import {Pantagruel} from "../models/pantagruel";
-import {Bus} from "../models/bus.model";
-import {Branch} from "../models/branch.model";
-import {Gen} from "../models/gen.model";
 
 @Component({
   selector: 'app-map',
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.scss'],
   standalone: true,
-  providers: [
-    MarkerService,
-    PopupService,
-    ShapeService
-  ],
+  providers: [MarkerService, PopupService, ShapeService],
 })
 export class MapComponent implements AfterViewInit {
   private _map! : L.Map;
@@ -31,8 +28,8 @@ export class MapComponent implements AfterViewInit {
     private markerService: MarkerService,
     private shapeService: ShapeService,
     private http: HttpClient,
-  ) {
-  }
+    private _containerService: containerService
+  ) {}
 
   ngAfterViewInit(): void {
     this._initMap();
@@ -46,36 +43,55 @@ export class MapComponent implements AfterViewInit {
       minZoom: 4,
       maxZoom: 11
     });
-    const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    });
-    this._map.on('click',() => {
-      let drawer = document.getElementById("drawerButton");
-      // @ts-ignore
-      drawer.click();
-    })
-    tiles.addTo(this._map)
+    const tiles = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution:
+          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }
+    );
+    tiles.addTo(this._map);
   }
 
-   private _initData(): any {
-     this._getAPI().subscribe({
-       next: data => {
-         console.log('Work with API data!')
-         this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen) )
+  private _initData(): any {
+    this._getAPI().subscribe({
+      next: (data) => {
+        console.log('Work with API data!')
+        this._drawOnMap(
+          data,
+          this._getMaxPopulation(data.bus),
+          this._getMaxProduction(data.gen)
+        )
+        return data
+      },
+      error: (error) => {
+        console.log(
+          'There was an error with API, work with local data!',
+          error
+        )
+        this._getJSON().subscribe((data) => {
+          this._drawOnMap(
+            data,
+            this._getMaxPopulation(data.bus),
+            this._getMaxProduction(data.gen)
+          )
           return data
-         },
-       error: error => {
-         console.log('There was an error with API, work with local data!', error);
-         this._getJSON().subscribe(data => {
-           this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen))
-           return data
-         })
-       }
-     })
-   }
+        })
+      },
+    })
+  }
 
-  private _drawOnMap(data: any, maxPopulation: number, maxProduction: number): void {
-    this.shapeService.drawBranch(this._map, data, this._getMinPf(data.branch), this._getMaxPf(data.branch))
+  private _drawOnMap(
+    data: any,
+    maxPopulation: number,
+    maxProduction: number
+  ): void {
+    this.shapeService.drawBranch(
+      this._map,
+      data,
+      this._getMinPf(data.branch),
+      this._getMaxPf(data.branch)
+    );
     this.markerService.drawLoad(this._map, data, maxPopulation)
     this.markerService.drawGen(this._map, data, maxProduction)
     this.markerService.drawBus(this._map, data)
@@ -83,20 +99,18 @@ export class MapComponent implements AfterViewInit {
 
   private _getMaxPopulation(buses: {[key: string]: Bus }) {
     let max: number = 0;
-    Object.keys(buses).forEach(b => {
-      if (max < buses[b].population)
-      {
+    Object.keys(buses).forEach((b) => {
+      if (max < buses[b].population) {
         max = buses[b].population
       }
     })
     return max;
   }
 
-  private _getMaxProduction(gens: {[key: string]: Gen }) {
+  private _getMaxProduction(gens: { [key: string]: Gen }) {
     let max: number = 0;
-    Object.keys(gens).forEach(b => {
-      if (max < gens[b].pmax)
-      {
+    Object.keys(gens).forEach((b) => {
+      if (max < gens[b].pmax) {
         max = gens[b].pmax;
         //console.log("new max: " + max)
       }
@@ -112,12 +126,11 @@ export class MapComponent implements AfterViewInit {
     return this.http.get<any>(this._pantagruelAPI)
   }
 
-  private _getMaxPf(branches: {[key: string]: Branch }) {
+  private _getMaxPf(branches: { [key: string]: Branch }) {
     let max: number = 0;
-    Object.keys(branches).forEach(b => {
-      if (max < Math.abs(branches[b].pf)/branches[b].rate_a)
-      {
-        max = Math.abs(branches[b].pf)/branches[b].rate_a
+    Object.keys(branches).forEach((b) => {
+      if (max < Math.abs(branches[b].pf) / branches[b].rate_a) {
+        max = Math.abs(branches[b].pf) / branches[b].rate_a
         //console.log("new max " + max)
       }
     })
@@ -126,16 +139,12 @@ export class MapComponent implements AfterViewInit {
 
   private _getMinPf(branches: {[key: string]: Branch }) {
     let min: number = 17;
-    Object.keys(branches).forEach(b => {
-      if (min > Math.abs(branches[b].pf)/branches[b].rate_a)
-      {
-        min = Math.abs(branches[b].pf/branches[b].rate_a)
+    Object.keys(branches).forEach((b) => {
+      if (min > Math.abs(branches[b].pf) / branches[b].rate_a) {
+        min = Math.abs(branches[b].pf / branches[b].rate_a);
         //console.log("new min " + min)
       }
     })
     return min
   }
-
 }
-
-

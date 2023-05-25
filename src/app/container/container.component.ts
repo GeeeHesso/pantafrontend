@@ -1,34 +1,33 @@
-import {Component} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {NgIf} from '@angular/common';
-import {MatSidenavModule} from '@angular/material/sidenav';
-import {MapComponent} from "../map/map.component";
-import {BusinfoComponent} from "../businfo/businfo.component";
+import { AsyncPipe, NgIf } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDrawer, MatSidenavModule } from '@angular/material/sidenav';
+import { BusinfoComponent } from '../businfo/businfo.component';
+import { MapComponent } from '../map/map.component';
+import { containerService } from '../services/container.service';
 
 @Component({
   selector: 'app-container',
   templateUrl: './container.component.html',
   styleUrls: ['./container.component.scss'],
   standalone: true,
-  imports: [MatSidenavModule, NgIf, MatButtonModule, MapComponent, BusinfoComponent],
+  imports: [
+    NgIf,
+    AsyncPipe,
+    MatSidenavModule,
+    MatButtonModule,
+    MapComponent,
+    BusinfoComponent,
+  ],
 })
-export class ContainerComponent {
-  currentBus = {
-    "coord": [
-      0.0,
-      0.0
-    ],
-    "name": "Bus Name",
-    "bus_type": -1,
-    "status": -1,
-    "vmax": 0,
-    "country": "XX",
-    "load_prop": 0.0,
-    "vmin": 0.0,
-    "index": 0,
-    "va": 0.0,
-    "population": 1000.0,
-    "vm": 0,
-    "base_kv": 1
+export class ContainerComponent implements OnInit {
+  @ViewChild('drawer', { static: false }) drawer!: MatDrawer;
+
+  constructor(public containerService: containerService) {}
+
+  ngOnInit() {
+    this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
+      this.drawer.toggle();
+    });
   }
 }
