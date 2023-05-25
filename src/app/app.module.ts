@@ -7,6 +7,7 @@ import { AppComponent } from './app.component';
 import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
 import { containerService } from './services/container.service';
+import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
 
 @NgModule({
   declarations: [AppComponent],
@@ -24,5 +25,8 @@ export class AppModule {
   constructor(private injector: Injector) {
     const BusinfoElement = createCustomElement(BusinfoComponent, { injector });
     customElements.define('businfo-element', BusinfoElement);
+
+    const BranchinfoElement = createCustomElement(BranchinfoComponent, { injector });
+    customElements.define('branchinfo-element', BranchinfoElement);
   }
 }

@@ -1,17 +1,15 @@
 import { Injectable } from '@angular/core';
-import {PopupService} from "./popup.service";
 import * as L from "leaflet";
 import {inactiveColor} from "../models/global";
 import {Branch} from "../models/branch.model";
+import {NgElement, WithProperties} from "@angular/elements";
+import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ShapeService {
   private _basePF!: number;
-  constructor(
-    private popupService: PopupService
-  ) { }
 
   drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
     this._basePF = this._getBasePf(minLoad, maxLoad)
@@ -41,9 +39,21 @@ export class ShapeService {
           })
         });
 
-        branchLayer.bindPopup(this.popupService.drawBranchPopup(data.branch.properties))
+        branchLayer.bindPopup(() => this._createPopupWithTab(data.branch.properties));
         map.addLayer(branchLayer)
     })
+  }
+
+  private _createPopupWithTab(branch: Branch) {
+    const branchInfoEl: NgElement & WithProperties<BranchinfoComponent> = document.createElement('branchinfo-element') as any;
+    // Listen to the close event
+    branchInfoEl.addEventListener('closed', () =>
+      document.body.removeChild(branchInfoEl)
+    );
+
+    branchInfoEl.branch = branch;
+    document.body.appendChild(branchInfoEl);
+    return branchInfoEl;
   }
 
   private _getBasePf(min: number, max: number){
