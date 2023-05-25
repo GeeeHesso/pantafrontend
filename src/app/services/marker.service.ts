@@ -75,7 +75,7 @@ export class MarkerService {
       const lon = data.bus[b].coord[0];
       const lat = data.bus[b].coord[1];
       const busIcon = L.circleMarker([lat, lon], {
-        radius: 1,
+        radius: 2,
       });
 
       // Colors
