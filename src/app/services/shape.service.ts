@@ -1,74 +1,116 @@
 import { Injectable } from '@angular/core';
-import {PopupService} from "./popup.service";
 import * as L from "leaflet";
+import {inactiveColor} from "../models/global";
+import {Branch} from "../models/branch.model";
+import {NgElement, WithProperties} from "@angular/elements";
+import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ShapeService {
-  constructor(
-    private popupService: PopupService
-  ) { }
+  private _basePF!: number;
 
-  private _getColor(pf: number, rate_a: number){
-    const percent = pf/rate_a * 100;
-    if (percent < 10){
-      return "blue"
-    }
-    if (percent < 30){
-      return "DodgerBlue"
-    }
-    if (percent < 40){
-      return "Green"
-    }
-    if (percent < 60){
-      return "LimeGreen"
-    }
-    if (percent < 70){
-      return "Gold"
-    }
-    if (percent < 80){
-      return "darkorange"
-    }
-    if (percent < 90){
-      return "red"
-    }
-      return "black"
-  }
+  drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
+    this._basePF = this._getBasePf(minLoad, maxLoad)
+    Object.keys(data.branch).forEach(b => {
+      data.branch.properties = data.branch[b]
+      data.branch.type = "Feature";
+      data.branch.geometry = {
+        "type": "MultiPolygon",
+        "coordinates": [[[
+          data.bus[data.branch[b].f_bus].coord,
+          data.bus[data.branch[b].t_bus].coord
+        ]]
+        ]
+      }
 
-  drawBranch(map: L.Map, data: any): void {
-      Object.keys(data.branch).forEach(b => {
-        data.branch.properties = data.branch[b]
-        data.branch.type = "Feature";
-        data.branch.geometry = {
-          "type": "MultiPolygon",
-          "coordinates": [[[
-            data.bus[data.branch[b].f_bus].coord,
-            data.bus[data.branch[b].t_bus].coord
-          ]]
-          ]
-        }
+      data.branch.properties.loadInjected =  Math.round(((Math.abs(data.branch.properties.pf) / data.branch.properties.rate_a) + Number.EPSILON) * 100) / 100
+      data.branch.properties.totalPowerMW = Math.round(((Math.abs(data.branch.properties.pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
+      data.branch.properties.losses = Math.round((Math.abs(data.branch.properties.pf) - Math.abs(data.branch.properties.pt) + Number.EPSILON) * 100) / 100
+
+      const load = (Math.abs(data.branch[b].pf)/data.branch[b].rate_a);
+      // Style of branch
         let branchLayer = L.geoJSON(data.branch, {
           style: () => ({
-            weight: 2,
+            weight: this._getWidth(data.branch.properties.rate_a),
             opacity: 1,
-            color: 'grey',
-            //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
+            color: this._getColorOfBranch(data.branch[b], load, maxLoad),
           })
         });
-        /*if (data.branch[b].index == 4519){
-          branchLayer = L.geoJSON(data.branch, {
-            style: () => ({
-              weight: 2,
-              opacity: 1,
-              color: 'darkorange',
-              //color: this._getColor(data.branch[b].pf, data.branch[b].rate_a),
-            })
-          });
-        }*/
 
-        branchLayer.bindPopup(this.popupService.makeBranchPopup(data.branch.properties))
-        map.addLayer(branchLayer);
-      })
+        branchLayer.bindPopup(() => this._createPopupWithTab(data.branch.properties));
+        map.addLayer(branchLayer)
+    })
+  }
+
+  private _createPopupWithTab(branch: Branch) {
+    const branchInfoEl: NgElement & WithProperties<BranchinfoComponent> = document.createElement('branchinfo-element') as any;
+    // Listen to the close event
+    branchInfoEl.addEventListener('closed', () =>
+      document.body.removeChild(branchInfoEl)
+    );
+
+    branchInfoEl.branch = branch;
+    document.body.appendChild(branchInfoEl);
+    return branchInfoEl;
+  }
+
+  private _getBasePf(min: number, max: number){
+    return max - min
+  }
+
+  private _getColorOfBranch(branch: Branch, load: number, maxPf: number) {
+    // Inactive branches
+    if (branch.br_status == 0) {
+      console.warn("Inactive branch: " + branch.index)
+      return inactiveColor
+    }
+
+    const percentage = load / maxPf * 100
+    let r = 255;
+    let g = 255;
+    let b = 255;
+
+    if (percentage == 50){
+      r = 0;
+      b = 0;
+    }
+    if (percentage < 50) {
+      r = 0;
+      if (percentage < 25){
+        g = percentage/25*255
+      } else {
+        b = 255-((percentage-25)/25*255)
+      }
+    } else {
+      b = 0;
+      if (percentage < 75){
+        r = (percentage-50)/25*255
+      } else {
+        g = 255-((percentage-75)/25*255)
+      }
+    }
+    return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b))
+  }
+
+  private componentToHex(c: number) {
+    let hex = c.toString(16)
+    return hex.length == 1 ? "0" + hex : hex
+  }
+
+  private rgbToHex(r: number, g: number, b: number) {
+    return "#" + this.componentToHex(r) + this.componentToHex(g) + this.componentToHex(b)
+  }
+
+  private _getWidth(val: number): number {
+    let width = val/4; // increase difference
+    if (width < 2){ // set a min
+      width = 2;
+    }
+    if (width > 5){ // set a min
+      width = 5;
+    }
+    return width; // increase global size
   }
 }

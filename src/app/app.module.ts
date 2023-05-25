@@ -1,18 +1,32 @@
-import { NgModule } from '@angular/core';
-import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule } from '@angular/common/http';
+import { Injector, NgModule } from '@angular/core';
+import { createCustomElement } from '@angular/elements';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
-import { MapComponent } from './map/map.component';
+import { BusinfoComponent } from './businfo/businfo.component';
+import { ContainerComponent } from './container/container.component';
+import { containerService } from './services/container.service';
+import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    MapComponent
-  ],
+  declarations: [AppComponent],
   imports: [
     BrowserModule,
-    HttpClientModule
+    HttpClientModule,
+    BrowserAnimationsModule,
+    ContainerComponent,
+    BusinfoComponent
   ],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
+  providers: [containerService],
 })
-export class AppModule { }
+export class AppModule {
+  constructor(private injector: Injector) {
+    const BusinfoElement = createCustomElement(BusinfoComponent, { injector });
+    customElements.define('businfo-element', BusinfoElement);
+
+    const BranchinfoElement = createCustomElement(BranchinfoComponent, { injector });
+    customElements.define('branchinfo-element', BranchinfoElement);
+  }
+}

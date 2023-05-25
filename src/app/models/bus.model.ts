@@ -1,3 +1,6 @@
+import {Gen} from "./gen.model";
+import {Load} from "./load.model";
+
 export class Bus {
 
   constructor(public coord: number[],
@@ -12,7 +15,9 @@ export class Bus {
               public va: number,
               public population: number,
               public vm: number,
-              public base_kv: number
+              public base_kv: number,
+              public gens?: Array<Gen>,
+              public loads?: Array<Load>
   ) {
 
   }

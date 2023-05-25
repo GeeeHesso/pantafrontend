@@ -5,16 +5,16 @@ import {Load} from "./load.model";
 
 export interface Pantagruel {
   bus: {[key: string]: Bus }
-  source_type: string
   name: string
-  dcline: {[key: string]: string }
-  source_version: string
-  gen: Gen
+  dcline: {}
+  gen: {[key: string]: Gen }
   branch: {[key: string]: Branch }
-  storage: Storage
-  switch: {[key: string]: string }
+  storage: {}
+  switch: {}
+  multinetwork: boolean
   baseMVA: number
   per_unit: boolean
-  shunt: {[key: string]: string }
+  shunt: {}
+  multiinfrastructure: boolean
   load: {[key: string]: Load }
 }

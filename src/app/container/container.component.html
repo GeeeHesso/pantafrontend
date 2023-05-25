@@ -1,0 +1,17 @@
+<mat-drawer-container class="container" autosize>
+  <mat-drawer #drawer class="sidenav" mode="side" position="end">
+    <app-businfo></app-businfo>
+    <app-branchinfo></app-branchinfo>
+  </mat-drawer>
+
+  <div class="sidenav-content">
+    <app-map> </app-map>
+  </div>
+
+
+    <div
+    (click)="containerService.isSidebarOpen$.next(false)"
+    class="overlay-container"
+    *ngIf="containerService.isSidebarOpen$ | async"
+  ></div>
+</mat-drawer-container>
