@@ -8,7 +8,6 @@ import { Gen } from '../models/gen.model';
 import { Pantagruel } from '../models/pantagruel';
 import { containerService } from '../services/container.service';
 import { MarkerService } from '../services/marker.service';
-import { PopupService } from '../services/popup.service';
 import { ShapeService } from '../services/shape.service';
 
 @Component({
@@ -16,7 +15,7 @@ import { ShapeService } from '../services/shape.service';
   templateUrl: './map.component.html',
   styleUrls: ['./map.component.scss'],
   standalone: true,
-  providers: [MarkerService, PopupService, ShapeService],
+  providers: [MarkerService, ShapeService],
 })
 export class MapComponent implements AfterViewInit {
   private _map! : L.Map;
