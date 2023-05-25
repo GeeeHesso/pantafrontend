@@ -262,18 +262,8 @@ export class MarkerService {
   private _fullSquare(gen: Gen, bus: Bus) {
     const color = this._getColorOfGen(gen, bus);
     return (
-      `<svg width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `">
-        <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `" fill="` +
-      color +
-      `"></rect>
+      `<svg width="`+ this._sizeGen +`" height="` +this._sizeGen +`">
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +color +`"></rect>
         </svg>`
     );
   }
@@ -281,31 +271,9 @@ export class MarkerService {
   private _halfStrokeSquare(gen: Gen, bus: Bus) {
     const color = this._getColorOfGen(gen, bus);
     return (
-      `<svg width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `">
-        <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `" style="fill:` +
-      inactiveColor +
-      `;stroke:` +
-      color +
-      `;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
-        <path d="M 0 ` +
-      this._sizeGen +
-      ` L ` +
-      this._sizeGen +
-      ` 0 L ` +
-      this._sizeGen +
-      ` ` +
-      this._sizeGen +
-      `" fill="` +
-      color +
-      `"></path>
+      `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 ` +this._sizeGen +` L ` +this._sizeGen +` 0 L ` +this._sizeGen +` ` +this._sizeGen +`" fill="` +color +`"></path>
         </svg>`
     );
   }
@@ -314,42 +282,16 @@ export class MarkerService {
     const color = this._getColorOfGen(gen, bus);
     return (
       `<svg>
-        <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `" fill="` +
-      inactiveColor +
-      `"></rect>
-        <path d="M 0 ` +
-      this._sizeGen +
-      ` L ` +
-      this._sizeGen +
-      ` 0 L ` +
-      this._sizeGen +
-      ` ` +
-      this._sizeGen +
-      `" fill="` +
-      color +
-      `"></path>
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +inactiveColor +`"></rect>
+        <path d="M 0 ` +this._sizeGen +` L ` +this._sizeGen +` 0 L ` +this._sizeGen +` ` +this._sizeGen +`" fill="` +color +`"></path>
         </svg>`
     );
   }
 
   private _inactiveSquare(gen: Gen, bus: Bus) {
     return (
-      `<svg width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `">
-       <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `"  fill="` +
-      inactiveColor +
-      `"></rect>
+      `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
+       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  fill="` +inactiveColor +`"></rect>
     </svg>`
     );
   }
@@ -357,20 +299,8 @@ export class MarkerService {
   private _inactiveStrokeSquare(gen: Gen, bus: Bus) {
     const color = this._getColorOfGen(gen, bus);
     return (
-      `<svg width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `">
-       <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `" style="fill:` +
-      inactiveColor +
-      `;stroke:` +
-      color +
-      `;stroke-width:1;fill-opacity:1;stroke-opacity:1"></rect>
+      `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
+       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
     );
   }
@@ -378,18 +308,8 @@ export class MarkerService {
   private _strokeSquare(gen: Gen, bus: Bus) {
     const color = this._getColorOfGen(gen, bus);
     return (
-      `<svg width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `">
-        <rect width="` +
-      this._sizeGen +
-      `" height="` +
-      this._sizeGen +
-      `"  style="fill:black;stroke:` +
-      color +
-      `;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
+      `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  style="fill:black;stroke:` +color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
     </svg>`
     );
   }
