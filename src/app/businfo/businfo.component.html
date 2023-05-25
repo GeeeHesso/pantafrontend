@@ -1,24 +1,4 @@
 <mat-tab-group mat-stretch-tabs="false">
-  <div *ngIf="bus">
-    <mat-tab label="BUS">
-      <b>BUS {{ bus.index }}</b
-      ><br />
-      name: {{ bus.name }}<br />
-      bus_type: {{ bus.bus_type }}<br />
-      status: {{ bus.status }}<br />
-      vmax: {{ bus.vmax }}<br />
-      country: {{ bus.country }}<br />
-      load_prop: {{ bus.load_prop }}<br />
-      vmin: {{ bus.vmin }}<br />
-      va: {{ bus.va }}<br />
-      population: {{ bus.population }}<br />
-      vm: {{ bus.vm }}<br />
-      base_kv: {{ bus.base_kv }}<br />
-    </mat-tab>
-    <mat-tab label="LOAD"> <b>LOAD</b><br /> </mat-tab>
-    <mat-tab label="GEN"> <b>GEN</b><br /> </mat-tab>
-  </div>
-
   <mat-tab *ngIf="bus1" label="BUS">
     <b>BUS {{ bus1.index }}</b
     ><br />

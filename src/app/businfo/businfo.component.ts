@@ -5,7 +5,6 @@ import { Bus } from '../models/bus.model';
 import { Gen } from '../models/gen.model';
 import { Load } from '../models/load.model';
 import { containerService } from '../services/container.service';
-import {Pantagruel} from "../models/pantagruel";
 
 @Component({
   selector: 'app-businfo',
@@ -26,8 +25,15 @@ export class BusinfoComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.containerService.currentBus$.subscribe((bus: Bus) => {
-      this.bus1 = bus;
+    this.containerService.info$.subscribe((info: any) => {
+      if (info != null){
+        this.bus1 = info.bus1;
+        this.bus2 = info.bus2;
+        this.load1 = info.load1;
+        this.load2 = info.load2;
+        this.gen1 = info.gen1;
+        this.gen2 = info.gen2;
+      }
     })
   }
 }

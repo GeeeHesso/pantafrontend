@@ -89,8 +89,8 @@ export class MarkerService {
       //busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
       busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]));
       busIcon.on('click', () => {
-        //this._containerService.info$.next(this.getInfo(data, data.bus[b]));
-        this._containerService.currentBus$.next(data.bus[b]);
+        this._containerService.info$.next(this.getInfo(data, data.bus[b]));
+        //this._containerService.currentBus$.next(data.bus[b]);
         this._containerService.isSidebarOpen$.next(true);
       });
       busIcon.addTo(map);
@@ -98,43 +98,40 @@ export class MarkerService {
   }
 
   getInfo(data: Pantagruel, bus: Bus): any{
-    let info: any = [ ];
-    info[0] = bus;
+    let info: any = { bus1 : bus};
     Object.keys(data.load).forEach((l) => {
         if (data.load[l].load_bus == bus.index) {
-          info[1] = data.load[l];
+          info.load1 = data.load[l];
         }
       });
 
       Object.keys(data.bus).forEach((b) => {
         if (data.bus[b].coord == bus.coord) {
-          info[2] = data.bus[b];
+          info.bus2 = data.bus[b];
         }
       });
 
       Object.keys(data.load).forEach((l) => {
-        if (data.load[l].load_bus == info[2].index) {
-          info[3] = data.load[l];
+        if (data.load[l].load_bus == info.bus2.index) {
+          info.load2 = data.load[l];
         }
       });
 
       Object.keys(data.gen).forEach((g) => {
         if (data.gen[g].gen_bus == bus.index) {
           //console.log(this.data.gen[g])
-          if (info[4] == null) {
-            info[4] = data.gen[g];
+          if (info.gen1 == null) {
+            info.gen1 = data.gen[g];
           } else {
-            info[5] = data.gen[g];
+            info.gen2 = data.gen[g];
           }
         }
       });
+      return info;
   }
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
     Object.keys(data.load).forEach((l) => {
-      if (data.load[l].load_bus == 4011) {
-        console.log(data.load[l]);
-      }
       //Position
       const lon = data.bus[data.load[l].load_bus].coord[0];
       const lat = data.bus[data.load[l].load_bus].coord[1];
@@ -212,7 +209,8 @@ export class MarkerService {
       //TODO: duplicate because svg go above circole
       genIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[data.gen[g].gen_bus]));
       genIcon.on('click', () => {
-        this._containerService.currentBus$.next(data.bus[data.gen[g].gen_bus]);
+        //this._containerService.currentBus$.next(data.bus[data.gen[g].gen_bus]);
+        this._containerService.info$.next(this.getInfo(data, data.bus[data.gen[g].gen_bus]));
         this._containerService.isSidebarOpen$.next(true);
       });
 
