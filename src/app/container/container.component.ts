@@ -2,9 +2,9 @@ import { AsyncPipe, NgIf } from '@angular/common';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDrawer, MatSidenavModule } from '@angular/material/sidenav';
-import { BusinfoComponent } from '../businfo/businfo.component';
 import { MapComponent } from '../map/map.component';
 import { containerService } from '../services/container.service';
+import {BusinfoComponent} from "../businfo/businfo.component";
 
 @Component({
   selector: 'app-container',
@@ -17,7 +17,7 @@ import { containerService } from '../services/container.service';
     MatSidenavModule,
     MatButtonModule,
     MapComponent,
-    BusinfoComponent,
+    BusinfoComponent
   ],
 })
 export class ContainerComponent implements OnInit {

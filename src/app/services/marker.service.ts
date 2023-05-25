@@ -26,34 +26,43 @@ export class MarkerService {
       document.body.removeChild(businfoEl)
     );
     businfoEl.bus1 = bus;
+    businfoEl.baseMVA = data.baseMVA;
+
+    // get load from bus 1
     Object.keys(data.load).forEach((l) => {
       if (data.load[l].load_bus == bus.index) {
+        console.log(data.load[l])
         businfoEl.load1 = data.load[l];
       }
     });
 
+    // get gen from bus 1
+    Object.keys(data.gen).forEach((g) => {
+      if (data.gen[g].gen_bus == bus.index) {
+        businfoEl.gen1 = data.gen[g];
+      }
+    });
+
+    // search if there is a second bus
     Object.keys(data.bus).forEach((b) => {
-      if (data.bus[b].coord == bus.coord) {
+      if (data.bus[b].coord == bus.coord && data.bus[b].index != bus.index) {
         businfoEl.bus2 = data.bus[b];
       }
     });
 
-    Object.keys(data.load).forEach((l) => {
-      if (data.load[l].load_bus == businfoEl.bus2.index) {
-        businfoEl.load2 = data.load[l];
-      }
-    });
-
-    Object.keys(data.gen).forEach((g) => {
-      if (data.gen[g].gen_bus == bus.index) {
-        //console.log(data.gen[g])
-        if (businfoEl.gen1 == null) {
-          businfoEl.gen1 = data.gen[g];
-        } else {
+    // find second load and gen
+    if (businfoEl.bus2 != null){
+      Object.keys(data.load).forEach((l) => {
+        if (data.load[l].load_bus == businfoEl.bus2.index) {
+          businfoEl.load2 = data.load[l];
+        }
+      });
+      Object.keys(data.gen).forEach((g) => {
+        if (data.gen[g].gen_bus == businfoEl.bus2.index) {
           businfoEl.gen2 = data.gen[g];
         }
-      }
-    });
+      });
+    }
 
     // Add to the DOM
     document.body.appendChild(businfoEl);
@@ -98,35 +107,41 @@ export class MarkerService {
   }
 
   getInfo(data: Pantagruel, bus: Bus): any{
-    let info: any = { bus1 : bus};
+    let info: any = { baseMVA: data.baseMVA, bus1 : bus};
+    // get load from bus 1
     Object.keys(data.load).forEach((l) => {
-        if (data.load[l].load_bus == bus.index) {
-          info.load1 = data.load[l];
-        }
-      });
+      if (data.load[l].load_bus == bus.index) {
+        info.load1 = data.load[l];
+      }
+    });
 
-      Object.keys(data.bus).forEach((b) => {
-        if (data.bus[b].coord == bus.coord) {
-          info.bus2 = data.bus[b];
-        }
-      });
+    // get gen from bus 1
+    Object.keys(data.gen).forEach((g) => {
+      if (data.gen[g].gen_bus == bus.index) {
+        info.gen1 = data.gen[g];
+      }
+    });
 
+    // search if there is a second bus
+    Object.keys(data.bus).forEach((b) => {
+      if (data.bus[b].coord == bus.coord && data.bus[b].index != bus.index) {
+        info.bus2 = data.bus[b];
+      }
+    });
+
+    // find second load and gen
+    if (info.bus2 != null){
       Object.keys(data.load).forEach((l) => {
         if (data.load[l].load_bus == info.bus2.index) {
           info.load2 = data.load[l];
         }
       });
-
       Object.keys(data.gen).forEach((g) => {
-        if (data.gen[g].gen_bus == bus.index) {
-          //console.log(this.data.gen[g])
-          if (info.gen1 == null) {
-            info.gen1 = data.gen[g];
-          } else {
-            info.gen2 = data.gen[g];
-          }
+        if (data.gen[g].gen_bus == info.bus2.index) {
+          info.gen2 = data.gen[g];
         }
       });
+    }
       return info;
   }
 

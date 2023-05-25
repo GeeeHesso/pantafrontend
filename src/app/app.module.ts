@@ -15,7 +15,7 @@ import { containerService } from './services/container.service';
     HttpClientModule,
     BrowserAnimationsModule,
     ContainerComponent,
-    BusinfoComponent,
+    BusinfoComponent
   ],
   bootstrap: [AppComponent],
   providers: [containerService],

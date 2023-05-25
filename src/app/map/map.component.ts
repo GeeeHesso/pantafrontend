@@ -69,12 +69,9 @@ export class MapComponent implements AfterViewInit {
           'There was an error with API, work with local data!',
           error
         )
+
         this._getJSON().subscribe((data) => {
-          this._drawOnMap(
-            data,
-            this._getMaxPopulation(data.bus),
-            this._getMaxProduction(data.gen)
-          )
+          this._drawOnMap(data, this._getMaxPopulation(data.bus), this._getMaxProduction(data.gen))
           return data
         })
       },

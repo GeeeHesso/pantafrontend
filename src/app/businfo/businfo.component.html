@@ -1,4 +1,78 @@
 <mat-tab-group mat-stretch-tabs="false">
+  <mat-tab *ngIf="bus1" label="ALL">
+    <table>
+      <h3>BUS {{ bus1.index }}</h3>
+      <tr>
+        <th>Name</th>
+        <td>{{ bus1.name }}</td>
+      </tr>
+      <tr>
+        <th>Country</th>
+        <td>{{ bus1.country }}</td>
+      </tr>
+    </table>
+      <table *ngIf="load1">
+        <tr>
+          <th>Load index</th>
+          <th>{{ load1.index }}</th>
+        </tr>
+        <tr>
+          <th>Power consume</th>
+          <td>{{ load1.consumeMW }} MW</td>
+        </tr>
+      </table>
+    <table *ngIf="gen1">
+      <tr>
+        <th>Gen index</th>
+        <th>{{ gen1.index }}</th>
+      </tr>
+      <tr>
+        <th>Power produce</th>
+        <td>{{ gen1.produceMW}} MW</td>
+      </tr>
+      <tr>
+        <th>Power max</th>
+        <td>{{ gen1.maxMW }} MW</td>
+      </tr>
+    </table>
+
+    <table *ngIf="bus2">
+      <h3>BUS {{ bus2.index }}</h3>
+      <tr>
+        <th>Name</th>
+        <td>{{ bus2.name }}</td>
+      </tr>
+      <tr>
+        <th>Country</th>
+        <td>{{ bus2.country }}</td>
+      </tr>
+    </table>
+    <table *ngIf="load2">
+      <tr>
+        <th>Load index</th>
+        <th>{{ load2.index }}</th>
+      </tr>
+      <tr>
+        <th>Power consume</th>
+        <td>{{ load2.consumeMW }} MW</td>
+      </tr>
+    </table>
+
+    <table *ngIf="gen2">
+      <tr>
+      <th>Gen index</th>
+      <th>{{ gen2.index }}</th>
+      </tr>
+      <tr>
+        <th>Power produce</th>
+        <td>{{ gen2.produceMW}} MW</td>
+      </tr>
+      <tr>
+        <th>Power max</th>
+        <td>{{ gen2.maxMW }} MW</td>
+      </tr>
+    </table>
+  </mat-tab>
   <mat-tab *ngIf="bus1" label="BUS">
     <b>BUS {{ bus1.index }}</b
     ><br />
@@ -13,13 +87,13 @@
     population: {{ bus1.population }}<br />
     vm: {{ bus1.vm }}<br />
     base_kv: {{ bus1.base_kv }}<br />
-    <div *ngIf="load1">
-      <b>LOAD {{ load1.index }}</b
-      ><br />
-      status: {{ load1.status }}<br />
-      qd: {{ load1.qd }}<br />
-      pd: {{ load1.pd }}<br />
-    </div>
+  </mat-tab>
+  <mat-tab *ngIf="load1" label="LOAD">
+    <b>LOAD {{ load1.index }}</b
+    ><br />
+    status: {{ load1.status }}<br />
+    qd: {{ load1.qd }}<br />
+    pd: {{ load1.pd }}<br />
   </mat-tab>
   <mat-tab *ngIf="bus2" label="BUS'">
     <b>BUS {{ bus2.index }}</b
@@ -35,13 +109,13 @@
     population: {{ bus2.population }}<br />
     vm: {{ bus2.vm }}<br />
     base_kv: {{ bus2.base_kv }}<br />
-    <div *ngIf="load2">
-      <b>LOAD {{ load2.index }}</b
-      ><br />
-      status: {{ load2.status }}<br />
-      qd: {{ load2.qd }}<br />
-      pd: {{ load2.pd }}<br />
-    </div>
+  </mat-tab>
+  <mat-tab *ngIf="load2" label="LOAD'">
+    <b>LOAD {{ load2.index }}</b
+    ><br />
+    status: {{ load2.status }}<br />
+    qd: {{ load2.qd }}<br />
+    pd: {{ load2.pd }}<br />
   </mat-tab>
   <mat-tab *ngIf="gen1" label="GEN">
     <b>GEN {{ gen1.index }}</b
