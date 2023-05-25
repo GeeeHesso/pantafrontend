@@ -14,60 +14,8 @@ import { containerService } from './container.service';
 export class MarkerService {
   private _sizeGen = sizeGen;
   constructor(
-    //private popupService: PopupService
     private _containerService: containerService
   ) {}
-
-  private _createPopupWithTab(data: any, bus: Bus) {
-    const businfoEl: NgElement & WithProperties<BusinfoComponent> =
-      document.createElement('businfo-element') as any;
-    // Listen to the close event
-    businfoEl.addEventListener('closed', () =>
-      document.body.removeChild(businfoEl)
-    );
-    businfoEl.bus1 = bus;
-    businfoEl.baseMVA = data.baseMVA;
-
-    // get load from bus 1
-    Object.keys(data.load).forEach((l) => {
-      if (data.load[l].load_bus == bus.index) {
-        console.log(data.load[l])
-        businfoEl.load1 = data.load[l];
-      }
-    });
-
-    // get gen from bus 1
-    Object.keys(data.gen).forEach((g) => {
-      if (data.gen[g].gen_bus == bus.index) {
-        businfoEl.gen1 = data.gen[g];
-      }
-    });
-
-    // search if there is a second bus
-    Object.keys(data.bus).forEach((b) => {
-      if (data.bus[b].coord == bus.coord && data.bus[b].index != bus.index) {
-        businfoEl.bus2 = data.bus[b];
-      }
-    });
-
-    // find second load and gen
-    if (businfoEl.bus2 != null){
-      Object.keys(data.load).forEach((l) => {
-        if (data.load[l].load_bus == businfoEl.bus2.index) {
-          businfoEl.load2 = data.load[l];
-        }
-      });
-      Object.keys(data.gen).forEach((g) => {
-        if (data.gen[g].gen_bus == businfoEl.bus2.index) {
-          businfoEl.gen2 = data.gen[g];
-        }
-      });
-    }
-
-    // Add to the DOM
-    document.body.appendChild(businfoEl);
-    return businfoEl;
-  }
 
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach((b) => {
@@ -79,13 +27,15 @@ export class MarkerService {
       });
 
       // Colors
-      if (data.bus[b].status == 0)
+      if (data.bus[b].status == 0) {
+        console.log('Inactive bus: ' + data.bus[b].index);
         busIcon.setStyle({
           fillColor: inactiveColor,
           color: inactiveColor,
           fillOpacity: 1,
           opacity: 1,
         });
+      }
       else
         busIcon.setStyle({
           fillColor: '#757575',
@@ -94,55 +44,16 @@ export class MarkerService {
           opacity: 0,
           weight: 15,
         });
-
-      //busIcon.bindPopup(this.popupService.makeBusPopup(data.bus[b]))
       busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]));
-      busIcon.on('click', () => {
-        this._containerService.info$.next(this.getInfo(data, data.bus[b]));
-        //this._containerService.currentBus$.next(data.bus[b]);
+      //TODO: delete when open side pane when edit is done
+      /*
+      genIcon.on('click', () => {
+        this._containerService.info$.next(this.getInfo(data, data.bus[data.gen[g].gen_bus]));
         this._containerService.isSidebarOpen$.next(true);
       });
+      * */
       busIcon.addTo(map);
     });
-  }
-
-  getInfo(data: Pantagruel, bus: Bus): any{
-    let info: any = { baseMVA: data.baseMVA, bus1 : bus};
-    // get load from bus 1
-    Object.keys(data.load).forEach((l) => {
-      if (data.load[l].load_bus == bus.index) {
-        info.load1 = data.load[l];
-      }
-    });
-
-    // get gen from bus 1
-    Object.keys(data.gen).forEach((g) => {
-      if (data.gen[g].gen_bus == bus.index) {
-        info.gen1 = data.gen[g];
-      }
-    });
-
-    // search if there is a second bus
-    Object.keys(data.bus).forEach((b) => {
-      if (data.bus[b].coord == bus.coord && data.bus[b].index != bus.index) {
-        info.bus2 = data.bus[b];
-      }
-    });
-
-    // find second load and gen
-    if (info.bus2 != null){
-      Object.keys(data.load).forEach((l) => {
-        if (data.load[l].load_bus == info.bus2.index) {
-          info.load2 = data.load[l];
-        }
-      });
-      Object.keys(data.gen).forEach((g) => {
-        if (data.gen[g].gen_bus == info.bus2.index) {
-          info.gen2 = data.gen[g];
-        }
-      });
-    }
-      return info;
   }
 
   drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
@@ -159,7 +70,8 @@ export class MarkerService {
       });
 
       //Colors
-      if (data.bus[data.load[l].load_bus].status == 0)
+      if (data.bus[data.load[l].load_bus].status == 0) {
+        console.log('Inactive load: ' + data.load[l].index);
         loadIcon.setStyle({
           fillColor: inactiveColor,
           color: inactiveColor,
@@ -167,6 +79,7 @@ export class MarkerService {
           opacity: 1,
           weight: 0.5,
         });
+      }
       else
         loadIcon.setStyle({
           fillColor: 'grey',
@@ -175,12 +88,6 @@ export class MarkerService {
           opacity: 1,
           weight: 0.5,
         });
-
-      //loadIcon.bindPopup(this.popupService.makeLoadPopup(data.bus[data.load[l].load_bus], data.load[l]));
-      /*loadIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.load[l].load_bus]));
-      loadIcon.on('click', () => {
-        this._openSidePanel(data.bus[data.load[l].load_bus]);
-      })*/
       loadIcon.addTo(map);
     });
   }
@@ -216,23 +123,86 @@ export class MarkerService {
       let genIcon = L.marker([lat, lon], {
         icon: svgIcon,
       });
-      //genIcon.bindPopup(this.popupService.makeGenPopup(data.bus[data.gen[g].gen_bus], data.gen[g]));
-      /*genIcon.bindPopup(() => this._createPopupWithTab(data.bus[data.gen[g].gen_bus]));
-      genIcon.on('click', () => {
-        this._openSidePanel(data.bus[data.gen[g].gen_bus]);
-      })*/
-      //TODO: duplicate because svg go above circole
+      //TODO: duplicate because svg go above circle
       genIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[data.gen[g].gen_bus]));
-      genIcon.on('click', () => {
-        //this._containerService.currentBus$.next(data.bus[data.gen[g].gen_bus]);
-        this._containerService.info$.next(this.getInfo(data, data.bus[data.gen[g].gen_bus]));
-        this._containerService.isSidebarOpen$.next(true);
-      });
 
       genIcon.addTo(map);
     });
   }
 
+  // Methods for bus draw
+  private _createPopupWithTab(data: any, bus: Bus) {
+    console.log("pass in _createPopupWithTab")
+    const businfoEl: NgElement & WithProperties<BusinfoComponent> = document.createElement('businfo-element') as any;
+    // Listen to the close event
+    businfoEl.addEventListener('closed', () =>
+      document.body.removeChild(businfoEl)
+    );
+
+    businfoEl.bus1 = bus;
+    businfoEl.baseMVA = data.baseMVA;
+
+    // get load from bus 1
+    Object.keys(data.load).forEach((l) => {
+      if (data.load[l].load_bus == bus.index) {
+        if (businfoEl.load1 != undefined){
+          console.warn('Two load on same bus '+ businfoEl.bus1.index + ', last show !')
+        }
+        businfoEl.load1 = data.load[l];
+        businfoEl.load1.consumeMW = Math.round(((businfoEl.load1.pd * data.baseMVA) + Number.EPSILON) * 100) / 100;
+      }
+    });
+
+    // get gen from bus 1
+    Object.keys(data.gen).forEach((g) => {
+      if (data.gen[g].gen_bus == bus.index) {
+        if (businfoEl.gen1 != undefined){
+          console.warn('Two gen on same bus '+ businfoEl.bus1.index + ', last show !')
+        }
+        businfoEl.gen1 = data.gen[g];
+        businfoEl.gen1.produceMW = Math.round(((businfoEl.gen1.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+        businfoEl.gen1.maxMW = Math.round(((businfoEl.gen1.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
+      }
+    });
+
+    // search if there is a second bus
+    Object.keys(data.bus).forEach((b) => {
+      if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
+        if (businfoEl.bus2 != undefined){
+          console.warn('Third bus at same coord ' + bus.coord + ' , only two first show !')
+        }
+        businfoEl.bus2 = data.bus[b];
+      }
+    });
+
+    // find second load and gen
+    if (businfoEl.bus2 != undefined){
+      Object.keys(data.load).forEach((l) => {
+        if (data.load[l].load_bus == businfoEl.bus2.index) {
+          if (businfoEl.load2 != undefined){
+            console.warn('Two load on same bus '+ businfoEl.bus2.index + ', last show !')
+          }
+          businfoEl.load2 = data.load[l];
+          businfoEl.load2.consumeMW = Math.round(((businfoEl.load2.pd * data.baseMVA) + Number.EPSILON) * 100) / 100;
+        }
+      });
+      Object.keys(data.gen).forEach((g) => {
+        if (data.gen[g].gen_bus == businfoEl.bus2.index) {
+          if (businfoEl.gen2 != undefined){
+            console.warn('Two gen on same bus '+ businfoEl.bus2.index + ', last show !')
+          }
+          businfoEl.gen2 = data.gen[g];
+          businfoEl.gen2.produceMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+          businfoEl.gen2.maxMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+        }
+      });
+    }
+
+    document.body.appendChild(businfoEl);
+    return businfoEl;
+  }
+
+  // Methods for load draw
   private _getSizeProportionalMax(val: number, maxVal: number): number {
     let radius = (val / maxVal) * 10; // increase difference
     if (radius < 0.01) {
@@ -242,10 +212,12 @@ export class MarkerService {
     return radius + 3; // increase global size
   }
 
+
+  // Methods for gen draw
   private _getColorOfGen(gen: Gen, bus: Bus) {
     let color = '#000000';
-    if (bus.status == 0) {
-      console.log('Inactive bus: ' + bus.index);
+    if (gen.gen_status == 0) {
+      console.log('Inactive gen: ' + gen.index);
       color = inactiveColor;
     } else if (gen.category == 'C') color = '#ac4022';
     else if (gen.category == 'F') color = '#afafaf';

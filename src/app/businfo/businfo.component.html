@@ -11,16 +11,16 @@
         <td>{{ bus1.country }}</td>
       </tr>
     </table>
-      <table *ngIf="load1">
-        <tr>
-          <th>Load index</th>
-          <th>{{ load1.index }}</th>
-        </tr>
-        <tr>
-          <th>Power consume</th>
-          <td>{{ load1.consumeMW }} MW</td>
-        </tr>
-      </table>
+    <table *ngIf="load1">
+      <tr>
+        <th>Load index</th>
+        <th>{{ load1.index }}</th>
+      </tr>
+      <tr>
+        <th>Power consume</th>
+        <td>{{ load1.consumeMW }} MW</td>
+      </tr>
+    </table>
     <table *ngIf="gen1">
       <tr>
         <th>Gen index</th>
@@ -60,8 +60,8 @@
 
     <table *ngIf="gen2">
       <tr>
-      <th>Gen index</th>
-      <th>{{ gen2.index }}</th>
+        <th>Gen index</th>
+        <th>{{ gen2.index }}</th>
       </tr>
       <tr>
         <th>Power produce</th>
@@ -95,6 +95,16 @@
     qd: {{ load1.qd }}<br />
     pd: {{ load1.pd }}<br />
   </mat-tab>
+  <mat-tab *ngIf="gen1" label="GEN">
+    <b>GEN {{ gen1.index }}</b
+    ><br />
+    status: {{ gen1.gen_status }}<br />
+    mbase: {{ gen1.mbase }}<br />
+    pg: {{ gen1.pg }}<br />
+    pmax: {{ gen1.pmax }}<br />
+    pmin: {{ gen1.pmin }}<br />
+    type: {{ gen1.type }}<br />
+  </mat-tab>
   <mat-tab *ngIf="bus2" label="BUS'">
     <b>BUS {{ bus2.index }}</b
     ><br />
@@ -116,16 +126,6 @@
     status: {{ load2.status }}<br />
     qd: {{ load2.qd }}<br />
     pd: {{ load2.pd }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="gen1" label="GEN">
-    <b>GEN {{ gen1.index }}</b
-    ><br />
-    status: {{ gen1.gen_status }}<br />
-    mbase: {{ gen1.mbase }}<br />
-    pg: {{ gen1.pg }}<br />
-    pmax: {{ gen1.pmax }}<br />
-    pmin: {{ gen1.pmin }}<br />
-    type: {{ gen1.type }}<br />
   </mat-tab>
   <mat-tab *ngIf="gen2" label="GEN'">
     <b>GEN {{ gen2.index }}</b

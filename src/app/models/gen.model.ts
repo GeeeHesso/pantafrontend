@@ -1,5 +1,3 @@
-import {Bus} from "./bus.model";
-
 export class Gen {
 
   constructor( public pg: number,
@@ -19,8 +17,7 @@ export class Gen {
                public pmin: number,
                public ncost: number,
                public produceMW?: number,
-               public maxMW?: number,
-               public bus?: Bus) {
+               public maxMW?: number) {
 
   }
 }

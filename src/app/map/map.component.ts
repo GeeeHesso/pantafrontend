@@ -65,7 +65,7 @@ export class MapComponent implements AfterViewInit {
         return data
       },
       error: (error) => {
-        console.log(
+        console.warn(
           'There was an error with API, work with local data!',
           error
         )
