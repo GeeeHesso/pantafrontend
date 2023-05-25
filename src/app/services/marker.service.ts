@@ -28,7 +28,7 @@ export class MarkerService {
 
       // Colors
       if (data.bus[b].status == 0) {
-        console.log('Inactive bus: ' + data.bus[b].index);
+        console.warn('Inactive bus: ' + data.bus[b].index);
         busIcon.setStyle({
           fillColor: inactiveColor,
           color: inactiveColor,
@@ -71,7 +71,7 @@ export class MarkerService {
 
       //Colors
       if (data.bus[data.load[l].load_bus].status == 0) {
-        console.log('Inactive load: ' + data.load[l].index);
+        console.warn('Inactive load: ' + data.load[l].index);
         loadIcon.setStyle({
           fillColor: inactiveColor,
           color: inactiveColor,
@@ -132,7 +132,6 @@ export class MarkerService {
 
   // Methods for bus draw
   private _createPopupWithTab(data: any, bus: Bus) {
-    console.log("pass in _createPopupWithTab")
     const businfoEl: NgElement & WithProperties<BusinfoComponent> = document.createElement('businfo-element') as any;
     // Listen to the close event
     businfoEl.addEventListener('closed', () =>
@@ -217,7 +216,7 @@ export class MarkerService {
   private _getColorOfGen(gen: Gen, bus: Bus) {
     let color = '#000000';
     if (gen.gen_status == 0) {
-      console.log('Inactive gen: ' + gen.index);
+      console.warn('Inactive gen: ' + gen.index);
       color = inactiveColor;
     } else if (gen.category == 'C') color = '#ac4022';
     else if (gen.category == 'F') color = '#afafaf';

@@ -27,7 +27,7 @@ export class ContainerComponent implements OnInit {
 
   ngOnInit() {
     this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
-      this.drawer.toggle();
+      this.drawer?.toggle();
     });
   }
 }

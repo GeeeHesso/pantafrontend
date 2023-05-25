@@ -15,8 +15,6 @@ export class ShapeService {
 
   drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
     this._basePF = this._getBasePf(minLoad, maxLoad)
-    console.log("Min load of branches: " + minLoad)
-    console.log("Max load of branches: " + maxLoad)
     Object.keys(data.branch).forEach(b => {
       data.branch.properties = data.branch[b]
       data.branch.type = "Feature";
@@ -55,7 +53,7 @@ export class ShapeService {
   private _getColorOfBranch(branch: Branch, load: number, maxPf: number) {
     // Inactive branches
     if (branch.br_status == 0) {
-      console.log("Inactive branch: " + branch.index)
+      console.warn("Inactive branch: " + branch.index)
       return inactiveColor
     }
 
@@ -74,7 +72,6 @@ export class ShapeService {
         g = percentage/25*255
       } else {
         b = 255-((percentage-25)/25*255)
-        //console.log("percentage:" + percentage + " " +Math.round(r) + " " + Math.round(g) + " " + Math.round(b))
       }
     } else {
       b = 0;
@@ -82,7 +79,6 @@ export class ShapeService {
         r = (percentage-50)/25*255
       } else {
         g = 255-((percentage-75)/25*255)
-        //console.log("percentage:" + percentage + " " +Math.round(r) + " " + Math.round(g) + " " + Math.round(b))
       }
     }
     return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b))
