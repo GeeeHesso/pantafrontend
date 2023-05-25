@@ -38,8 +38,8 @@ export class MapComponent implements AfterViewInit {
 
   private _initMap(): void {
     this._map = L.map('map', {
-      center: [48, 16],
-      zoom: 5,
+      center: [48, 10],
+      zoom: 6,
       minZoom: 4,
       maxZoom: 11
     });
