@@ -1,34 +1,18 @@
-.icon {
-  padding: 0 14px;
-}
-
-.spacer {
-  flex: 1 1 auto;
-}
-
-.mat-toolbar {
-  height: 7vh;
-}
-
 :host {
+  .icon {
+    padding: 0 14px;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .mat-toolbar {
+    height: 7vh;
+  }
+
   .container {
     text-align: left;
-
-    .sidenav-content {
-      //display: flex;
-      //height: 100%;
-      //width: 100vw;
-      //align-items: center;
-      //justify-content: center;
-    }
-    .caption{
-      padding: 10px;
-    }
-
-    .sidenav {
-      //padding-left: 20px;
-      //padding-right: 20px;
-    }
 
     .overlay-container {
       position: absolute;

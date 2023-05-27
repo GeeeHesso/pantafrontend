@@ -12,18 +12,18 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
 
 @NgModule({
-  declarations: [AppComponent],
-  imports: [
-    BrowserModule,
-    HttpClientModule,
-    BrowserAnimationsModule,
-    ContainerComponent,
-    BusinfoComponent,
-    MatToolbarModule,
-    MatIconModule
-  ],
-  bootstrap: [AppComponent],
-  providers: [containerService],
+    declarations: [AppComponent],
+    imports: [
+        BrowserModule,
+        HttpClientModule,
+        BrowserAnimationsModule,
+        ContainerComponent,
+        BusinfoComponent,
+        MatToolbarModule,
+        MatIconModule,
+    ],
+    bootstrap: [AppComponent],
+    providers: [containerService],
 })
 export class AppModule {
   constructor(private injector: Injector) {
