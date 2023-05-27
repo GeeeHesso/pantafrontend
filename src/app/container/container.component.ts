@@ -3,18 +3,11 @@ import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
-import {BusinfoComponent} from "../businfo/businfo.component";
-import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
-import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
 import {LegendMapComponent} from "../legend-map/legend-map.component";
 import {SettingsMapComponent} from "../settings-map/settings-map.component";
-import {MatInputModule} from "@angular/material/input";
-import {MatDatepickerInputEvent, MatDatepickerModule} from "@angular/material/datepicker";
-import {MatFormFieldModule} from "@angular/material/form-field";
-import {MatNativeDateModule} from "@angular/material/core";
-import {NgxMatDatetimePickerModule,NgxMatNativeDateModule,NgxMatTimepickerModule} from '@angular-material-components/datetime-picker';
-import {FormControl, ReactiveFormsModule} from "@angular/forms";
+import {MatDatepickerInputEvent} from "@angular/material/datepicker";
+import {FormControl} from "@angular/forms";
 import {ContainerService} from "../services/container.service";
 import {MapService} from "../services/map.service";
 
@@ -24,12 +17,7 @@ import {MapService} from "../services/map.service";
   styleUrls: ['./container.component.scss'],
   standalone: true,
   imports: [
-    NgIf, AsyncPipe,
-    MatSidenavModule, MatButtonModule, MatToolbarModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatDatepickerModule, MatNativeDateModule,
-    NgxMatDatetimePickerModule, NgxMatTimepickerModule, NgxMatNativeDateModule,
-    MapComponent, BusinfoComponent, BranchinfoComponent,
-    LegendMapComponent, SettingsMapComponent, ReactiveFormsModule
+    NgIf, AsyncPipe, MatIconModule, MatSidenavModule, LegendMapComponent, MapComponent, SettingsMapComponent,
   ],
 })
 export class ContainerComponent implements OnInit {
