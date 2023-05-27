@@ -13,10 +13,10 @@ import {MapService} from "../services/map.service";
 })
 export class MapComponent implements AfterViewInit {
 
-  constructor(private mapService: MapService) {}
+  constructor(private _mapService: MapService) {}
 
   ngAfterViewInit(): void {
-    this.mapService.initMap();
-    this.mapService.initData()
+    this._mapService.initMap();
+    this._mapService.initData()
   }
 }

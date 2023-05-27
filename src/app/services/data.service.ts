@@ -4,17 +4,28 @@ import {Branch} from "../models/branch.model";
 import {Observable} from "rxjs";
 import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
-
+import {PANTAGRUEL_API_DATETIME_PATH} from "./global";
 @Injectable({
   providedIn: 'root',
 })
 export class DataService {
 
-  constructor(private http: HttpClient) {}
+  constructor(private _http: HttpClient) {
+
+  }
+
 
   public getJSON(path: string): Observable<any> {
-    return this.http.get(path)
+    return this._http.get(path)
   }
+
+  public postDateTime(datetime: any): Observable<any> {
+    return this._http.post<any>(PANTAGRUEL_API_DATETIME_PATH, datetime)
+      .pipe(
+        //catchError(this.handleError('postDateTime', hero))
+      );
+  }
+
 
   public getMaxPopulation(buses: {[key: string]: Bus }) {
     let max: number = 0;

@@ -16,6 +16,7 @@ import {MatNativeDateModule} from "@angular/material/core";
 import {NgxMatDatetimePickerModule,NgxMatNativeDateModule,NgxMatTimepickerModule} from '@angular-material-components/datetime-picker';
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {ContainerService} from "../services/container.service";
+import {MapService} from "../services/map.service";
 
 @Component({
   selector: 'app-container',
@@ -40,7 +41,7 @@ export class ContainerComponent implements OnInit {
   private _dateInput!: Date;
   private _timeInput!: Time;
 
-  constructor(public containerService: ContainerService) {
+  constructor(public containerService: ContainerService, private _mapService: MapService) {
     this.minDate = new Date(2015, 0, 1);
     this.maxDate = new Date(2023, 1, 28);
     this.defaultDate = new FormControl(this.maxDate);
@@ -97,6 +98,19 @@ export class ContainerComponent implements OnInit {
     const DAY = this._dateInput.getDate();
     const HOUR = this._timeInput.hours;
     console.log("chargeNewJson:" + YEAR+" "+MONTH+" "+DAY+" "+HOUR)
+    const datetime = [
+      {
+      "date": {
+        "year": YEAR,
+        "month": MONTH,
+        "day": DAY,
+        "hour": HOUR
+      }
+    }]
+    let jsonObject: JSON;
+    jsonObject = <JSON><unknown>datetime;
+
+    this._mapService.askData(jsonObject);
   }
 
 

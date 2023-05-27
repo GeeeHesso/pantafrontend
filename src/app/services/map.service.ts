@@ -1,11 +1,10 @@
 import {Injectable} from "@angular/core";
 import * as L from "leaflet";
-import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "./global";
-import {HttpClient} from "@angular/common/http";
 import {MarkerService} from "./marker.service";
 import {LineService} from "./line.service";
-import {DataService} from "./data.service";
 import {Pantagruel} from "../models/pantagruel";
+import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "./global";
+import {DataService} from "./data.service";
 
 @Injectable({
   providedIn: 'root',
@@ -13,12 +12,9 @@ import {Pantagruel} from "../models/pantagruel";
 export class MapService {
   private _map! : L.Map;
 
-  constructor(
-    private _http: HttpClient,
-    private _markerService: MarkerService,
-    private _shapeService: LineService,
-    private _dataService: DataService
-  ) {}
+  constructor(private _dataService: DataService,
+              private _markerService: MarkerService,
+              private _shapeService: LineService,) {}
 
   public initMap(): void {
     this._map = L.map('map', {
@@ -41,10 +37,9 @@ export class MapService {
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         console.log('Work with API data!')
-        this._drawOnMap(
+        this.drawOnMap(
           data
         )
-
       },
       error: (error) => {
         console.warn(
@@ -53,13 +48,31 @@ export class MapService {
         )
         console.warn("If you work on the same local machine, don't forget to enable CORS")
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
-          this._drawOnMap(data)
+          this.drawOnMap(data)
         })
       },
     })
   }
 
-  private _drawOnMap(data: Pantagruel): void {
+  public askData(datetime: JSON){
+    this._dataService.postDateTime(datetime).subscribe({
+      next: (data) => {
+        console.log('Work with edited API data (datetime changed) !')
+        this.drawOnMap(
+          data
+        )
+      },
+      error: (error) => {
+        console.warn(
+          'There was an error with POST request',
+          error
+        )
+        this.initData();
+      },
+    })
+  }
+
+  public drawOnMap(data: Pantagruel): void {
     this._shapeService.drawBranch(this._map, data);
     this._markerService.drawLoad(this._map, data)
     this._markerService.drawGen(this._map, data)
