@@ -1,4 +1,5 @@
-/* You can add global styles to this file, and also import other style files */
+@import "../node_modules/@angular/material/prebuilt-themes/indigo-pink.css";
+
 p, a, h4, legend {
   font-family: Roboto, Helvetica, sans-serif;
 }
@@ -13,5 +14,14 @@ body {
   margin: 0;
 }
 
-@import "../node_modules/@angular/material/prebuilt-themes/indigo-pink.css";
+mat-tab-group {
+  font-family: Roboto, Helvetica, sans-serif;
+  //min-height: 200px;
+  //max-height: 300px;
+  min-width: 200px;
+}
+
+th {
+  min-width: 120px;
+}
 

@@ -1,4 +1,4 @@
-<mat-tab-group mat-stretch-tabs="false">
+<mat-tab-group  mat-stretch-tabs="false" headerPosition="below">
   <mat-tab *ngIf="bus1" label="Summary">
     <table>
       <h3>BUS {{ bus1.index }} ({{ bus1.base_kv }} kV)</h3>
@@ -133,6 +133,16 @@
     pmin: {{ gen1.pmin }}<br />
     type: {{ gen1.type }}<br />
   </mat-tab>
+  <mat-tab *ngIf="gen11" label="GEN">
+    <b>GEN {{ gen1.index }}</b
+    ><br />
+    status: {{ gen11.gen_status }}<br />
+    mbase: {{ gen11.mbase }}<br />
+    pg: {{ gen11.pg }}<br />
+    pmax: {{ gen11.pmax }}<br />
+    pmin: {{ gen11.pmin }}<br />
+    type: {{ gen11.type }}<br />
+  </mat-tab>
   <mat-tab *ngIf="bus2" label="BUS'">
     <b>BUS {{ bus2.index }}</b
     ><br />
@@ -164,5 +174,15 @@
     pmax: {{ gen2.pmax }}<br />
     pmin: {{ gen2.pmin }}<br />
     type: {{ gen2.type }}<br />
+  </mat-tab>
+  <mat-tab *ngIf="gen22" label="GEN'">
+    <b>GEN {{ gen22.index }}</b
+    ><br />
+    status: {{ gen22.gen_status }}<br />
+    mbase: {{ gen22.mbase }}<br />
+    pg: {{ gen22.pg }}<br />
+    pmax: {{ gen22.pmax }}<br />
+    pmin: {{ gen22.pmin }}<br />
+    type: {{ gen22.type }}<br />
   </mat-tab>
 </mat-tab-group>

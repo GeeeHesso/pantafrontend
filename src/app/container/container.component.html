@@ -2,21 +2,32 @@
   <button mat-fab extended color="primary">
     <mat-icon>calendar_today</mat-icon>
     27.05.2023
-    <!--
-       <input matInput [matDatepicker]="picker">
-    <mat-hint>MM/DD/YYYY</mat-hint>
-    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-    <mat-datepicker #picker></mat-datepicker>
-    -->
   </button>
 </div>
+
 <mat-toolbar color="primary">
   <span>PanTaGruEl frontend</span>
   <span class="spacer"></span>
-  <button mat-icon-button class="icon info-icon" aria-label="Legend" (click)="openLegendDrawer()">
+  <div>
+    <mat-form-field>
+      <input id="date" matInput [min]="minDate" [max]="maxDate"
+             [matDatepicker]="$any(picker)" [formControl]="defaultDate"
+             (dateInput)="dateChange($event)" (dateChange)="dateChange($event)">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker ></mat-datepicker>
+    </mat-form-field>
+    <mat-form-field>
+      <input matInput id="time" type="time" name="time" step="3600000" value="12:00"/>
+    </mat-form-field>
+  </div>
+  <button mat-icon-button class="icon settings.icon" aria-label="Send" (click)="chargeNewJson()">
+    <mat-icon>send</mat-icon>
+  </button>
+  <span class="spacer"></span>
+  <button mat-icon-button class="icon info-icon" aria-label="Legend" (click)="toggleLegendDrawer()">
     <mat-icon>info</mat-icon>
   </button>
-  <button mat-icon-button class="icon settings.icon" aria-label="Settings" (click)="openSettingsDrawer()">
+  <button mat-icon-button class="icon settings.icon" aria-label="Settings" (click)="toggleSettingsDrawer()">
     <mat-icon>settings</mat-icon>
   </button>
 </mat-toolbar>

@@ -6,10 +6,13 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
 import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
-import { containerService } from './services/container.service';
+import { ContainerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
 import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
+import {MarkerService} from "./services/marker.service";
+import {LineService} from "./services/line.service";
+import {DataService} from "./services/data.service";
 
 @NgModule({
     declarations: [AppComponent],
@@ -23,14 +26,14 @@ import {MatIconModule} from "@angular/material/icon";
         MatIconModule,
     ],
     bootstrap: [AppComponent],
-    providers: [containerService],
+    providers: [ContainerService, MarkerService, LineService, DataService],
 })
 export class AppModule {
   constructor(private injector: Injector) {
-    const BusinfoElement = createCustomElement(BusinfoComponent, { injector });
-    customElements.define('businfo-element', BusinfoElement);
+    const BUS_INFO_ELEMENT = createCustomElement(BusinfoComponent, { injector });
+    customElements.define('businfo-element', BUS_INFO_ELEMENT);
 
-    const BranchinfoElement = createCustomElement(BranchinfoComponent, { injector });
-    customElements.define('branchinfo-element', BranchinfoElement);
+    const BRANCH_INFO_ELEMENT = createCustomElement(BranchinfoComponent, { injector });
+    customElements.define('branchinfo-element', BRANCH_INFO_ELEMENT);
   }
 }

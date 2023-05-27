@@ -8,7 +8,6 @@ import { Load } from '../models/load.model';
 @Component({
   selector: 'app-businfo',
   templateUrl: './businfo.component.html',
-  styleUrls: ['./businfo.component.scss'],
   standalone: true,
   imports: [MatTabsModule, NgIf],
 })

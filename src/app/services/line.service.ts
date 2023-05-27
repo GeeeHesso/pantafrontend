@@ -1,18 +1,23 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import * as L from "leaflet";
-import {inactiveColor} from "../models/global";
+import {INACTIVE_COLOR} from "./global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
+import {DataService} from "./data.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class ShapeService {
+export class LineService {
   private _basePF!: number;
 
-  drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
-    this._basePF = this._getBasePf(minLoad, maxLoad)
+  constructor(private dataService: DataService) {}
+
+  drawBranch(map: L.Map, data: any): void {
+    const MIN_PF = this.dataService.getMinPf(data.branch)
+    const MAX_PF = this.dataService.getMaxPf(data.branch)
+    this._basePF = this._getBasePf(MIN_PF, MAX_PF)
     Object.keys(data.branch).forEach(b => {
       data.branch.properties = data.branch[b]
       data.branch.type = "Feature";
@@ -29,13 +34,12 @@ export class ShapeService {
       data.branch.properties.totalPowerMW = Math.round(((Math.abs(data.branch.properties.pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
       data.branch.properties.losses = Math.round((Math.abs(data.branch.properties.pf) - Math.abs(data.branch.properties.pt) + Number.EPSILON) * 100) / 100
 
-      const load = (Math.abs(data.branch[b].pf)/data.branch[b].rate_a);
       // Style of branch
         let branchLayer = L.geoJSON(data.branch, {
           style: () => ({
             weight: this._getWidth(data.branch.properties.rate_a),
             opacity: 1,
-            color: this._getColorOfBranch(data.branch[b], load, maxLoad),
+            color: this._getColorOfBranch(data.branch[b], data.branch.properties.loadInjected, MAX_PF),
           })
         });
 
@@ -56,7 +60,7 @@ export class ShapeService {
     return branchInfoEl;
   }
 
-  private _getBasePf(min: number, max: number){
+  private _getBasePf(min: number, max: number) {
     return max - min
   }
 
@@ -64,7 +68,7 @@ export class ShapeService {
     // Inactive branches
     if (branch.br_status == 0) {
       console.warn("Inactive branch: " + branch.index)
-      return inactiveColor
+      return INACTIVE_COLOR
     }
 
     const percentage = load / maxPf * 100
@@ -72,43 +76,43 @@ export class ShapeService {
     let g = 255;
     let b = 255;
 
-    if (percentage == 50){
+    if (percentage == 50) {
       r = 0;
       b = 0;
     }
     if (percentage < 50) {
       r = 0;
-      if (percentage < 25){
-        g = percentage/25*255
+      if (percentage < 25) {
+        g = percentage / 25 * 255
       } else {
-        b = 255-((percentage-25)/25*255)
+        b = 255 - ((percentage - 25) / 25 * 255)
       }
     } else {
       b = 0;
-      if (percentage < 75){
-        r = (percentage-50)/25*255
+      if (percentage < 75) {
+        r = (percentage - 50) / 25 * 255
       } else {
-        g = 255-((percentage-75)/25*255)
+        g = 255 - ((percentage - 75) / 25 * 255)
       }
     }
-    return this.rgbToHex(Math.round(r), Math.round(g), Math.round(b))
+    return this._rgbToHex(Math.round(r), Math.round(g), Math.round(b))
   }
 
-  private componentToHex(c: number) {
+  private _componentToHex(c: number) {
     let hex = c.toString(16)
     return hex.length == 1 ? "0" + hex : hex
   }
 
-  private rgbToHex(r: number, g: number, b: number) {
-    return "#" + this.componentToHex(r) + this.componentToHex(g) + this.componentToHex(b)
+  private _rgbToHex(r: number, g: number, b: number) {
+    return "#" + this._componentToHex(r) + this._componentToHex(g) + this._componentToHex(b)
   }
 
   private _getWidth(val: number): number {
-    let width = val/4; // increase difference
-    if (width < 2){ // set a min
+    let width = val / 4; // increase difference
+    if (width < 2) { // set a min
       width = 2;
     }
-    if (width > 5){ // set a min
+    if (width > 5) { // set a min
       width = 5;
     }
     return width; // increase global size

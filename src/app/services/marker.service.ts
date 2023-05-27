@@ -5,20 +5,18 @@ import { BusinfoComponent } from '../businfo/businfo.component';
 import { Bus } from '../models/bus.model';
 import { Gen } from '../models/gen.model';
 import {
-  inactiveColor,
-  sizeGen
-} from '../models/global';
+  INACTIVE_COLOR,
+  DEFAULT_SIZE_GEN
+} from './global';
 import { Pantagruel } from '../models/pantagruel';
-import { containerService } from './container.service';
+import {DataService} from "./data.service";
 
 @Injectable({
   providedIn: 'root',
 })
 export class MarkerService {
-  private _sizeGen = sizeGen;
-  constructor(
-    private _containerService: containerService
-  ) {}
+  private _sizeGen = DEFAULT_SIZE_GEN;
+  constructor(private dataService: DataService) {}
 
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach((b) => {
@@ -33,8 +31,8 @@ export class MarkerService {
       if (data.bus[b].status == 0) {
         console.warn('Inactive bus: ' + data.bus[b].index);
         busIcon.setStyle({
-          fillColor: inactiveColor,
-          color: inactiveColor,
+          fillColor: INACTIVE_COLOR,
+          color: INACTIVE_COLOR,
           fillOpacity: 1,
           opacity: 1,
         });
@@ -49,18 +47,12 @@ export class MarkerService {
           weight: 15,
         });
       busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]));
-      //TODO: delete when open side pane when edit is done
-      /*
-      genIcon.on('click', () => {
-        this._containerService.info$.next(this.getInfo(data, data.bus[data.gen[g].gen_bus]));
-        this._containerService.isSidebarOpen$.next(true);
-      });
-      * */
       busIcon.addTo(map);
     });
   }
 
-  drawLoad(map: L.Map, data: Pantagruel, maxPopulation: number) {
+  drawLoad(map: L.Map, data: Pantagruel) {
+    const MAX_POPULATION = this.dataService.getMaxPopulation(data.bus)
     Object.keys(data.load).forEach((l) => {
       //Position
       const lon = data.bus[data.load[l].load_bus].coord[0];
@@ -69,7 +61,7 @@ export class MarkerService {
         radius:
           this._getSizeProportionalMax(
             data.bus[data.load[l].load_bus].population,
-            maxPopulation
+            MAX_POPULATION
           ) + 3,
       });
 
@@ -77,8 +69,8 @@ export class MarkerService {
       if (data.bus[data.load[l].load_bus].status == 0) {
         console.warn('Inactive load: ' + data.load[l].index);
         loadIcon.setStyle({
-          fillColor: inactiveColor,
-          color: inactiveColor,
+          fillColor: INACTIVE_COLOR,
+          color: INACTIVE_COLOR,
           fillOpacity: 0.3,
           opacity: 1,
           weight: 0.5,
@@ -96,15 +88,19 @@ export class MarkerService {
     });
   }
 
-  drawGen(map: L.Map, data: any, maxProduction: number): void {
+  drawGen(map: L.Map, data: any): void {
+    const MAX_PRODUCTION = this.dataService.getMaxProduction(data.gen);
     Object.keys(data.gen).forEach((g) => {
       const lon = data.bus[data.gen[g].gen_bus].coord[0];
       const lat = data.bus[data.gen[g].gen_bus].coord[1];
       this._sizeGen =
-        this._getSizeProportionalMax(data.gen[g].pmax, maxProduction) + 3;
+        this._getSizeProportionalMax(data.gen[g].pmax, MAX_PRODUCTION) + 3;
 
-      let svgHtml: any;
-      if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
+      let svgHtml: string;
+      if (data.gen[g].gen_status == 0) {
+        console.warn('Inactive gen: ' + data.gen[g].index);
+        svgHtml = this._crossSquare(data.gen[g],);
+      } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
         svgHtml = this._fullSquare(data.gen[g]);
       } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {
         svgHtml = this._inactiveStrokeSquare(data.gen[g],);
@@ -139,6 +135,8 @@ export class MarkerService {
     businfoEl.bus1 = bus;
     businfoEl.baseMVA = data.baseMVA;
 
+    // TODO: manage when more than 2 gens/load at a bus with an array
+
     // get load from bus 1
     Object.keys(data.load).forEach((l) => {
       if (data.load[l].load_bus == bus.index) {
@@ -158,12 +156,12 @@ export class MarkerService {
           businfoEl.gen1.produceMW = Math.round(((businfoEl.gen1.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
           businfoEl.gen1.maxMW = Math.round(((businfoEl.gen1.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
         }
-        if (businfoEl.gen1 != undefined && businfoEl.gen1.index != data.gen[g].index){
+        if (businfoEl.gen1.index != data.gen[g].index){
           businfoEl.gen11 = data.gen[g];
           businfoEl.gen11.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
           businfoEl.gen11.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
         }
-        if (businfoEl.gen1 != undefined && businfoEl.gen11 != undefined){
+        if (businfoEl.gen11 != undefined){
           console.warn('Three gen on same bus '+ businfoEl.bus1.index + ', last show !')
         }
   }
@@ -197,12 +195,12 @@ export class MarkerService {
             businfoEl.gen2.produceMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
             businfoEl.gen2.maxMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
           }
-          if (businfoEl.gen2 != undefined && businfoEl.gen2.index != data.gen[g].index){
+          if (businfoEl.gen2.index != data.gen[g].index){
             businfoEl.gen22 = data.gen[g];
             businfoEl.gen22.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
             businfoEl.gen22.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
           }
-          if (businfoEl.gen2 != undefined && businfoEl.gen22 != undefined){
+          if (businfoEl.gen22 != undefined){
             console.warn('Three gen on same bus '+ businfoEl.bus2.index + ', last show !')
           }
       }
@@ -227,10 +225,7 @@ export class MarkerService {
   // Methods for gen draw
   private _getColorOfGen(gen: Gen) {
     let color = '#000000';
-    if (gen.gen_status == 0) {
-      console.warn('Inactive gen: ' + gen.index);
-      color = inactiveColor;
-    } else if (gen.category == 'C') color = '#ac4022';
+    if (gen.category == 'C') color = '#ac4022';
     else if (gen.category == 'F') color = '#afafaf';
     else if (gen.category == 'G') color = '#ff9f36';
     else if (gen.category == 'H') color = '#008cff';
@@ -251,11 +246,22 @@ export class MarkerService {
     );
   }
 
+  private _crossSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
+    return (
+      `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +INACTIVE_COLOR +`;stroke:` +color +`;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 ` +this._sizeGen +` L ` +this._sizeGen +` 0 L ` +this._sizeGen +` ` +this._sizeGen +`" style="stroke:` +color +`;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
+        <path d="M 0 0 L` +this._sizeGen +` ` +this._sizeGen +` L ` +this._sizeGen +` 0" style="stroke:` +color +`;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
+        </svg>`
+    );
+  }
+
   private _halfStrokeSquare(gen: Gen) {
     const color = this._getColorOfGen(gen);
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
-        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +INACTIVE_COLOR +`;stroke:` +color +`;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
         <path d="M 0 ` +this._sizeGen +` L ` +this._sizeGen +` 0 L ` +this._sizeGen +` ` +this._sizeGen +`" fill="` +color +`"></path>
         </svg>`
     );
@@ -265,7 +271,7 @@ export class MarkerService {
     const color = this._getColorOfGen(gen);
     return (
       `<svg>
-        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +inactiveColor +`"></rect>
+        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +INACTIVE_COLOR +`"></rect>
         <path d="M 0 ` +this._sizeGen +` L ` +this._sizeGen +` 0 L ` +this._sizeGen +` ` +this._sizeGen +`" fill="` +color +`"></path>
         </svg>`
     );
@@ -274,7 +280,7 @@ export class MarkerService {
   private _inactiveSquare(gen: Gen) {
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
-       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  fill="` +inactiveColor +`"></rect>
+       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  fill="` +INACTIVE_COLOR +`"></rect>
     </svg>`
     );
   }
@@ -283,7 +289,7 @@ export class MarkerService {
     const color = this._getColorOfGen(gen);
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
-       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
+       <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +INACTIVE_COLOR +`;stroke:` +color +`;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
     );
   }
