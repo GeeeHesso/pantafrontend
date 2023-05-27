@@ -8,7 +8,8 @@ PanTaGruEl is a dynamical grid model designed to investigate the propagation of 
 
 This application respond to the Julia API ([github link](https://github.com/julianfritzsch/NetworkServer.jl)) developed by Julian Fritzsch, member of the GEEE.
 
-The application will be deployed during the development on the website ([github link](https://github.com/julianfritzsch/NetworkServer.jl))
+The application will be deployed during the development on  ([this website](https://pantagruel-frontend.netlify.app/))
+
 ## Usage
 
 ### Development server
