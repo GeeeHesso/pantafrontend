@@ -6,6 +6,8 @@ import { MapComponent } from '../map/map.component';
 import { containerService } from '../services/container.service';
 import {BusinfoComponent} from "../businfo/businfo.component";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
+import {MatToolbarModule} from "@angular/material/toolbar";
+import {MatIconModule} from "@angular/material/icon";
 
 @Component({
   selector: 'app-container',
@@ -19,7 +21,9 @@ import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
     MatButtonModule,
     MapComponent,
     BusinfoComponent,
-    BranchinfoComponent
+    BranchinfoComponent,
+    MatToolbarModule,
+    MatIconModule
   ],
 })
 export class ContainerComponent implements OnInit {
@@ -28,9 +32,8 @@ export class ContainerComponent implements OnInit {
   constructor(public containerService: containerService) {}
 
   ngOnInit() {
-    //TODO: reimplement when edit on side panel
-    /*this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
+    this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
       this.drawer?.toggle();
-    });*/
+    });
   }
 }

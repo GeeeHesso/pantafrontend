@@ -8,6 +8,8 @@ import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
 import { containerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
+import {MatToolbarModule} from "@angular/material/toolbar";
+import {MatIconModule} from "@angular/material/icon";
 
 @NgModule({
   declarations: [AppComponent],
@@ -16,7 +18,9 @@ import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
     HttpClientModule,
     BrowserAnimationsModule,
     ContainerComponent,
-    BusinfoComponent
+    BusinfoComponent,
+    MatToolbarModule,
+    MatIconModule
   ],
   bootstrap: [AppComponent],
   providers: [containerService],

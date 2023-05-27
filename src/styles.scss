@@ -1,6 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
-p, a {
+p, a, h4, legend {
   font-family: Roboto, Helvetica, sans-serif;
+}
+
+p {
+  margin: 5px;
 }
 
 body {

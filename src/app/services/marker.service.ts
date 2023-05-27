@@ -4,7 +4,10 @@ import * as L from 'leaflet';
 import { BusinfoComponent } from '../businfo/businfo.component';
 import { Bus } from '../models/bus.model';
 import { Gen } from '../models/gen.model';
-import { inactiveColor, sizeGen } from '../models/global';
+import {
+  inactiveColor,
+  sizeGen
+} from '../models/global';
 import { Pantagruel } from '../models/pantagruel';
 import { containerService } from './container.service';
 
@@ -41,6 +44,7 @@ export class MarkerService {
           fillColor: '#757575',
           color: '#ffffff',
           fillOpacity: 1,
+          // invisible stoke to easily click on it
           opacity: 0,
           weight: 15,
         });
@@ -75,7 +79,7 @@ export class MarkerService {
         loadIcon.setStyle({
           fillColor: inactiveColor,
           color: inactiveColor,
-          fillOpacity: 0.1,
+          fillOpacity: 0.3,
           opacity: 1,
           weight: 0.5,
         });
@@ -100,18 +104,12 @@ export class MarkerService {
         this._getSizeProportionalMax(data.gen[g].pmax, maxProduction) + 3;
 
       let svgHtml: any;
-      if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 99) {
-        svgHtml = this._fullSquare(data.gen[g], data.bus[data.gen[g].gen_bus]);
+      if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
+        svgHtml = this._fullSquare(data.gen[g]);
       } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {
-        svgHtml = this._inactiveStrokeSquare(
-          data.gen[g],
-          data.bus[data.gen[g].gen_bus]
-        );
+        svgHtml = this._inactiveStrokeSquare(data.gen[g],);
       } else {
-        svgHtml = this._halfStrokeSquare(
-          data.gen[g],
-          data.bus[data.gen[g].gen_bus]
-        );
+        svgHtml = this._halfStrokeSquare(data.gen[g]);
       }
       const svgIcon = L.divIcon({
         html: svgHtml,
@@ -227,7 +225,7 @@ export class MarkerService {
 
 
   // Methods for gen draw
-  private _getColorOfGen(gen: Gen, bus: Bus) {
+  private _getColorOfGen(gen: Gen) {
     let color = '#000000';
     if (gen.gen_status == 0) {
       console.warn('Inactive gen: ' + gen.index);
@@ -244,8 +242,8 @@ export class MarkerService {
     return color;
   }
 
-  private _fullSquare(gen: Gen, bus: Bus) {
-    const color = this._getColorOfGen(gen, bus);
+  private _fullSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
     return (
       `<svg width="`+ this._sizeGen +`" height="` +this._sizeGen +`">
         <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +color +`"></rect>
@@ -253,8 +251,8 @@ export class MarkerService {
     );
   }
 
-  private _halfStrokeSquare(gen: Gen, bus: Bus) {
-    const color = this._getColorOfGen(gen, bus);
+  private _halfStrokeSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
         <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
@@ -263,8 +261,8 @@ export class MarkerService {
     );
   }
 
-  private _halfSquare(gen: Gen, bus: Bus) {
-    const color = this._getColorOfGen(gen, bus);
+  private _halfSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
     return (
       `<svg>
         <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" fill="` +inactiveColor +`"></rect>
@@ -273,7 +271,7 @@ export class MarkerService {
     );
   }
 
-  private _inactiveSquare(gen: Gen, bus: Bus) {
+  private _inactiveSquare(gen: Gen) {
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  fill="` +inactiveColor +`"></rect>
@@ -281,8 +279,8 @@ export class MarkerService {
     );
   }
 
-  private _inactiveStrokeSquare(gen: Gen, bus: Bus) {
-    const color = this._getColorOfGen(gen, bus);
+  private _inactiveStrokeSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
        <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`" style="fill:` +inactiveColor +`;stroke:` +color +`;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
@@ -290,8 +288,8 @@ export class MarkerService {
     );
   }
 
-  private _strokeSquare(gen: Gen, bus: Bus) {
-    const color = this._getColorOfGen(gen, bus);
+  private _strokeSquare(gen: Gen) {
+    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` +this._sizeGen +`" height="` +this._sizeGen +`">
         <rect width="` +this._sizeGen +`" height="` +this._sizeGen +`"  style="fill:black;stroke:` +color +`;stroke-width:3;fill-opacity:0;stroke-opacity:1"></rect>
