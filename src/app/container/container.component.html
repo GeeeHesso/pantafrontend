@@ -1,3 +1,14 @@
+<div style="z-index:5; position:fixed;top:10vh;left:50px;">
+  <button mat-fab extended color="primary">
+    <mat-form-field>
+      <mat-label>Choose a date</mat-label>
+      <input matInput [matDatepicker]="picker">
+      <mat-hint>MM/DD/YYYY</mat-hint>
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+  </button>
+</div>
 <mat-toolbar color="primary">
   <span>PanTaGruEl frontend</span>
   <span class="spacer"></span>
@@ -14,11 +25,12 @@
     <app-legend-map></app-legend-map>
   </mat-drawer>
   <mat-drawer #settings class="sidenav" mode="side" position="end">
-  <app-settings-map></app-settings-map>
+    <app-settings-map></app-settings-map>
   </mat-drawer>
 
   <div class="sidenav-content">
     <app-map></app-map>
+
   </div>
 
   <div

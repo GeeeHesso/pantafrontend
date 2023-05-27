@@ -9,6 +9,7 @@ import { Pantagruel } from '../models/pantagruel';
 import { containerService } from '../services/container.service';
 import { MarkerService } from '../services/marker.service';
 import { ShapeService } from '../services/shape.service';
+import {MatIconModule} from "@angular/material/icon";
 
 @Component({
   selector: 'app-map',
@@ -16,6 +17,9 @@ import { ShapeService } from '../services/shape.service';
   styleUrls: ['./map.component.scss'],
   standalone: true,
   providers: [MarkerService, ShapeService],
+  imports: [
+    MatIconModule
+  ]
 })
 export class MapComponent implements AfterViewInit {
   private _map! : L.Map;

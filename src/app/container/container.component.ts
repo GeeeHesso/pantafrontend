@@ -10,6 +10,10 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
 import {LegendMapComponent} from "../legend-map/legend-map.component";
 import {SettingsMapComponent} from "../settings-map/settings-map.component";
+import {MatInputModule} from "@angular/material/input";
+import {MatDatepickerModule} from "@angular/material/datepicker";
+import {MatFormFieldModule} from "@angular/material/form-field";
+import {MatNativeDateModule} from "@angular/material/core";
 
 @Component({
   selector: 'app-container',
@@ -27,7 +31,8 @@ import {SettingsMapComponent} from "../settings-map/settings-map.component";
     MatToolbarModule,
     MatIconModule,
     LegendMapComponent,
-    SettingsMapComponent
+    SettingsMapComponent,
+    MatFormFieldModule, MatInputModule, MatDatepickerModule, MatNativeDateModule
   ],
 })
 export class ContainerComponent implements OnInit {
@@ -53,7 +58,7 @@ export class ContainerComponent implements OnInit {
 
   ngOnInit() {
     this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
-      if (!this.legendDrawer.opened) {
+      if (!this.legendDrawer?.opened) {
         this.settingsDrawer?.toggle()
       }
     });
