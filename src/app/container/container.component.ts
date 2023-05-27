@@ -1,15 +1,19 @@
 import {AsyncPipe, NgIf, Time} from '@angular/common';
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
 import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
 import {MatIconModule} from "@angular/material/icon";
 import {LegendMapComponent} from "../legend-map/legend-map.component";
 import {SettingsMapComponent} from "../settings-map/settings-map.component";
-import {MatDatepickerInputEvent} from "@angular/material/datepicker";
-import {FormControl} from "@angular/forms";
+import {MatDatepickerInputEvent, MatDatepickerModule} from "@angular/material/datepicker";
+import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {ContainerService} from "../services/container.service";
 import {MapService} from "../services/map.service";
+import {MatToolbarModule} from "@angular/material/toolbar";
+import {MatFormFieldModule} from "@angular/material/form-field";
+import {MatNativeDateModule} from "@angular/material/core";
+import {MatInputModule} from "@angular/material/input";
+import {MatButtonModule} from "@angular/material/button";
 
 @Component({
   selector: 'app-container',
@@ -17,7 +21,11 @@ import {MapService} from "../services/map.service";
   styleUrls: ['./container.component.scss'],
   standalone: true,
   imports: [
-    NgIf, AsyncPipe, MatIconModule, MatSidenavModule, LegendMapComponent, MapComponent, SettingsMapComponent,
+    NgIf, AsyncPipe,
+    MatSidenavModule, MatButtonModule, MatToolbarModule, MatIconModule,
+    MatFormFieldModule, MatInputModule, MatDatepickerModule, MatNativeDateModule,
+    MapComponent,
+    LegendMapComponent, SettingsMapComponent, ReactiveFormsModule
   ],
 })
 export class ContainerComponent implements OnInit {
