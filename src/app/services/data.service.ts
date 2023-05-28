@@ -4,7 +4,7 @@ import {Branch} from "../models/branch.model";
 import {Observable} from "rxjs";
 import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
-import {PANTAGRUEL_API_DATETIME_PATH} from "./global";
+import {Pantagruel} from "../models/pantagruel";
 @Injectable({
   providedIn: 'root',
 })
@@ -16,14 +16,14 @@ export class DataService {
 
 
   public getJSON(path: string): Observable<any> {
-    return this._http.get(path)
+    return this._http.get<Pantagruel>(path)
   }
 
-  public postDateTime(datetime: any): Observable<any> {
-    return this._http.post<any>(PANTAGRUEL_API_DATETIME_PATH, datetime)
-      .pipe(
-        //catchError(this.handleError('postDateTime', hero))
-      );
+  public postAPI(url: string, json: any): Observable<any> {
+    return this._http.post<Pantagruel>(url, json)
+      /*.pipe(
+        catchError(this.handleError('postDateTime', hero))
+      );*/
   }
 
 

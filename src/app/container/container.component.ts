@@ -14,6 +14,8 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
+import {PANTAGRUEL_API_COUNTRY_PATH, PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH} from "../global";
+
 
 @Component({
   selector: 'app-container',
@@ -66,6 +68,16 @@ export class ContainerComponent implements OnInit {
     })
   }
 
+  testAPI(){
+    console.log("test")
+
+    //let jsonObject: JSON;
+    //jsonObject = <JSON><unknown>datetime;
+
+    //this._mapService.askData(PANTAGRUEL_API_COUNTRY_PATH, COUNTRY);
+    this._mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this._mapService.pantagruelData);
+  }
+
   toggleLegendDrawer() {
     this.containerService.isSidebarOpen$.next(false);
     this.settingsDrawer.close()
@@ -94,7 +106,7 @@ export class ContainerComponent implements OnInit {
     const DAY = this._dateInput.getDate();
     const HOUR = this._timeInput.hours;
     console.log("chargeNewJson:" + YEAR+" "+MONTH+" "+DAY+" "+HOUR)
-    const datetime = [
+    const datetime =
       {
       "date": {
         "year": YEAR,
@@ -102,11 +114,11 @@ export class ContainerComponent implements OnInit {
         "day": DAY,
         "hour": HOUR
       }
-    }]
-    let jsonObject: JSON;
-    jsonObject = <JSON><unknown>datetime;
+    }
+    //let jsonObject: JSON;
+    //jsonObject = <JSON><unknown>datetime;
 
-    this._mapService.askData(jsonObject);
+    this._mapService.askData(PANTAGRUEL_API_DATETIME_PATH, datetime);
   }
 
 

@@ -7,7 +7,7 @@ import { Gen } from '../models/gen.model';
 import {
   INACTIVE_COLOR,
   DEFAULT_SIZE_GEN
-} from './global';
+} from '../global';
 import { Pantagruel } from '../models/pantagruel';
 import {DataService} from "./data.service";
 

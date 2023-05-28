@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import * as L from "leaflet";
-import {INACTIVE_COLOR} from "./global";
+import {INACTIVE_COLOR} from "../global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";

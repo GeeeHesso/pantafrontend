@@ -17,6 +17,6 @@ export class MapComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this._mapService.initMap();
-    this._mapService.initData()
+    this._mapService.getDefaultData()
   }
 }

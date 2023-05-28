@@ -3,18 +3,20 @@ import * as L from "leaflet";
 import {MarkerService} from "./marker.service";
 import {LineService} from "./line.service";
 import {Pantagruel} from "../models/pantagruel";
-import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "./global";
+import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 
 @Injectable({
   providedIn: 'root',
 })
 export class MapService {
-  private _map! : L.Map;
+  private _map!: L.Map;
+  public pantagruelData!: Pantagruel;
 
   constructor(private _dataService: DataService,
               private _markerService: MarkerService,
-              private _shapeService: LineService,) {}
+              private _shapeService: LineService,) {
+  }
 
   public initMap(): void {
     this._map = L.map('map', {
@@ -33,13 +35,12 @@ export class MapService {
     TILES.addTo(this._map);
   }
 
-  public initData() {
+  public getDefaultData() {
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         console.log('Work with API data!')
-        this.drawOnMap(
-          data
-        )
+        this.drawOnMap(data)
+        this.pantagruelData = data
       },
       error: (error) => {
         console.warn(
@@ -49,25 +50,25 @@ export class MapService {
         console.warn("If you work on the same local machine, don't forget to enable CORS")
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.drawOnMap(data)
+          this.pantagruelData = data
         })
       },
     })
   }
 
-  public askData(datetime: JSON){
-    this._dataService.postDateTime(datetime).subscribe({
+  public askData(url: string, body: any) {
+    this._dataService.postAPI(url, body).subscribe({
       next: (data) => {
-        console.log('Work with edited API data (datetime changed) !')
-        this.drawOnMap(
-          data
-        )
+        console.log('Work with POST API data !')
+        this.drawOnMap(data)
+        this.pantagruelData = data
       },
       error: (error) => {
         console.warn(
           'There was an error with POST request',
           error
         )
-        this.initData();
+        this.getDefaultData();
       },
     })
   }
