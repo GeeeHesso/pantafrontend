@@ -47,7 +47,6 @@ export class MapService {
           'There was an error with API, work with local data! ',
           error
         )
-        console.warn("If you work on the same local machine, don't forget to enable CORS")
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.drawOnMap(data)
           this.pantagruelData = data
