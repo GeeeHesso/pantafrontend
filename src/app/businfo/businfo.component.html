@@ -1,7 +1,7 @@
 <mat-tab-group mat-stretch-tabs="false">
   <mat-tab *ngIf="bus1" label="Summary">
     <table>
-      <h3>BUS {{ bus1.index }}</h3>
+      <h3>BUS {{ bus1.index }} ({{ bus1.base_kv }} kV)</h3>
       <tr>
         <th>Name</th>
         <td>{{ bus1.name }}</td>
@@ -35,9 +35,23 @@
         <td>{{ gen1.maxMW }} MW</td>
       </tr>
     </table>
+    <table *ngIf="gen11">
+      <tr>
+        <th>Gen index</th>
+        <th>{{ gen11.index }}</th>
+      </tr>
+      <tr>
+        <th>Power produce</th>
+        <td>{{ gen11.produceMW}} MW</td>
+      </tr>
+      <tr>
+        <th>Power max</th>
+        <td>{{ gen11.maxMW }} MW</td>
+      </tr>
+    </table>
 
     <table *ngIf="bus2">
-      <h3>BUS {{ bus2.index }}</h3>
+      <h3>BUS {{ bus2.index }} ({{ bus2.base_kv }} kV)</h3>
       <tr>
         <th>Name</th>
         <td>{{ bus2.name }}</td>
@@ -70,6 +84,20 @@
       <tr>
         <th>Power max</th>
         <td>{{ gen2.maxMW }} MW</td>
+      </tr>
+    </table>
+    <table *ngIf="gen22">
+      <tr>
+        <th>Gen index</th>
+        <th>{{ gen22.index }}</th>
+      </tr>
+      <tr>
+        <th>Power produce</th>
+        <td>{{ gen22.produceMW}} MW</td>
+      </tr>
+      <tr>
+        <th>Power max</th>
+        <td>{{ gen22.maxMW }} MW</td>
       </tr>
     </table>
   </mat-tab>

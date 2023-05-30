@@ -155,13 +155,20 @@ export class MarkerService {
     // get gen from bus 1
     Object.keys(data.gen).forEach((g) => {
       if (data.gen[g].gen_bus == bus.index) {
-        if (businfoEl.gen1 != undefined){
-          console.warn('Two gen on same bus '+ businfoEl.bus1.index + ', last show !')
+        if (businfoEl.gen1 == undefined){
+          businfoEl.gen1 = data.gen[g];
+          businfoEl.gen1.produceMW = Math.round(((businfoEl.gen1.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+          businfoEl.gen1.maxMW = Math.round(((businfoEl.gen1.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
         }
-        businfoEl.gen1 = data.gen[g];
-        businfoEl.gen1.produceMW = Math.round(((businfoEl.gen1.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-        businfoEl.gen1.maxMW = Math.round(((businfoEl.gen1.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
-      }
+        if (businfoEl.gen1 != undefined && businfoEl.gen1.index != data.gen[g].index){
+          businfoEl.gen11 = data.gen[g];
+          businfoEl.gen11.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+          businfoEl.gen11.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
+        }
+        if (businfoEl.gen1 != undefined && businfoEl.gen11 != undefined){
+          console.warn('Three gen on same bus '+ businfoEl.bus1.index + ', last show !')
+        }
+  }
     });
 
     // search if there is a second bus
@@ -187,13 +194,20 @@ export class MarkerService {
       });
       Object.keys(data.gen).forEach((g) => {
         if (data.gen[g].gen_bus == businfoEl.bus2.index) {
-          if (businfoEl.gen2 != undefined){
-            console.warn('Two gen on same bus '+ businfoEl.bus2.index + ', last show !')
+          if (businfoEl.gen2 == undefined){
+            businfoEl.gen2 = data.gen[g];
+            businfoEl.gen2.produceMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+            businfoEl.gen2.maxMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
           }
-          businfoEl.gen2 = data.gen[g];
-          businfoEl.gen2.produceMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-          businfoEl.gen2.maxMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-        }
+          if (businfoEl.gen2 != undefined && businfoEl.gen2.index != data.gen[g].index){
+            businfoEl.gen22 = data.gen[g];
+            businfoEl.gen22.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
+            businfoEl.gen22.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
+          }
+          if (businfoEl.gen2 != undefined && businfoEl.gen22 != undefined){
+            console.warn('Three gen on same bus '+ businfoEl.bus2.index + ', last show !')
+          }
+      }
       });
     }
 

@@ -4,6 +4,7 @@ import {inactiveColor} from "../models/global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
+import {Pantagruel} from "../models/pantagruel";
 
 @Injectable({
   providedIn: 'root'
@@ -11,36 +12,25 @@ import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
 export class ShapeService {
   private _basePF!: number;
 
-  drawBranch(map: L.Map, data: any, minLoad: number, maxLoad: number): void {
+  drawBranch(map: L.Map, data: Pantagruel, minLoad: number, maxLoad: number): void {
     this._basePF = this._getBasePf(minLoad, maxLoad)
     Object.keys(data.branch).forEach(b => {
-      data.branch.properties = data.branch[b]
-      data.branch.type = "Feature";
-      data.branch.geometry = {
-        "type": "MultiPolygon",
-        "coordinates": [[[
-          data.bus[data.branch[b].f_bus].coord,
-          data.bus[data.branch[b].t_bus].coord
-        ]]
-        ]
-      }
+      data.branch[b].loadInjected =  Math.round(((Math.abs(data.branch[b].pf) / data.branch[b].rate_a) + Number.EPSILON) * 100) / 100
+      data.branch[b].totalPowerMW = Math.round(((Math.abs(data.branch[b].pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
+      data.branch[b].losses = Math.round((Math.abs(data.branch[b].pf) - Math.abs(data.branch[b].pt) + Number.EPSILON) * 100) / 100
 
-      data.branch.properties.loadInjected =  Math.round(((Math.abs(data.branch.properties.pf) / data.branch.properties.rate_a) + Number.EPSILON) * 100) / 100
-      data.branch.properties.totalPowerMW = Math.round(((Math.abs(data.branch.properties.pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
-      data.branch.properties.losses = Math.round((Math.abs(data.branch.properties.pf) - Math.abs(data.branch.properties.pt) + Number.EPSILON) * 100) / 100
-
-      const load = (Math.abs(data.branch[b].pf)/data.branch[b].rate_a);
+      const pointA = new L.LatLng(data.bus[data.branch[b].f_bus].coord[1], data.bus[data.branch[b].f_bus].coord[0]);
+      const pointB = new L.LatLng(data.bus[data.branch[b].t_bus].coord[1], data.bus[data.branch[b].t_bus].coord[0]);
+      const pointList = [pointA, pointB];
       // Style of branch
-        let branchLayer = L.geoJSON(data.branch, {
-          style: () => ({
-            weight: this._getWidth(data.branch.properties.rate_a),
-            opacity: 1,
-            color: this._getColorOfBranch(data.branch[b], load, maxLoad),
-          })
-        });
-
-        branchLayer.bindPopup(() => this._createPopupWithTab(data.branch.properties));
-        map.addLayer(branchLayer)
+      let branch = new L.Polyline(pointList, {
+          weight: this._getWidth(data.branch[b].rate_a),
+          opacity: 1,
+          color: this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected, maxLoad),
+        }
+      );
+      branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+      map.addLayer(branch)
     })
   }
 
