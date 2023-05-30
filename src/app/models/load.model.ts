@@ -6,7 +6,7 @@ export class Load {
               public qd: number,
               public index: number,
               public pd: number,
-              public consumeMW?: number) {
+              public consumeMW: number) {
 
   }
 }

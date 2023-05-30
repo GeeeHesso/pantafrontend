@@ -16,8 +16,8 @@ export class Gen {
                public type: string,
                public pmin: number,
                public ncost: number,
-               public produceMW?: number,
-               public maxMW?: number) {
+               public produceMW: number,
+               public maxMW: number) {
 
   }
 }
