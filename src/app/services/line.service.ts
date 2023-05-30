@@ -24,6 +24,7 @@ export class LineService {
       data.branch[b].totalPowerMW = Math.round(((Math.abs(data.branch[b].pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
       data.branch[b].losses = Math.round((Math.abs(data.branch[b].pf) - Math.abs(data.branch[b].pt) + Number.EPSILON) * 100) / 100
 
+      //TODO: why lat long reverse ? [1][0]
       const pointA = new L.LatLng(data.bus[data.branch[b].f_bus].coord[1], data.bus[data.branch[b].f_bus].coord[0]);
       const pointB = new L.LatLng(data.bus[data.branch[b].t_bus].coord[1], data.bus[data.branch[b].t_bus].coord[0]);
       const pointList = [pointA, pointB];
