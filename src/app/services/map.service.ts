@@ -5,6 +5,7 @@ import {LineService} from "./line.service";
 import {Pantagruel} from "../models/pantagruel";
 import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
+import {BehaviorSubject} from "rxjs";
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +13,7 @@ import {DataService} from "./data.service";
 export class MapService {
   private _map!: L.Map;
   public pantagruelData!: Pantagruel;
+  public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false);
 
   constructor(private _dataService: DataService,
               private _markerService: MarkerService,
@@ -36,11 +38,13 @@ export class MapService {
   }
 
   public getDefaultData() {
+    this.isDataLoading$.next(true)
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         console.log('Work with API data!')
         this.drawOnMap(data)
         this.pantagruelData = data
+        this.isDataLoading$.next(false)
       },
       error: (error) => {
         console.warn(
@@ -50,17 +54,19 @@ export class MapService {
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.drawOnMap(data)
           this.pantagruelData = data
+          this.isDataLoading$.next(false)
         })
       },
     })
   }
 
-  public askData(url: string, body: any) {
-    this._dataService.postAPI(url, body).subscribe({
+  public askData(url: string, dataUpdated: Pantagruel) {
+    this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         console.log('Work with POST API data !')
         this.drawOnMap(data)
         this.pantagruelData = data
+        this.isDataLoading$.next(false)
       },
       error: (error) => {
         console.warn(

@@ -29,6 +29,7 @@
 </mat-toolbar>
 
 <mat-drawer-container class="container" autosize>
+  <!-- TODO add ng if to avoid warning console-->
   <mat-drawer #legend class="sidenav" mode="side" position="end">
     <app-legend-map></app-legend-map>
   </mat-drawer>
@@ -37,6 +38,11 @@
   </mat-drawer>
 
   <div class="sidenav-content">
+    <div *ngIf="mapService.isDataLoading$ | async">
+      <mat-spinner></mat-spinner>
+      <div class="overlay-container"></div>
+    </div>
+
     <app-map></app-map>
 
   </div>

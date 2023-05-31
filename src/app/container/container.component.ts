@@ -15,6 +15,7 @@ import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
 import {PANTAGRUEL_API_COUNTRY_PATH, PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH} from "../global";
+import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 
 
 @Component({
@@ -27,7 +28,7 @@ import {PANTAGRUEL_API_COUNTRY_PATH, PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_AP
     MatSidenavModule, MatButtonModule, MatToolbarModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatDatepickerModule, MatNativeDateModule,
     MapComponent,
-    LegendMapComponent, SettingsMapComponent, ReactiveFormsModule
+    LegendMapComponent, SettingsMapComponent, ReactiveFormsModule, MatProgressSpinnerModule
   ],
 })
 export class ContainerComponent implements OnInit {
@@ -39,7 +40,7 @@ export class ContainerComponent implements OnInit {
   private _dateInput!: Date;
   private _timeInput!: Time;
 
-  constructor(public containerService: ContainerService, private _mapService: MapService) {
+  constructor(public containerService: ContainerService, public mapService: MapService) {
     this.minDate = new Date(2015, 0, 1);
     this.maxDate = new Date(2023, 1, 28);
     this.defaultDate = new FormControl(this.maxDate);
@@ -75,7 +76,7 @@ export class ContainerComponent implements OnInit {
     //jsonObject = <JSON><unknown>datetime;
 
     //this._mapService.askData(PANTAGRUEL_API_COUNTRY_PATH, COUNTRY);
-    this._mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this._mapService.pantagruelData);
+    //this._mapService.askData(PANTAGRUEL_API_DC_PF_PATH);
   }
 
   toggleLegendDrawer() {
@@ -101,24 +102,23 @@ export class ContainerComponent implements OnInit {
   }
 
   chargeNewJson(){
+  this.mapService.isDataLoading$.next(true)
     const YEAR = this._dateInput.getFullYear();
     const MONTH = this._dateInput.getMonth()+1;
     const DAY = this._dateInput.getDate();
-    const HOUR = this._timeInput.hours;
-    console.log("chargeNewJson:" + YEAR+" "+MONTH+" "+DAY+" "+HOUR)
+    const HOUR: number = Number(this._timeInput.hours);
     const datetime =
       {
-      "date": {
         "year": YEAR,
         "month": MONTH,
         "day": DAY,
         "hour": HOUR
-      }
     }
-    //let jsonObject: JSON;
-    //jsonObject = <JSON><unknown>datetime;
-
-    this._mapService.askData(PANTAGRUEL_API_DATETIME_PATH, datetime);
+    this.mapService.pantagruelData.date=datetime
+    if (this.mapService.pantagruelData.date == datetime) {
+      console.log("Askin API data for " + datetime)
+      this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH,this.mapService.pantagruelData);
+    }
   }
 
 
