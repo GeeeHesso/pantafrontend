@@ -79,7 +79,10 @@ export class MapService {
   }
 
   public drawOnMap(data: Pantagruel): void {
-    this._shapeService.drawBranch(this._map, data);
+    this._dataService.getMaxPf(data.branch)
+    this._dataService.getMinPf(data.branch)
+    this._shapeService.drawBranch(this._map, data)
+    this._shapeService.drawTransformer(this._map, data)
     this._markerService.drawLoad(this._map, data)
     this._markerService.drawGen(this._map, data)
     this._markerService.drawBus(this._map, data)

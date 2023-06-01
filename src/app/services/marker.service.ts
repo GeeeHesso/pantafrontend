@@ -18,7 +18,7 @@ export class MarkerService {
   private _sizeGen = DEFAULT_SIZE_GEN;
   constructor(private dataService: DataService) {}
 
-  drawBus(map: L.Map, data: Pantagruel) {
+  drawBus(map: L.Map, data: Pantagruel) : void {
     Object.keys(data.bus).forEach((b) => {
       //Position
       const lon = data.bus[b].coord[0];
@@ -99,7 +99,7 @@ export class MarkerService {
       let svgHtml: string;
       if (data.gen[g].gen_status == 0) {
         console.warn('Inactive gen: ' + data.gen[g].index);
-        svgHtml = this._crossSquare(data.gen[g],);
+        svgHtml = this._crossSquare(data.gen[g]);
       } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
         svgHtml = this._fullSquare(data.gen[g]);
       } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {

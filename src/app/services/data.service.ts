@@ -9,9 +9,10 @@ import {Pantagruel} from "../models/pantagruel";
   providedIn: 'root',
 })
 export class DataService {
+  public MIN_PF! : number;
+  public MAX_PF! : number;
 
   constructor(private _http: HttpClient) {
-
   }
 
 
@@ -56,7 +57,7 @@ export class DataService {
         //console.log("new max " + max)
       }
     })
-    return max;
+    this.MAX_PF = max;
   }
 
   public getMinPf(branches: {[key: string]: Branch }) {
@@ -67,7 +68,7 @@ export class DataService {
         //console.log("new min " + min)
       }
     })
-    return min
+    this.MIN_PF = min;
   }
 
 }
