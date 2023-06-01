@@ -56,7 +56,7 @@ export class BranchService {
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
-          iconAnchor: [5.5, 12.5],
+          iconAnchor: [6, 13.75],
           popupAnchor: [0, 0],
         });
         let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
@@ -78,10 +78,10 @@ export class BranchService {
     const color = this._getColorOfBranch(branch, loadOfBranche);
     return (
       `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
-        <rect x="11" y="0" width="2" height="10" style="fill:  #000000;"></rect>
+        <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
         <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke: #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
         <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke:  #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
-        <rect x="11" y="40" width="2" height="10" style="fill:  #000000;" ></rect>
+        <rect x="10" y="40" width="2" height="10" style="fill:  #000000;" ></rect>
     </svg>`
     );
   }

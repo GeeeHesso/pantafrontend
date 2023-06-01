@@ -106,7 +106,7 @@ export class ContainerComponent implements OnInit {
     }
     this.mapService.pantagruelData.date=datetime
     if (this.mapService.pantagruelData.date == datetime) {
-      console.log("Asking API data for " +datetime.day+"/"+datetime.month+"/"+datetime.year+" "+datetime.hour+":00")
+      console.log("POST API data : " +datetime.day+"/"+datetime.month+"/"+datetime.year+" "+datetime.hour+":00")
       this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH,this.mapService.pantagruelData);
     }
   }

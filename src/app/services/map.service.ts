@@ -13,7 +13,7 @@ import {BehaviorSubject} from "rxjs";
 export class MapService {
   private _map!: L.Map;
   public pantagruelData!: Pantagruel;
-  public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
@@ -112,6 +112,7 @@ export class MapService {
 
   public drawOnMap(): void {
     this.prepareData();
+    //TODO: set calendar with data from pantagruelData
     this._dataService.setConstOfDataSet(this.pantagruelData);
     this._shapeService.drawBranch(this._map, this.pantagruelData)
     this._shapeService.drawTransformer(this._map, this.pantagruelData)

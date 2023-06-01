@@ -117,7 +117,7 @@ export class BusService {
         popupAnchor: [0, 0],
       });
       let genIcon = L.marker(data.gen[g].coord, {
-        icon: svgIcon,
+        icon: svgIcon
       });
       //TODO: duplicate because svg go above circle
       genIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[data.gen[g].gen_bus]));
