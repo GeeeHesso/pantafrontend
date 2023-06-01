@@ -14,7 +14,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
-import {PANTAGRUEL_API_COUNTRY_PATH, PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH} from "../global";
+import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 
 
@@ -69,16 +69,6 @@ export class ContainerComponent implements OnInit {
     })
   }
 
-  testAPI(){
-    console.log("test")
-
-    //let jsonObject: JSON;
-    //jsonObject = <JSON><unknown>datetime;
-
-    //this._mapService.askData(PANTAGRUEL_API_COUNTRY_PATH, COUNTRY);
-    //this._mapService.askData(PANTAGRUEL_API_DC_PF_PATH);
-  }
-
   toggleLegendDrawer() {
     this.containerService.isSidebarOpen$.next(false);
     this.settingsDrawer.close()
@@ -116,7 +106,7 @@ export class ContainerComponent implements OnInit {
     }
     this.mapService.pantagruelData.date=datetime
     if (this.mapService.pantagruelData.date == datetime) {
-      console.log("Askin API data for " + datetime)
+      console.log("Asking API data for " +datetime.day+"/"+datetime.month+"/"+datetime.year+" "+datetime.hour+":00")
       this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH,this.mapService.pantagruelData);
     }
   }
