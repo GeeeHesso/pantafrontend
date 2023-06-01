@@ -82,16 +82,18 @@ export class MapService {
   public prepareData(){
     //TODO: why lat long reverse ? [1][0]
 
-    Object.keys(this.pantagruelData.branch).forEach(b => {
-      this.pantagruelData.branch[b].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[b].pf) / this.pantagruelData.branch[b].rate_a) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[b].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[b].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[b].losses = Math.round((Math.abs(this.pantagruelData.branch[b].pf) - Math.abs(this.pantagruelData.branch[b].pt) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[b].f_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[0]]
-      this.pantagruelData.branch[b].t_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[0]]
-      if (this.pantagruelData.branch[b].transformer){
-        Object.keys(this.pantagruelData.bus).forEach((b) => {
-          if (this.pantagruelData.bus[b].index == this.pantagruelData.branch[b].t_bus){
-            this.pantagruelData.bus[b].transformer = this.pantagruelData.branch[b]
+    Object.keys(this.pantagruelData.branch).forEach(br => {
+      this.pantagruelData.branch[br].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].losses = Math.round((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].f_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
+      this.pantagruelData.branch[br].t_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
+      // assign a branch transformer to a bus
+      if (this.pantagruelData.branch[br].transformer){
+        Object.keys(this.pantagruelData.bus).forEach((bu) => {
+          if (this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].t_bus || this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].f_bus){
+            this.pantagruelData.bus[bu].transformer = this.pantagruelData.branch[br]
+            return
           }
         })
       }

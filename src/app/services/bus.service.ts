@@ -55,6 +55,10 @@ export class BusService {
   drawLoad(map: L.Map, data: Pantagruel) {
 
     Object.keys(data.load).forEach((l) => {
+      if (data.bus[data.load[l].load_bus].transformer){
+        //TODO: uncomment to hide load whn
+        //return
+      }
       //Position
       const latlon : LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {

@@ -52,19 +52,20 @@ export class BranchService {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-          const svgHtml = this._transformer(data.branch[b], data.branch[b].loadInjected);
-          const svgIcon = L.divIcon({
-            html: svgHtml,
-            className: 'svg-icon',
-            iconAnchor: [5, 10],
-            popupAnchor: [0, 0],
-          });
-          let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
-            icon: svgIcon,
-          });
+        const svgHtml = this._blackTransformer(data.branch[b], data.branch[b].loadInjected);
+        const svgIcon = L.divIcon({
+          html: svgHtml,
+          className: 'svg-icon',
+          iconAnchor: [5.5, 12.5],
+          popupAnchor: [0, 0],
+        });
+        let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
+          icon: svgIcon,
+        });
 
-          //branchIcon.bindPopup(() => this._createPopupWithTab(data.branch[b]));
-          map.addLayer(branchIcon)
+        //TODO: duplicate because svg go above circle
+        //branchIcon.bindPopup(() => this._createPopupWithTab(data, data.branch[b].f_bus));
+        map.addLayer(branchIcon)
       } else {
         if (data.branch[b].f_coord[0] == data.branch[b].t_coord[0] && data.branch[b].f_coord[1] == data.branch[b].t_coord[1]) {
           console.warn("The branch " + data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
@@ -73,14 +74,26 @@ export class BranchService {
     })
   }
 
+  private _blackTransformer(branch: Branch, loadOfBranche: number) {
+    const color = this._getColorOfBranch(branch, loadOfBranche);
+    return (
+      `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
+        <rect x="11" y="0" width="2" height="10" style="fill:  #000000;"></rect>
+        <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke: #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
+        <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke:  #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
+        <rect x="11" y="40" width="2" height="10" style="fill:  #000000;" ></rect>
+    </svg>`
+    );
+  }
+
   private _transformer(branch: Branch, loadOfBranche: number) {
     const color = this._getColorOfBranch(branch, loadOfBranche);
     return (
-      `<svg viewBox="0 0 30 50" xmlns="http://www.w3.org/2000/svg">
-        <rect x="13" y="0" width="3" height="10" style="fill: ` + color + `;"></rect>
-        <ellipse cx="14" cy="20" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
-        <ellipse cx="14" cy="30" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
-        <rect x="13" y="40" width="3" height="10" style="fill: ` + color + `;" ></rect>
+      `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
+        <rect x="11" y="0" width="3" height="10" style="fill: ` + color + `;"></rect>
+        <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
+        <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
+        <rect x="11" y="40" width="3" height="10" style="fill: ` + color + `;" ></rect>
     </svg>`
     );
   }
