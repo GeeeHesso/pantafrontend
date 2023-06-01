@@ -10,20 +10,21 @@ import {
 } from '../global';
 import { Pantagruel } from '../models/pantagruel';
 import {DataService} from "./data.service";
+import {LatLngExpression} from "leaflet";
 
 @Injectable({
   providedIn: 'root',
 })
-export class MarkerService {
+export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN;
   constructor(private dataService: DataService) {}
 
   drawBus(map: L.Map, data: Pantagruel) : void {
     Object.keys(data.bus).forEach((b) => {
       //Position
-      const lon = data.bus[b].coord[0];
-      const lat = data.bus[b].coord[1];
-      const busIcon = L.circleMarker([lat, lon], {
+      //TODO: why lat long reverse ? [1][0]
+      const latlon : LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
+      const busIcon = L.circleMarker(latlon, {
         radius: 2,
       });
 
@@ -52,16 +53,15 @@ export class MarkerService {
   }
 
   drawLoad(map: L.Map, data: Pantagruel) {
-    const MAX_POPULATION = this.dataService.getMaxPopulation(data.bus)
+
     Object.keys(data.load).forEach((l) => {
       //Position
-      const lon = data.bus[data.load[l].load_bus].coord[0];
-      const lat = data.bus[data.load[l].load_bus].coord[1];
-      const loadIcon = L.circleMarker([lat, lon], {
+      const latlon : LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
+      const loadIcon = L.circleMarker(latlon, {
         radius:
           this._getSizeProportionalMax(
-            data.bus[data.load[l].load_bus].population,
-            MAX_POPULATION
+            data.load[l].pop,
+            this.dataService.BUS_MAX_POP
           ) + 3,
       });
 
@@ -89,12 +89,10 @@ export class MarkerService {
   }
 
   drawGen(map: L.Map, data: any): void {
-    const MAX_PRODUCTION = this.dataService.getMaxProduction(data.gen);
     Object.keys(data.gen).forEach((g) => {
-      const lon = data.bus[data.gen[g].gen_bus].coord[0];
-      const lat = data.bus[data.gen[g].gen_bus].coord[1];
+
       this._sizeGen =
-        this._getSizeProportionalMax(data.gen[g].pmax, MAX_PRODUCTION) + 3;
+        this._getSizeProportionalMax(data.gen[g].pmax, this.dataService.GEN_MAX_PROD) + 3;
 
       let svgHtml: string;
       if (data.gen[g].gen_status == 0) {
@@ -114,7 +112,7 @@ export class MarkerService {
         iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
         popupAnchor: [0, 0],
       });
-      let genIcon = L.marker([lat, lon], {
+      let genIcon = L.marker(data.gen[g].coord, {
         icon: svgIcon,
       });
       //TODO: duplicate because svg go above circle

@@ -10,8 +10,8 @@ import { ContainerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
 import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
-import {MarkerService} from "./services/marker.service";
-import {LineService} from "./services/line.service";
+import {BusService} from "./services/bus.service";
+import {BranchService} from "./services/branch.service";
 import {DataService} from "./services/data.service";
 
 @NgModule({
@@ -26,7 +26,7 @@ import {DataService} from "./services/data.service";
         MatIconModule,
     ],
     bootstrap: [AppComponent],
-    providers: [ContainerService, MarkerService, LineService, DataService],
+    providers: [ContainerService, BusService, BranchService, DataService],
 })
 export class AppModule {
   constructor(private injector: Injector) {

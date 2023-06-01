@@ -9,12 +9,13 @@ import {Pantagruel} from "../models/pantagruel";
   providedIn: 'root',
 })
 export class DataService {
+  public BUS_MAX_POP! : number
+  public GEN_MAX_PROD! : number
   public MIN_PF! : number;
   public MAX_PF! : number;
 
   constructor(private _http: HttpClient) {
   }
-
 
   public getJSON(path: string): Observable<any> {
     return this._http.get<Pantagruel>(path)
@@ -28,17 +29,25 @@ export class DataService {
   }
 
 
-  public getMaxPopulation(buses: {[key: string]: Bus }) {
+
+  public setConstOfDataSet(data: Pantagruel){
+    this._setBusMaxPopulation(data.bus)
+    this._setGenMaxProduction(data.gen)
+    this._setBranchMaxPf(data.branch)
+    this._setBranchMinPf(data.branch)
+  }
+
+  private _setBusMaxPopulation(buses: {[key: string]: Bus }) {
     let max: number = 0;
     Object.keys(buses).forEach((b) => {
       if (max < buses[b].population) {
         max = buses[b].population
       }
     })
-    return max;
+    this.BUS_MAX_POP = max
   }
 
-  public getMaxProduction(gens: { [key: string]: Gen }) {
+  private _setGenMaxProduction(gens: { [key: string]: Gen }) {
     let max: number = 0;
     Object.keys(gens).forEach((b) => {
       if (max < gens[b].pmax) {
@@ -46,10 +55,10 @@ export class DataService {
         //console.log("new max: " + max)
       }
     })
-    return max;
+    this.GEN_MAX_PROD = max
   }
 
-  public getMaxPf(branches: { [key: string]: Branch }) {
+  private _setBranchMaxPf(branches: { [key: string]: Branch }) {
     let max: number = 0;
     Object.keys(branches).forEach((b) => {
       if (max < Math.abs(branches[b].pf) / branches[b].rate_a) {
@@ -60,7 +69,7 @@ export class DataService {
     this.MAX_PF = max;
   }
 
-  public getMinPf(branches: {[key: string]: Branch }) {
+  private _setBranchMinPf(branches: {[key: string]: Branch }) {
     let min: number = 17;
     Object.keys(branches).forEach((b) => {
       if (min > Math.abs(branches[b].pf) / branches[b].rate_a) {

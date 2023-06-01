@@ -10,7 +10,7 @@ import {Pantagruel} from "../models/pantagruel";
 @Injectable({
   providedIn: 'root'
 })
-export class LineService {
+export class BranchService {
   private _basePF!: number;
 
   constructor(private dataService: DataService) {
@@ -20,14 +20,10 @@ export class LineService {
 
     this._basePF = this._getBasePf(this.dataService.MIN_PF, this.dataService.MAX_PF)
     Object.keys(data.branch).forEach(b => {
-      data.branch[b].loadInjected = Math.round(((Math.abs(data.branch[b].pf) / data.branch[b].rate_a) + Number.EPSILON) * 100) / 100
-      data.branch[b].totalPowerMW = Math.round(((Math.abs(data.branch[b].pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
-      data.branch[b].losses = Math.round((Math.abs(data.branch[b].pf) - Math.abs(data.branch[b].pt) + Number.EPSILON) * 100) / 100
-
-      //TODO: why lat long reverse ? [1][0]
-      const pointA = new L.LatLng(data.bus[data.branch[b].f_bus].coord[1], data.bus[data.branch[b].f_bus].coord[0]);
-      const pointB = new L.LatLng(data.bus[data.branch[b].t_bus].coord[1], data.bus[data.branch[b].t_bus].coord[0]);
+      const pointA = new L.LatLng(data.branch[b].f_coord[0], data.branch[b].f_coord[1]);
+      const pointB = new L.LatLng(data.branch[b].t_coord[0], data.branch[b].t_coord[1]);
       const pointList = [pointA, pointB];
+
       // Style of branch
       let branch = new L.Polyline(pointList, {
           weight: this._getWidth(data.branch[b].rate_a),
@@ -54,33 +50,26 @@ export class LineService {
 
   drawTransformer(map: L.Map, data: Pantagruel): void {
     Object.keys(data.branch).forEach(b => {
-      const lon1 = data.bus[data.branch[b].f_bus].coord[0];
-      const lat1 = data.bus[data.branch[b].f_bus].coord[1];
-      const lon2 = data.bus[data.branch[b].t_bus].coord[0];
-      const lat2 = data.bus[data.branch[b].t_bus].coord[1];
-      if (data.branch[b].transformer){
-        if (lon1!=lon2 || lat1!=lat2){
-          console.warn("The transformer on line " +data.branch[b].index+ " has 2 coordinates different")
-        }
-        data.branch[b].loadInjected = Math.round(((Math.abs(data.branch[b].pf) / data.branch[b].rate_a) + Number.EPSILON) * 100) / 100
-        data.branch[b].totalPowerMW = Math.round(((Math.abs(data.branch[b].pf) * data.baseMVA) + Number.EPSILON) * 100) / 100
-        data.branch[b].losses = Math.round((Math.abs(data.branch[b].pf) - Math.abs(data.branch[b].pt) + Number.EPSILON) * 100) / 100
 
+      if (data.branch[b].transformer){
+        if (data.branch[b].f_coord[0]!=data.branch[b].t_coord[0] || data.branch[b].f_coord[1]!=data.branch[b].t_coord[1]){
+          console.warn("The transformer on branch " +data.branch[b].index+ " has 2 coordinates different")
+        }
         const svgHtml = this._transformer(data.branch[b], data.branch[b].loadInjected);
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
           popupAnchor: [0, 0],
         });
-        let branchIcon = L.marker([lat1, lon1], {
+        let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
           icon: svgIcon,
         });
 
         branchIcon.bindPopup(() => this._createPopupWithTab(data.branch[b]));
         map.addLayer(branchIcon)
       } else {
-        if (lon1==lon2 && lat1==lat2){
-          console.warn("The line "+ data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
+        if (data.branch[b].f_coord[0]==data.branch[b].t_coord[0] && data.branch[b].f_coord[1]==data.branch[b].t_coord[1]){
+          console.warn("The branch "+ data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
         }
       }
 

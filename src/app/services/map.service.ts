@@ -1,7 +1,7 @@
 import {Injectable} from "@angular/core";
 import * as L from "leaflet";
-import {MarkerService} from "./marker.service";
-import {LineService} from "./line.service";
+import {BusService} from "./bus.service";
+import {BranchService} from "./branch.service";
 import {Pantagruel} from "../models/pantagruel";
 import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
@@ -16,8 +16,8 @@ export class MapService {
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false);
 
   constructor(private _dataService: DataService,
-              private _markerService: MarkerService,
-              private _shapeService: LineService,) {
+              private _markerService: BusService,
+              private _shapeService: BranchService,) {
   }
 
   public initMap(): void {
@@ -41,9 +41,9 @@ export class MapService {
     this.isDataLoading$.next(true)
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
-        console.log('Work with API data!')
-        this.drawOnMap(data)
         this.pantagruelData = data
+        console.log('Work with API data!')
+        this.drawOnMap()
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -52,8 +52,9 @@ export class MapService {
           error
         )
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
-          this.drawOnMap(data)
           this.pantagruelData = data
+          console.log('Work with local data !')
+          this.drawOnMap()
           this.isDataLoading$.next(false)
         })
       },
@@ -63,9 +64,9 @@ export class MapService {
   public askData(url: string, dataUpdated: Pantagruel) {
     this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
-        console.log('Work with POST API data !')
-        this.drawOnMap(data)
         this.pantagruelData = data
+        console.log('Work with POST API data !')
+        this.drawOnMap()
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -78,13 +79,35 @@ export class MapService {
     })
   }
 
-  public drawOnMap(data: Pantagruel): void {
-    this._dataService.getMaxPf(data.branch)
-    this._dataService.getMinPf(data.branch)
-    this._shapeService.drawBranch(this._map, data)
-    this._shapeService.drawTransformer(this._map, data)
-    this._markerService.drawLoad(this._map, data)
-    this._markerService.drawGen(this._map, data)
-    this._markerService.drawBus(this._map, data)
+  public prepareData(){
+    //TODO: why lat long reverse ? [1][0]
+
+    Object.keys(this.pantagruelData.branch).forEach(b => {
+      this.pantagruelData.branch[b].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[b].pf) / this.pantagruelData.branch[b].rate_a) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[b].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[b].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[b].losses = Math.round((Math.abs(this.pantagruelData.branch[b].pf) - Math.abs(this.pantagruelData.branch[b].pt) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[b].f_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[0]]
+      this.pantagruelData.branch[b].t_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[0]]
+    })
+
+    Object.keys(this.pantagruelData.gen).forEach((g) => {
+      this.pantagruelData.gen[g].coord = [this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[0]];
+    })
+
+    Object.keys(this.pantagruelData.load).forEach((l) => {
+      this.pantagruelData.load[l].coord = [this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[0]];
+      this.pantagruelData.load[l].pop = this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].population
+    })
+
+    }
+
+  public drawOnMap(): void {
+    this.prepareData();
+    this._dataService.setConstOfDataSet(this.pantagruelData);
+    this._shapeService.drawBranch(this._map, this.pantagruelData)
+    this._shapeService.drawTransformer(this._map, this.pantagruelData)
+    this._markerService.drawLoad(this._map, this.pantagruelData)
+    this._markerService.drawGen(this._map, this.pantagruelData)
+    this._markerService.drawBus(this._map, this.pantagruelData)
   }
 }

@@ -6,7 +6,10 @@ export class Load {
               public qd: number,
               public index: number,
               public pd: number,
-              public consumeMW: number) {
+              // Addes properties
+              public consumeMW: number,
+              public coord: number[],
+              public pop: number) {
 
   }
 }
