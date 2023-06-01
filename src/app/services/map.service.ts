@@ -88,6 +88,13 @@ export class MapService {
       this.pantagruelData.branch[b].losses = Math.round((Math.abs(this.pantagruelData.branch[b].pf) - Math.abs(this.pantagruelData.branch[b].pt) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[b].f_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].f_bus].coord[0]]
       this.pantagruelData.branch[b].t_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[b].t_bus].coord[0]]
+      if (this.pantagruelData.branch[b].transformer){
+        Object.keys(this.pantagruelData.bus).forEach((b) => {
+          if (this.pantagruelData.bus[b].index == this.pantagruelData.branch[b].t_bus){
+            this.pantagruelData.bus[b].transformer = this.pantagruelData.branch[b]
+          }
+        })
+      }
     })
 
     Object.keys(this.pantagruelData.gen).forEach((g) => {

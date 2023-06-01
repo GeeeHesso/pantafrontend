@@ -11,14 +11,12 @@ import {Pantagruel} from "../models/pantagruel";
   providedIn: 'root'
 })
 export class BranchService {
-  private _basePF!: number;
 
   constructor(private dataService: DataService) {
   }
 
   drawBranch(map: L.Map, data: Pantagruel): void {
 
-    this._basePF = this._getBasePf(this.dataService.MIN_PF, this.dataService.MAX_PF)
     Object.keys(data.branch).forEach(b => {
       const pointA = new L.LatLng(data.branch[b].f_coord[0], data.branch[b].f_coord[1]);
       const pointB = new L.LatLng(data.branch[b].t_coord[0], data.branch[b].t_coord[1]);
@@ -50,29 +48,28 @@ export class BranchService {
 
   drawTransformer(map: L.Map, data: Pantagruel): void {
     Object.keys(data.branch).forEach(b => {
-
-      if (data.branch[b].transformer){
-        if (data.branch[b].f_coord[0]!=data.branch[b].t_coord[0] || data.branch[b].f_coord[1]!=data.branch[b].t_coord[1]){
-          console.warn("The transformer on branch " +data.branch[b].index+ " has 2 coordinates different")
+      if (data.branch[b].transformer) {
+        if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
+          console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-        const svgHtml = this._transformer(data.branch[b], data.branch[b].loadInjected);
-        const svgIcon = L.divIcon({
-          html: svgHtml,
-          className: 'svg-icon',
-          popupAnchor: [0, 0],
-        });
-        let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
-          icon: svgIcon,
-        });
+          const svgHtml = this._transformer(data.branch[b], data.branch[b].loadInjected);
+          const svgIcon = L.divIcon({
+            html: svgHtml,
+            className: 'svg-icon',
+            iconAnchor: [5, 10],
+            popupAnchor: [0, 0],
+          });
+          let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
+            icon: svgIcon,
+          });
 
-        branchIcon.bindPopup(() => this._createPopupWithTab(data.branch[b]));
-        map.addLayer(branchIcon)
+          //branchIcon.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+          map.addLayer(branchIcon)
       } else {
-        if (data.branch[b].f_coord[0]==data.branch[b].t_coord[0] && data.branch[b].f_coord[1]==data.branch[b].t_coord[1]){
-          console.warn("The branch "+ data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
+        if (data.branch[b].f_coord[0] == data.branch[b].t_coord[0] && data.branch[b].f_coord[1] == data.branch[b].t_coord[1]) {
+          console.warn("The branch " + data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
         }
       }
-
     })
   }
 
@@ -80,17 +77,14 @@ export class BranchService {
     const color = this._getColorOfBranch(branch, loadOfBranche);
     return (
       `<svg viewBox="0 0 30 50" xmlns="http://www.w3.org/2000/svg">
-        <ellipse style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" cx="10" cy="20" rx="10" ry="10"></ellipse>
-        <rect x="10" y="0" width="3" height="10" style="fill: ` + color + `;"></rect>
-        <ellipse style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" cx="10" cy="30" rx="10" ry="10"></ellipse>
-        <rect x="10" y="40" width="3" height="10" style="fill: ` + color + `;" ></rect>
+        <rect x="13" y="0" width="3" height="10" style="fill: ` + color + `;"></rect>
+        <ellipse cx="14" cy="20" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
+        <ellipse cx="14" cy="30" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
+        <rect x="13" y="40" width="3" height="10" style="fill: ` + color + `;" ></rect>
     </svg>`
     );
   }
 
-  private _getBasePf(min: number, max: number) {
-    return max - min
-  }
 
   private _getColorOfBranch(branch: Branch, loadOfBranche: number) {
     // Inactive branches
@@ -99,7 +93,7 @@ export class BranchService {
       return INACTIVE_COLOR
     }
 
-    const percentage = loadOfBranche / this.dataService.MAX_PF * 100
+    const percentage = loadOfBranche / this.dataService.BRANCH_MAX_PF * 100
     let r = 255;
     let g = 255;
     let b = 255;

@@ -1,3 +1,5 @@
+import {Branch} from "./branch.model";
+
 export class Bus {
 
   constructor(public coord: number[],
@@ -12,8 +14,9 @@ export class Bus {
               public va: number,
               public population: number,
               public vm: number,
-              public base_kv: number
-  ) {
+              public base_kv: number,
+              // Added properties
+              public transformer: Branch) {
 
   }
 }

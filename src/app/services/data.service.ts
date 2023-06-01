@@ -11,8 +11,8 @@ import {Pantagruel} from "../models/pantagruel";
 export class DataService {
   public BUS_MAX_POP! : number
   public GEN_MAX_PROD! : number
-  public MIN_PF! : number;
-  public MAX_PF! : number;
+  public BRANCH_MIN_PF! : number
+  public BRANCH_MAX_PF! : number
 
   constructor(private _http: HttpClient) {
   }
@@ -66,7 +66,7 @@ export class DataService {
         //console.log("new max " + max)
       }
     })
-    this.MAX_PF = max;
+    this.BRANCH_MAX_PF = max;
   }
 
   private _setBranchMinPf(branches: {[key: string]: Branch }) {
@@ -77,7 +77,6 @@ export class DataService {
         //console.log("new min " + min)
       }
     })
-    this.MIN_PF = min;
+    this.BRANCH_MIN_PF = min;
   }
-
 }
