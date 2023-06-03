@@ -61,10 +61,9 @@ export class BranchService {
         });
         let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
           icon: svgIcon,
+          pane: 'shadowPane'
         });
 
-        //TODO: duplicate because svg go above circle
-        //branchIcon.bindPopup(() => this._createPopupWithTab(data, data.branch[b].f_bus));
         map.addLayer(branchIcon)
       } else {
         if (data.branch[b].f_coord[0] == data.branch[b].t_coord[0] && data.branch[b].f_coord[1] == data.branch[b].t_coord[1]) {

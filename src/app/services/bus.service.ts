@@ -26,6 +26,7 @@ export class BusService {
       const latlon : LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
       const busIcon = L.circleMarker(latlon, {
         radius: 2,
+        pane: 'markerPane'
       });
 
       // Colors
@@ -67,6 +68,7 @@ export class BusService {
             data.load[l].pop,
             this.dataService.BUS_MAX_POP
           ) + 3,
+        pane: 'shadowPane'
       });
 
       //Colors
@@ -117,10 +119,9 @@ export class BusService {
         popupAnchor: [0, 0],
       });
       let genIcon = L.marker(data.gen[g].coord, {
-        icon: svgIcon
+        icon: svgIcon,
+        pane: 'shadowPane'
       });
-      //TODO: duplicate because svg go above circle
-      genIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[data.gen[g].gen_bus]));
 
       genIcon.addTo(map);
     });
