@@ -4,7 +4,6 @@ import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
 import {MatIconModule} from "@angular/material/icon";
 import {LegendMapComponent} from "../legend-map/legend-map.component";
-import {SettingsMapComponent} from "../settings-map/settings-map.component";
 import {MatDatepickerInputEvent, MatDatepickerModule} from "@angular/material/datepicker";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {ContainerService} from "../services/container.service";
@@ -18,23 +17,22 @@ import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {DataService} from "../services/data.service";
 
-
 @Component({
   selector: 'app-container',
   templateUrl: './container.component.html',
   styleUrls: ['./container.component.scss'],
   standalone: true,
   imports: [
-    NgIf, AsyncPipe,
-    MatSidenavModule, MatButtonModule, MatToolbarModule, MatIconModule,
-    MatFormFieldModule, MatInputModule, MatDatepickerModule, MatNativeDateModule,
-    MapComponent,
-    LegendMapComponent, SettingsMapComponent, ReactiveFormsModule, MatProgressSpinnerModule
+    NgIf, AsyncPipe, ReactiveFormsModule,
+    MatSidenavModule, MatButtonModule, MatToolbarModule,
+    MatIconModule, MatFormFieldModule, MatInputModule,
+    MatDatepickerModule, MatNativeDateModule, MatProgressSpinnerModule,
+    MapComponent, LegendMapComponent
   ],
 })
 export class ContainerComponent implements OnInit {
   @ViewChild('legend', {static: false}) legendDrawer!: MatDrawer;
-  @ViewChild('settings', {static: false}) settingsDrawer!: MatDrawer;
+  //@ViewChild('settings', {static: false}) settingsDrawer!: MatDrawer;
   public minDate: Date;
   public maxDate: Date;
   public defaultDate!: FormControl;
@@ -48,18 +46,23 @@ export class ContainerComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
+   /* this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
       if (!this.legendDrawer?.opened) {
         this.settingsDrawer?.toggle()
       }
-    })
+    })*/
 
+    /**
+     * Date and time input field change with the value given by the json file
+     */
     this._dataService.currentDateTime$.subscribe((date: Date) => {
       this.defaultDate = new FormControl(date)
       this.defaultTime = new FormControl('0' + date.getHours() + ':00')
     })
 
-
+    /**
+     * Update local time value each time calendar picker is edited
+     */
     //TODO: delete ts-ignore
     let timeElement = document.getElementById('time');
     timeElement!.addEventListener('input', (e: Event) => {
@@ -73,19 +76,22 @@ export class ContainerComponent implements OnInit {
 
   toggleLegendDrawer() {
     this.containerService.isSidebarOpen$.next(false);
-    this.settingsDrawer.close()
+    //this.settingsDrawer.close()
     this.legendDrawer.toggle()
   }
 
-  toggleSettingsDrawer() {
+  /*toggleSettingsDrawer() {
     this.legendDrawer.close()
     if (this.settingsDrawer.opened)
       this.containerService.isSidebarOpen$.next(false);
     else
       this.containerService.isSidebarOpen$.next(true);
-  }
+  }*/
 
-  // Date time picker
+  /**
+   * Update date value each time the hour input is edited
+   * @param event
+   */
   dateChange(event: MatDatepickerInputEvent<Date>) {
     console.log("The date has been changed")
     if (event.value) {
@@ -93,7 +99,10 @@ export class ContainerComponent implements OnInit {
     }
   }
 
-  chargeNewJson() {
+  /**
+   * Validate the new datetime selected to charge new data
+   */
+  changeDatetime() {
     this.mapService.isDataLoading$.next(true)
     const YEAR = this._dateInput.getFullYear();
     const MONTH = this._dateInput.getMonth() + 1;
@@ -112,6 +121,4 @@ export class ContainerComponent implements OnInit {
       this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH, this.mapService.pantagruelData);
     }
   }
-
-
 }

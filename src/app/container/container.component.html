@@ -13,26 +13,25 @@
       <input matInput id="time" type="time" name="time" step="3600000" [formControl]="defaultTime"/>
     </mat-form-field>
   </div>
-  <button mat-icon-button class="icon settings.icon" aria-label="Send" (click)="chargeNewJson()">
+  <button mat-icon-button class="icon settings.icon" aria-label="Send" (click)="changeDatetime()">
     <mat-icon>send</mat-icon>
   </button>
   <span class="spacer"></span>
   <button mat-icon-button class="icon info-icon" aria-label="Legend" (click)="toggleLegendDrawer()">
     <mat-icon>info</mat-icon>
   </button>
-  <button mat-icon-button class="icon settings.icon" aria-label="Settings" (click)="toggleSettingsDrawer()">
+  <!--button mat-icon-button class="icon settings.icon" aria-label="Settings" (click)="toggleSettingsDrawer()">
     <mat-icon>settings</mat-icon>
-  </button>
+  </button-->
 </mat-toolbar>
 
 <mat-drawer-container class="container" autosize>
-  <!-- TODO add ng if to avoid warning console-->
   <mat-drawer #legend class="sidenav" mode="side" position="end">
     <app-legend-map></app-legend-map>
   </mat-drawer>
-  <mat-drawer #settings class="sidenav" mode="side" position="end">
+  <!--mat-drawer #settings class="sidenav" mode="side" position="end">
     <app-settings-map></app-settings-map>
-  </mat-drawer>
+  </mat-drawer-->
 
   <div class="sidenav-content">
     <div *ngIf="mapService.isDataLoading$ | async">

@@ -20,6 +20,9 @@ export class MapService {
               private _shapeService: BranchService,) {
   }
 
+  /**
+   * Initialise the map
+   */
   public initMap(): void {
     this._map = L.map('map', {
       center: [48, 10],
@@ -37,6 +40,10 @@ export class MapService {
     TILES.addTo(this._map);
   }
 
+  /**
+   * Ask the API for default data
+   * If it fails, read the local data
+   */
   public getDefaultData() {
     this.isDataLoading$.next(true)
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
@@ -61,6 +68,13 @@ export class MapService {
     })
   }
 
+  /**
+   * POST the data edited to the API url in parameter
+   * and read returned data
+   * If it fails, read default data
+   * @param url
+   * @param dataUpdated
+   */
   public askData(url: string, dataUpdated: Pantagruel) {
     this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
@@ -79,6 +93,12 @@ export class MapService {
     })
   }
 
+  /**
+   * Complete data sata with value use in display
+   * branch: loadInjected, totalPowerMW, losses, from bus coordinates, to bus coordinates
+   * gen: bus coordinates
+   * load: bus coordinates, bus population
+   */
   public prepareData(){
     //TODO: why lat long reverse ? [1][0]
 
@@ -110,10 +130,14 @@ export class MapService {
 
     }
 
+  /**
+   * Prepare and display data on the map
+   */
   public drawOnMap(): void {
     this.prepareData();
     this._dataService.setConstOfDataSet(this.pantagruelData);
-    this._shapeService.drawBranch(this._map, this.pantagruelData)
+    this._shapeService.drawBranch(this._map, this.pantagruelData, true)
+    this._shapeService.drawBranch(this._map, this.pantagruelData, false)
     this._shapeService.drawTransformer(this._map, this.pantagruelData)
     this._markerService.drawLoad(this._map, this.pantagruelData)
     this._markerService.drawGen(this._map, this.pantagruelData)

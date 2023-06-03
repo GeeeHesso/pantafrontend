@@ -15,23 +15,34 @@ export class DataService {
   public BRANCH_MAX_PF! : number
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
 
-
   constructor(private _http: HttpClient) {
   }
 
+  /**
+   * Ask a json file with the path in parameter (API or local)
+   * @param path
+   */
   public getJSON(path: string): Observable<any> {
     return this._http.get<Pantagruel>(path)
   }
 
+  /**
+   * POST request to API
+   * @param url of the request
+   * @param json the edited grid
+   */
   public postAPI(url: string, json: any): Observable<any> {
     return this._http.post<Pantagruel>(url, json)
+    //TODO: catch error
       /*.pipe(
         catchError(this.handleError('postDateTime', hero))
       );*/
   }
 
-
-
+  /**
+   * Calculate the constante of a Pantagruel data set
+   * @param data Pantagruel received file
+   */
   public setConstOfDataSet(data: Pantagruel){
     let dateTime = new Date(data.date.year, data.date.month-1, data.date.day, data.date.hour);
     this.currentDateTime$.next(dateTime)
@@ -41,6 +52,11 @@ export class DataService {
     this._setBranchMinPf(data.branch)
   }
 
+  /**
+   * Find the max population value of buses
+   * @param buses
+   * @private
+   */
   private _setBusMaxPopulation(buses: {[key: string]: Bus }) {
     let max: number = 0;
     Object.keys(buses).forEach((b) => {
@@ -51,6 +67,11 @@ export class DataService {
     this.BUS_MAX_POP = max
   }
 
+  /**
+   * Find the max produciton value of gens
+   * @param gens
+   * @private
+   */
   private _setGenMaxProduction(gens: { [key: string]: Gen }) {
     let max: number = 0;
     Object.keys(gens).forEach((b) => {
@@ -62,6 +83,11 @@ export class DataService {
     this.GEN_MAX_PROD = max
   }
 
+  /**
+   * Find the max power of branches
+   * @param branches
+   * @private
+   */
   private _setBranchMaxPf(branches: { [key: string]: Branch }) {
     let max: number = 0;
     Object.keys(branches).forEach((b) => {
@@ -73,6 +99,11 @@ export class DataService {
     this.BRANCH_MAX_PF = max;
   }
 
+  /**
+   * Find the min power of branches
+   * @param branches
+   * @private
+   */
   private _setBranchMinPf(branches: {[key: string]: Branch }) {
     let min: number = 17;
     Object.keys(branches).forEach((b) => {

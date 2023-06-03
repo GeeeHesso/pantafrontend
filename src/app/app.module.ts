@@ -8,11 +8,6 @@ import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
 import { ContainerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
-import {MatToolbarModule} from "@angular/material/toolbar";
-import {MatIconModule} from "@angular/material/icon";
-import {BusService} from "./services/bus.service";
-import {BranchService} from "./services/branch.service";
-import {DataService} from "./services/data.service";
 
 @NgModule({
     declarations: [AppComponent],
@@ -21,12 +16,9 @@ import {DataService} from "./services/data.service";
         HttpClientModule,
         BrowserAnimationsModule,
         ContainerComponent,
-        BusinfoComponent,
-        MatToolbarModule,
-        MatIconModule,
     ],
     bootstrap: [AppComponent],
-    providers: [ContainerService, BusService, BranchService, DataService],
+    providers: [ContainerService],
 })
 export class AppModule {
   constructor(private injector: Injector) {

@@ -14,10 +14,9 @@ body {
   margin: 0;
 }
 
+// common css for businfo and branchinfo component
 mat-tab-group {
   font-family: Roboto, Helvetica, sans-serif;
-  //min-height: 200px;
-  //max-height: 300px;
   min-width: 200px;
 }
 

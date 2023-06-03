@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import * as L from "leaflet";
-import {INACTIVE_COLOR} from "../global";
+import { INACTIVE_COLOR} from "../global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
@@ -15,9 +15,14 @@ export class BranchService {
   constructor(private dataService: DataService) {
   }
 
-  drawBranch(map: L.Map, data: Pantagruel): void {
-
+  /**
+   * Draw each branches/lines on the map
+   * @param map
+   * @param data Pantagruel reprocessed data
+   */
+  drawBranch(map: L.Map, data: Pantagruel){
     Object.keys(data.branch).forEach(b => {
+
       const pointA = new L.LatLng(data.branch[b].f_coord[0], data.branch[b].f_coord[1]);
       const pointB = new L.LatLng(data.branch[b].t_coord[0], data.branch[b].t_coord[1]);
       const pointList = [pointA, pointB];
@@ -34,6 +39,11 @@ export class BranchService {
     })
   }
 
+  /**
+   * Popup with branch information construction
+   * @param branch
+   * @private
+   */
   private _createPopupWithTab(branch: Branch) {
     const branchInfoEl: NgElement & WithProperties<BranchinfoComponent> = document.createElement('branchinfo-element') as any;
     // Listen to the close event
@@ -46,7 +56,12 @@ export class BranchService {
     return branchInfoEl;
   }
 
-  drawTransformer(map: L.Map, data: Pantagruel): void {
+  /**
+   * Draw each transformer with SVG object on the map
+   * @param map
+   * @param data Pantagruel reprocessed data
+   */
+  drawTransformer(map: L.Map, data: Pantagruel) {
     Object.keys(data.branch).forEach(b => {
       if (data.branch[b].transformer) {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
@@ -61,7 +76,7 @@ export class BranchService {
         });
         let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
           icon: svgIcon,
-          pane: 'shadowPane'
+          pane: 'shadowPane' // important to force bus go over svg (to bind popup)
         });
 
         map.addLayer(branchIcon)
@@ -73,8 +88,14 @@ export class BranchService {
     })
   }
 
-  private _blackTransformer(branch: Branch, loadOfBranche: number) {
-    const color = this._getColorOfBranch(branch, loadOfBranche);
+  /**
+   * Transformer SVG object
+   * @param branch use to know if branch inactive
+   * @param loadOfBranch use for color definition
+   * @private
+   */
+  private _blackTransformer(branch: Branch, loadOfBranch: number) {
+    const color = this._getColorOfBranch(branch, loadOfBranch);
     return (
       `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
         <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
@@ -85,64 +106,83 @@ export class BranchService {
     );
   }
 
-  private _transformer(branch: Branch, loadOfBranche: number) {
-    const color = this._getColorOfBranch(branch, loadOfBranche);
-    return (
-      `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
-        <rect x="11" y="0" width="3" height="10" style="fill: ` + color + `;"></rect>
-        <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
-        <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke: ` + color + `; stroke-width: 3px; fill: ` + color + `; fill-opacity: 0.3" ></ellipse>
-        <rect x="11" y="40" width="3" height="10" style="fill: ` + color + `;" ></rect>
-    </svg>`
-    );
-  }
-
-
-  private _getColorOfBranch(branch: Branch, loadOfBranche: number) {
+  /**
+   * Definition of the color of the branch/transformer
+   * @param branch use to know if the object is inactive
+   * @param loadOfBranch use to define the color (blue to red)
+   * @private
+   */
+  private _getColorOfBranch(branch: Branch, loadOfBranch: number) {
     // Inactive branches
     if (branch.br_status == 0) {
       console.warn("Inactive branch: " + branch.index)
       return INACTIVE_COLOR
     }
 
-    const percentage = loadOfBranche / this.dataService.BRANCH_MAX_PF * 100
+    const percentage = loadOfBranch / this.dataService.BRANCH_MAX_PF * 100
     let r = 255;
     let g = 255;
     let b = 255;
 
+    // if 50% --> green
     if (percentage == 50) {
       r = 0;
       b = 0;
     }
+    // if < 50 % --> blue to cyan
     if (percentage < 50) {
       r = 0;
+      // if < 25 --> blue
       if (percentage < 25) {
         g = percentage / 25 * 255
-      } else {
+      }
+      // if 25 < X < 50 --> cyan
+      else {
         b = 255 - ((percentage - 25) / 25 * 255)
       }
-    } else {
+    }
+    // if > 50 % --> yellow to red
+    else {
       b = 0;
+      // if 50 < X < 75 --> yellow
       if (percentage < 75) {
         r = (percentage - 50) / 25 * 255
-      } else {
+      }
+      // if > 75 --> red
+      else {
         g = 255 - ((percentage - 75) / 25 * 255)
       }
     }
     return this._rgbToHex(Math.round(r), Math.round(g), Math.round(b))
   }
 
+  /**
+   * Transform r, g, b value to hexadecimal color
+   * @param r red value on 255
+   * @param g green value on 255
+   * @param b blue value on 255
+   */
+  private _rgbToHex(r: number, g: number, b: number) {
+    return "#" + this._componentToHex(r) + this._componentToHex(g) + this._componentToHex(b)
+  }
+
+  /**
+   * Transform a color value to hexadecimal
+   * @param c : color value on 255
+   * @private
+   */
   private _componentToHex(c: number) {
     let hex = c.toString(16)
     return hex.length == 1 ? "0" + hex : hex
   }
 
-  private _rgbToHex(r: number, g: number, b: number) {
-    return "#" + this._componentToHex(r) + this._componentToHex(g) + this._componentToHex(b)
-  }
-
-  private _getWidth(val: number): number {
-    let width = val / 4; // increase difference
+  /**
+   * Define the width of a branch/line
+   * @param rate_a
+   * @private
+   */
+  private _getWidth(rate_a: number): number {
+    let width = rate_a / 4; // increase difference
     if (width < 2) { // set a min
       width = 2;
     }
