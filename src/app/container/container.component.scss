@@ -3,23 +3,29 @@
     padding: 0 14px;
   }
 
+  .grey-icon {
+    color: grey;
+  }
+
   .spacer {
     flex: 1 1 auto;
   }
 
   .mat-toolbar {
-    height: 50px;
+    height: 5vh;
   }
 
-  .mdc-text-field__input::-webkit-calendar-picker-indicator {
+
+  .mat-mdc-input-element::-webkit-calendar-picker-indicator {
     display: block;
   }
 
   mat-form-field {
-    //TODO: css not working on firefox
-    margin-top: 3vh;
+    margin-top: 2vh;
     width: 180px;
   }
+
+
 
   .container {
     text-align: left;

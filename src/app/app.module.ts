@@ -8,6 +8,7 @@ import { BusinfoComponent } from './businfo/businfo.component';
 import { ContainerComponent } from './container/container.component';
 import { ContainerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
+import {MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule} from "@angular/material/snack-bar";
 
 @NgModule({
     declarations: [AppComponent],
@@ -16,9 +17,10 @@ import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
         HttpClientModule,
         BrowserAnimationsModule,
         ContainerComponent,
+      MatSnackBarModule,
     ],
     bootstrap: [AppComponent],
-    providers: [ContainerService],
+    providers: [ContainerService, {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}}],
 })
 export class AppModule {
   constructor(private injector: Injector) {

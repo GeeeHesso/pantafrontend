@@ -1,4 +1,4 @@
-import {AsyncPipe, NgIf, Time} from '@angular/common';
+import {AsyncPipe, NgIf} from '@angular/common';
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
@@ -16,6 +16,7 @@ import {MatButtonModule} from "@angular/material/button";
 import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {DataService} from "../services/data.service";
+import {MatSelectModule} from "@angular/material/select";
 
 @Component({
   selector: 'app-container',
@@ -27,7 +28,7 @@ import {DataService} from "../services/data.service";
     MatSidenavModule, MatButtonModule, MatToolbarModule,
     MatIconModule, MatFormFieldModule, MatInputModule,
     MatDatepickerModule, MatNativeDateModule, MatProgressSpinnerModule,
-    MapComponent, LegendMapComponent
+    MapComponent, LegendMapComponent, MatSelectModule
   ],
 })
 export class ContainerComponent implements OnInit {
@@ -38,7 +39,7 @@ export class ContainerComponent implements OnInit {
   public defaultDate!: FormControl;
   public defaultTime!: FormControl;
   private _dateInput!: Date;
-  private _timeInput!: Time;
+  public timeInput!: number;
 
   constructor(public containerService: ContainerService, public mapService: MapService, private _dataService: DataService) {
     this.minDate = new Date(2015, 0, 1)
@@ -57,20 +58,9 @@ export class ContainerComponent implements OnInit {
      */
     this._dataService.currentDateTime$.subscribe((date: Date) => {
       this.defaultDate = new FormControl(date)
-      this.defaultTime = new FormControl('0' + date.getHours() + ':00')
-    })
-
-    /**
-     * Update local time value each time calendar picker is edited
-     */
-    //TODO: delete ts-ignore
-    let timeElement = document.getElementById('time');
-    timeElement!.addEventListener('input', (e: Event) => {
-      // @ts-ignore
-      let hour = e.target.value.split(':')[0];
-      // @ts-ignore
-      e.target.value = `${hour}:00`
-      this._timeInput = {hours: hour, minutes: 0}
+      let hour = date.getHours()
+      this._dateInput = date
+      this.timeInput = hour
     })
   }
 
@@ -107,7 +97,7 @@ export class ContainerComponent implements OnInit {
     const YEAR = this._dateInput.getFullYear();
     const MONTH = this._dateInput.getMonth() + 1;
     const DAY = this._dateInput.getDate();
-    const HOUR: number = Number(this._timeInput.hours);
+    const HOUR: number = this.timeInput;
     const datetime =
       {
         "year": YEAR,

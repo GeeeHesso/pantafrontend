@@ -6,6 +6,7 @@ import {Pantagruel} from "../models/pantagruel";
 import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
+import {MatSnackBar} from "@angular/material/snack-bar";
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,8 @@ export class MapService {
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
-              private _shapeService: BranchService,) {
+              private _shapeService: BranchService,
+              private snackBar: MatSnackBar) {
   }
 
   /**
@@ -41,6 +43,14 @@ export class MapService {
   }
 
   /**
+   * show result of loading data
+   * @param content
+   */
+  showSnackbar(content: string) {
+    this.snackBar.open(content);
+  }
+
+  /**
    * Ask the API for default data
    * If it fails, read the local data
    */
@@ -49,18 +59,19 @@ export class MapService {
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with API data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
+        this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },
       error: (error) => {
         console.warn(
-          'There was an error with API, work with local data! ',
+          'There was an error with API.',
           error
         )
+        this.showSnackbar("There was an error with API.")
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
-          console.log('Work with local data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
+          this.showSnackbar("Work with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
           this.drawOnMap()
           this.isDataLoading$.next(false)
         })
@@ -79,7 +90,7 @@ export class MapService {
     this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with POST API data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
+        this.showSnackbar("Work with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },

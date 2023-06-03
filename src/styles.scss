@@ -1,15 +1,11 @@
 @import "../node_modules/@angular/material/prebuilt-themes/indigo-pink.css";
 
-p, a, h3, legend {
+p, a, legend {
   font-family: Roboto, Helvetica, sans-serif;
 }
 
 p {
   margin: 5px;
-}
-
-h3 {
-  margin: 15px
 }
 
 body {
@@ -18,11 +14,6 @@ body {
   margin: 0;
 }
 
-// common css for businfo and branchinfo component
-mat-tab-group {
-  font-family: Roboto, Helvetica, sans-serif;
-  min-width: 200px;
-}
 
 
 
