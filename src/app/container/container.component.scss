@@ -8,7 +8,7 @@
   }
 
   .mat-toolbar {
-    height: 7vh;
+    height: 50px;
   }
 
   .mdc-text-field__input::-webkit-calendar-picker-indicator {
@@ -16,8 +16,9 @@
   }
 
   mat-form-field {
+    //TODO: css not working on firefox
     margin-top: 3vh;
-    width: 150px;
+    width: 180px;
   }
 
   .container {

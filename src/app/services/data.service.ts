@@ -1,7 +1,7 @@
 import {Bus} from "../models/bus.model";
 import {Gen} from "../models/gen.model";
 import {Branch} from "../models/branch.model";
-import {Observable} from "rxjs";
+import {BehaviorSubject, Observable} from "rxjs";
 import {HttpClient} from "@angular/common/http";
 import {Injectable} from "@angular/core";
 import {Pantagruel} from "../models/pantagruel";
@@ -13,6 +13,8 @@ export class DataService {
   public GEN_MAX_PROD! : number
   public BRANCH_MIN_PF! : number
   public BRANCH_MAX_PF! : number
+  public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
+
 
   constructor(private _http: HttpClient) {
   }
@@ -31,6 +33,8 @@ export class DataService {
 
 
   public setConstOfDataSet(data: Pantagruel){
+    let dateTime = new Date(data.date.year, data.date.month-1, data.date.day, data.date.hour);
+    this.currentDateTime$.next(dateTime)
     this._setBusMaxPopulation(data.bus)
     this._setGenMaxProduction(data.gen)
     this._setBranchMaxPf(data.branch)

@@ -42,7 +42,7 @@ export class MapService {
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with API data!')
+        console.log('Work with API data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },
@@ -53,7 +53,7 @@ export class MapService {
         )
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
-          console.log('Work with local data !')
+          console.log('Work with local data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
           this.drawOnMap()
           this.isDataLoading$.next(false)
         })
@@ -65,7 +65,7 @@ export class MapService {
     this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with POST API data !')
+        console.log('Work with POST API data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },
@@ -112,7 +112,6 @@ export class MapService {
 
   public drawOnMap(): void {
     this.prepareData();
-    //TODO: set calendar with data from pantagruelData
     this._dataService.setConstOfDataSet(this.pantagruelData);
     this._shapeService.drawBranch(this._map, this.pantagruelData)
     this._shapeService.drawTransformer(this._map, this.pantagruelData)

@@ -10,7 +10,7 @@
       <mat-datepicker #picker ></mat-datepicker>
     </mat-form-field>
     <mat-form-field>
-      <input matInput id="time" type="time" name="time" step="3600000" value="12:00"/>
+      <input matInput id="time" type="time" name="time" step="3600000" [formControl]="defaultTime"/>
     </mat-form-field>
   </div>
   <button mat-icon-button class="icon settings.icon" aria-label="Send" (click)="chargeNewJson()">

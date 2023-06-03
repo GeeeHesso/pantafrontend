@@ -16,6 +16,7 @@ import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
 import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {DataService} from "../services/data.service";
 
 
 @Component({
@@ -36,16 +37,14 @@ export class ContainerComponent implements OnInit {
   @ViewChild('settings', {static: false}) settingsDrawer!: MatDrawer;
   public minDate: Date;
   public maxDate: Date;
-  public defaultDate: FormControl;
+  public defaultDate!: FormControl;
+  public defaultTime!: FormControl;
   private _dateInput!: Date;
   private _timeInput!: Time;
 
-  constructor(public containerService: ContainerService, public mapService: MapService) {
-    this.minDate = new Date(2015, 0, 1);
-    this.maxDate = new Date(2023, 1, 28);
-    this.defaultDate = new FormControl(this.maxDate);
-    this._dateInput = this.maxDate;
-    this._timeInput = {hours: 12, minutes:0}
+  constructor(public containerService: ContainerService, public mapService: MapService, private _dataService: DataService) {
+    this.minDate = new Date(2015, 0, 1)
+    this.maxDate = new Date(2023, 1, 28)
   }
 
   ngOnInit() {
@@ -55,17 +54,20 @@ export class ContainerComponent implements OnInit {
       }
     })
 
+    this._dataService.currentDateTime$.subscribe((date: Date) => {
+      this.defaultDate = new FormControl(date)
+      this.defaultTime = new FormControl('0' + date.getHours() + ':00')
+    })
+
+
     //TODO: delete ts-ignore
     let timeElement = document.getElementById('time');
     timeElement!.addEventListener('input', (e: Event) => {
-        // @ts-ignore
-        let hour = e.target.value.split(':')[0]
-        // @ts-ignore
-      let minute = e.target.value.split(':')[1]
-        // @ts-ignore
-        e.target.value = `${hour}:00`
-        // @ts-ignore
-        this._timeInput = {hours: hour, minutes:minute}
+      // @ts-ignore
+      let hour = e.target.value.split(':')[0];
+      // @ts-ignore
+      e.target.value = `${hour}:00`
+      this._timeInput = {hours: hour, minutes: 0}
     })
   }
 
@@ -84,17 +86,17 @@ export class ContainerComponent implements OnInit {
   }
 
   // Date time picker
-  dateChange(event: MatDatepickerInputEvent<Date>){
-    console.log("dateChange")
-    if (event.value){
+  dateChange(event: MatDatepickerInputEvent<Date>) {
+    console.log("The date has been changed")
+    if (event.value) {
       this._dateInput = event.value;
     }
   }
 
-  chargeNewJson(){
-  this.mapService.isDataLoading$.next(true)
+  chargeNewJson() {
+    this.mapService.isDataLoading$.next(true)
     const YEAR = this._dateInput.getFullYear();
-    const MONTH = this._dateInput.getMonth()+1;
+    const MONTH = this._dateInput.getMonth() + 1;
     const DAY = this._dateInput.getDate();
     const HOUR: number = Number(this._timeInput.hours);
     const datetime =
@@ -103,11 +105,11 @@ export class ContainerComponent implements OnInit {
         "month": MONTH,
         "day": DAY,
         "hour": HOUR
-    }
-    this.mapService.pantagruelData.date=datetime
+      }
+    this.mapService.pantagruelData.date = datetime
     if (this.mapService.pantagruelData.date == datetime) {
-      console.log("POST API data : " +datetime.day+"/"+datetime.month+"/"+datetime.year+" "+datetime.hour+":00")
-      this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH,this.mapService.pantagruelData);
+      console.log("POST API data : " + datetime.day + "/" + datetime.month + "/" + datetime.year + " " + datetime.hour + ":00")
+      this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH, this.mapService.pantagruelData);
     }
   }
 
