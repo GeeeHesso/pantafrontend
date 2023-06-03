@@ -18,8 +18,8 @@ export class Bus {
               public vm: number,
               public base_kv: number,
               // Added properties
-              public loads: Load[],
-              public gens: Gen[],
+              public loads:  Load[],
+              public gens:  Gen[],
               public transformer: Branch) {
 
   }

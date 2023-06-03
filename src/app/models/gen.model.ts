@@ -19,7 +19,8 @@ export class Gen {
                // Addes properties
                public produceMW: number,
                public maxMW: number,
-               public coord: number[]) {
+               public coord: number[],
+               public categoryText: string) {
 
   }
 }

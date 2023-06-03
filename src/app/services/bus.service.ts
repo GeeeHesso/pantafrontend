@@ -155,81 +155,17 @@ export class BusService {
       document.body.removeChild(businfoEl)
     );
 
-    businfoEl.bus1 = bus;
-    businfoEl.baseMVA = data.baseMVA;
-
-    // TODO: manage when more than 2 gens/load at a bus with an array
-
-    // get load from bus 1
-    Object.keys(data.load).forEach((l) => {
-      if (data.load[l].load_bus == bus.index) {
-        if (businfoEl.load1 != undefined) {
-          console.warn('Two load on same bus ' + businfoEl.bus1.index + ', last show !')
-        }
-        businfoEl.load1 = data.load[l];
-        businfoEl.load1.consumeMW = Math.round(((businfoEl.load1.pd * data.baseMVA) + Number.EPSILON) * 100) / 100;
-      }
-    });
-
-    // get gen from bus 1
-    Object.keys(data.gen).forEach((g) => {
-      if (data.gen[g].gen_bus == bus.index) {
-        if (businfoEl.gen1 == undefined) {
-          businfoEl.gen1 = data.gen[g];
-          businfoEl.gen1.produceMW = Math.round(((businfoEl.gen1.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-          businfoEl.gen1.maxMW = Math.round(((businfoEl.gen1.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
-        }
-        if (businfoEl.gen1.index != data.gen[g].index) {
-          businfoEl.gen11 = data.gen[g];
-          businfoEl.gen11.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-          businfoEl.gen11.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
-        }
-        if (businfoEl.gen11 != undefined) {
-          console.warn('Three gen on same bus ' + businfoEl.bus1.index + ', last show !')
-        }
-      }
-    });
-
-    // search if there is a second bus
+    businfoEl.buses = []
+    businfoEl.transformers = []
+    businfoEl.buses.push(bus)
     Object.keys(data.bus).forEach((b) => {
       if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
-        if (businfoEl.bus2 != undefined) {
-          console.warn('Third bus at same coord ' + bus.coord + ' , only two first show !')
+        businfoEl.buses.push(data.bus[b])
+        if (data.bus[b].transformer && !businfoEl.transformers.includes(data.bus[b].transformer)){
+          businfoEl.transformers.push(data.bus[b].transformer)
         }
-        businfoEl.bus2 = data.bus[b];
       }
     });
-
-    // find second load and gen
-    if (businfoEl.bus2 != undefined) {
-      Object.keys(data.load).forEach((l) => {
-        if (data.load[l].load_bus == businfoEl.bus2.index) {
-          if (businfoEl.load2 != undefined) {
-            console.warn('Two load on same bus ' + businfoEl.bus2.index + ', last show !')
-          }
-          businfoEl.load2 = data.load[l];
-          businfoEl.load2.consumeMW = Math.round(((businfoEl.load2.pd * data.baseMVA) + Number.EPSILON) * 100) / 100;
-        }
-      });
-      Object.keys(data.gen).forEach((g) => {
-        if (data.gen[g].gen_bus == businfoEl.bus2.index) {
-          if (businfoEl.gen2 == undefined) {
-            businfoEl.gen2 = data.gen[g];
-            businfoEl.gen2.produceMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-            businfoEl.gen2.maxMW = Math.round(((businfoEl.gen2.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-          }
-          if (businfoEl.gen2.index != data.gen[g].index) {
-            businfoEl.gen22 = data.gen[g];
-            businfoEl.gen22.produceMW = Math.round(((businfoEl.gen11.pg * data.baseMVA) + Number.EPSILON) * 100) / 100;
-            businfoEl.gen22.maxMW = Math.round(((businfoEl.gen11.pmax * data.baseMVA) + Number.EPSILON) * 100) / 100;
-          }
-          if (businfoEl.gen22 != undefined) {
-            console.warn('Three gen on same bus ' + businfoEl.bus2.index + ', last show !')
-          }
-        }
-      });
-    }
-
     document.body.appendChild(businfoEl);
     return businfoEl;
   }

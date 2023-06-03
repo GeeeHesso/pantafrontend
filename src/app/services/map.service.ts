@@ -49,7 +49,7 @@ export class MapService {
     this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with API data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
+        console.log('Work with API data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },
@@ -60,7 +60,7 @@ export class MapService {
         )
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
-          console.log('Work with local data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
+          console.log('Work with local data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
           this.drawOnMap()
           this.isDataLoading$.next(false)
         })
@@ -79,7 +79,7 @@ export class MapService {
     this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        console.log('Work with POST API data from '+data.date.year+'/'+data.date.month+'/'+data.date.day+' '+data.date.hour+':00')
+        console.log('Work with POST API data from ' + data.date.year + '/' + data.date.month + '/' + data.date.day + ' ' + data.date.hour + ':00')
         this.drawOnMap()
         this.isDataLoading$.next(false)
       },
@@ -99,43 +99,98 @@ export class MapService {
    * gen: bus coordinates
    * load: bus coordinates, bus population
    */
-  public prepareData(){
+  private _prepareData() {
     //TODO: why lat long reverse ? [1][0]
-
-    Object.keys(this.pantagruelData.branch).forEach(br => {
-      this.pantagruelData.branch[br].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[br].losses = Math.round((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[br].f_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
-      this.pantagruelData.branch[br].t_coord =  [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
-      // assign a branch transformer to a bus
-      if (this.pantagruelData.branch[br].transformer){
-        Object.keys(this.pantagruelData.bus).forEach((bu) => {
-          if (this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].t_bus || this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].f_bus){
-            this.pantagruelData.bus[bu].transformer = this.pantagruelData.branch[br]
-            return
-          }
-        })
-      }
-    })
-
     Object.keys(this.pantagruelData.gen).forEach((g) => {
-      this.pantagruelData.gen[g].coord = [this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[1],this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[0]];
+      this.pantagruelData.gen[g].coord = [this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[0]];
+      this.pantagruelData.gen[g].produceMW = Math.round(((this.pantagruelData.gen[g].pg * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
+      this.pantagruelData.gen[g].maxMW = Math.round(((this.pantagruelData.gen[g].pmax * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
+      switch(this.pantagruelData.gen[g].category) {
+        case 'C': {
+          this.pantagruelData.gen[g].categoryText = 'Coal'
+          break;
+        }
+        case 'N': {
+          this.pantagruelData.gen[g].categoryText = 'Nuclear'
+          break;
+        }
+        case 'F': {
+          this.pantagruelData.gen[g].categoryText = 'Fossil oil'
+          break;
+        }
+        case 'O': {
+          this.pantagruelData.gen[g].categoryText = 'Other'
+          break;
+        }
+        case 'G': {
+          this.pantagruelData.gen[g].categoryText = 'Gas'
+          break;
+        }
+        case 'H': {
+          this.pantagruelData.gen[g].categoryText = 'Hydro'
+          break;
+        }
+        case 'R': {
+          this.pantagruelData.gen[g].categoryText = 'Renewables'
+          break;
+        }
+        case 'X': {
+          this.pantagruelData.gen[g].categoryText = 'Unknown'
+          break;
+        }
+        default: {
+          this.pantagruelData.gen[g].categoryText = 'UNKNOWN'
+          break;
+        }
+      }
     })
 
     Object.keys(this.pantagruelData.load).forEach((l) => {
       this.pantagruelData.load[l].coord = [this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[0]];
       this.pantagruelData.load[l].pop = this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].population
+      this.pantagruelData.load[l].consumeMW = Math.round(((this.pantagruelData.load[l].pd * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
+
     })
 
-    }
+    Object.keys(this.pantagruelData.bus).forEach((b) => {
+      this.pantagruelData.bus[b].loads = [];
+      this.pantagruelData.bus[b].gens = [];
+      Object.keys(this.pantagruelData.load).forEach((l) => {
+        if (this.pantagruelData.load[l].load_bus == this.pantagruelData.bus[b].index) {
+          this.pantagruelData.bus[b].loads.push(this.pantagruelData.load[l])
+        }
+      })
+      Object.keys(this.pantagruelData.gen).forEach((g) => {
+        if (this.pantagruelData.gen[g].gen_bus == this.pantagruelData.bus[b].index) {
+          this.pantagruelData.bus[b].gens.push(this.pantagruelData.gen[g])
+        }
+      })
+    })
+
+    Object.keys(this.pantagruelData.branch).forEach(br => {
+      this.pantagruelData.branch[br].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].losses = Math.round((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].f_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
+      this.pantagruelData.branch[br].t_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
+      // assign a branch transformer to a bus
+      if (this.pantagruelData.branch[br].transformer) {
+        Object.keys(this.pantagruelData.bus).forEach((bu) => {
+          if (this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].t_bus || this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].f_bus) {
+            this.pantagruelData.bus[bu].transformer = this.pantagruelData.branch[br]
+          }
+        })
+      }
+    })
+  }
+
 
   /**
    * Prepare and display data on the map
    */
-  public drawOnMap(): void {
-    this.prepareData();
-    this._dataService.setConstOfDataSet(this.pantagruelData);
+  public drawOnMap() {
+    this._prepareData()
+    this._dataService.setConstOfDataSet(this.pantagruelData)
     this._shapeService.drawBranch(this._map, this.pantagruelData)
     this._shapeService.drawBranch(this._map, this.pantagruelData)
     this._shapeService.drawTransformer(this._map, this.pantagruelData)
