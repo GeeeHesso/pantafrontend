@@ -16,13 +16,4 @@ import {MatIconModule} from "@angular/material/icon";
 export class BusinfoComponent {
   @Input() buses!: Bus[];
   @Input() transformers!: Branch[];
-
-
-  //@Input() load1!: Load;
-  //@Input() load2!: Load;
-  //@Input() gen1!: Gen;
-  //@Input() gen11!: Gen;
-  //@Input() gen2!: Gen;
-  //@Input() gen22!: Gen;
-  //@Input() baseMVA! : number;
 }

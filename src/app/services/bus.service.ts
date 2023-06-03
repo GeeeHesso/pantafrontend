@@ -135,7 +135,7 @@ export class BusService {
       });
       let genIcon = L.marker(data.gen[g].coord, {
         icon: svgIcon,
-        //pane: 'shadowPane' // important to force bus go over svg (to bind popup)
+        pane: 'shadowPane' // important to force bus go over svg (to bind popup)
       });
 
       genIcon.addTo(map);
