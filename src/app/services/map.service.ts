@@ -136,8 +136,8 @@ export class MapService {
   public drawOnMap(): void {
     this.prepareData();
     this._dataService.setConstOfDataSet(this.pantagruelData);
-    this._shapeService.drawBranch(this._map, this.pantagruelData, true)
-    this._shapeService.drawBranch(this._map, this.pantagruelData, false)
+    this._shapeService.drawBranch(this._map, this.pantagruelData)
+    this._shapeService.drawBranch(this._map, this.pantagruelData)
     this._shapeService.drawTransformer(this._map, this.pantagruelData)
     this._markerService.drawLoad(this._map, this.pantagruelData)
     this._markerService.drawGen(this._map, this.pantagruelData)
