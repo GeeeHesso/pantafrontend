@@ -16,7 +16,7 @@
               <td><b>{{ bus.base_kv }} kV </b>({{ bus.index }})
                 <br>
                 <div *ngFor="let load of bus.loads">
-                  Consumed: {{ load.consumeMW }} MW ({{load.index}})
+                  Consumption: {{ load.consumeMW }} MW ({{load.index}})
                 </div>
               </td>
             </tr>
@@ -26,7 +26,7 @@
               </th>
               <td>{{ gen.categoryText }} - {{ gen.type }} ({{ gen.index }})
                 <br>
-                {{ gen.produceMW }} / {{gen.maxMW}} MW
+                Production : {{ gen.produceMW }} / {{gen.maxMW}} MW
               </td>
             </tr>
           </table>

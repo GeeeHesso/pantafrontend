@@ -75,7 +75,7 @@ export class BusService {
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {
         radius:
-          this._getSizeProportionalMax(data.load[l].pop) + 3,
+          this._getSizeProportionalMax(data.load[l].pop , this._dataService.BUS_MAX_POP) + 3,
         pane: 'shadowPane'
       });
 
@@ -110,7 +110,7 @@ export class BusService {
   drawGen(map: L.Map, data: any): void {
     Object.keys(data.gen).forEach((g) => {
       //TODO: center the square to bus coord
-      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax) + 3;
+      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, this._dataService.GEN_MAX_PROD) + 3;
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
       let svgHtml: string;
@@ -135,7 +135,7 @@ export class BusService {
       });
       let genIcon = L.marker(data.gen[g].coord, {
         icon: svgIcon,
-        pane: 'shadowPane' // important to force bus go over svg (to bind popup)
+        //pane: 'shadowPane' // important to force bus go over svg (to bind popup)
       });
 
       genIcon.addTo(map);
@@ -171,12 +171,13 @@ export class BusService {
   }
 
   /**
-   * Calculate the size of a load base on population
-   * @param pop population of the laod
+   * Calculate the size of an element according to max
+   * @param val
+   * @param maxValue
    * @private
    */
-  private _getSizeProportionalMax(pop: number): number {
-    let radius = (pop / this._dataService.BUS_MAX_POP) * 10; // increase difference
+  private _getSizeProportionalMax(val: number, maxValue: number): number {
+    let radius = (val / maxValue) * 10; // increase difference
     if (radius < 0.01) {
       // set a min
       radius = 0.01;
