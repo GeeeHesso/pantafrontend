@@ -11,6 +11,7 @@ import {Pantagruel} from "../models/pantagruel";
 export class DataService {
   public BUS_MAX_POP! : number
   public GEN_MAX_PROD! : number
+  public GEN_MIN_PROD! : number
   public BRANCH_MIN_PF! : number
   public BRANCH_MAX_PF! : number
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
@@ -48,6 +49,7 @@ export class DataService {
     this.currentDateTime$.next(dateTime)
     this._setBusMaxPopulation(data.bus)
     this._setGenMaxProduction(data.gen)
+    this._setGenMinProduction(data.gen)
     this._setBranchMaxPf(data.branch)
     this._setBranchMinPf(data.branch)
   }
@@ -68,7 +70,7 @@ export class DataService {
   }
 
   /**
-   * Find the max produciton value of gens
+   * Find the max production value of gens
    * @param gens
    * @private
    */
@@ -81,6 +83,22 @@ export class DataService {
       }
     })
     this.GEN_MAX_PROD = max
+  }
+
+  /**
+   * Find the max production value of gens
+   * @param gens
+   * @private
+   */
+  private _setGenMinProduction(gens: { [key: string]: Gen }) {
+    let min: number = this.GEN_MAX_PROD;
+    Object.keys(gens).forEach((b) => {
+      if (min > gens[b].pmax) {
+        min = gens[b].pmax;
+        //console.log("new min: " + min)
+      }
+    })
+    this.GEN_MIN_PROD = min
   }
 
   /**
