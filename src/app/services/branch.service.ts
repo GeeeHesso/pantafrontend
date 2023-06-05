@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import * as L from "leaflet";
-import {DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR} from "../global";
+import {DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR} from "../global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
@@ -33,7 +33,7 @@ export class BranchService {
       // Style of branch
       let branch = new L.Polyline(pointList, {
           weight: showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH,
-          color: showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : 'black',
+          color: showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH,
         }
       );
       branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
@@ -71,7 +71,7 @@ export class BranchService {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-        const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : 'lightgrey'
+        const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH
         const svgHtml = this._transformer( color);
         const svgIcon = L.divIcon({
           html: svgHtml,

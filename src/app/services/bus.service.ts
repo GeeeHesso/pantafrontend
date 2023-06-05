@@ -6,7 +6,7 @@ import {Bus} from '../models/bus.model';
 import {Gen} from '../models/gen.model';
 import {
   INACTIVE_COLOR,
-  DEFAULT_SIZE_GEN, DEFAULT_SIZE_LOAD, DEFAULT_COLOR
+  DEFAULT_SIZE_GEN, DEFAULT_SIZE_LOAD, DEFAULT_COLOR_GEN
 } from '../global';
 import {Pantagruel} from '../models/pantagruel';
 import {DataService} from "./data.service";
@@ -17,7 +17,7 @@ import {LatLngExpression} from "leaflet";
 })
 export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN;
-  private _colorGen = DEFAULT_COLOR;
+  private _colorGen = DEFAULT_COLOR_GEN;
 
   constructor(private _dataService: DataService) {
   }
@@ -124,7 +124,7 @@ export class BusService {
       if (showColor){
         this._colorGen = this._getColorOfGen(data.gen[g]);
       } else {
-        this._colorGen = DEFAULT_COLOR
+        this._colorGen = DEFAULT_COLOR_GEN
       }
 
       let svgHtml: string = this._fullSquare(data.gen[g]);
