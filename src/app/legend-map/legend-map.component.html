@@ -2,23 +2,27 @@
   <div id="legend-buttons">
     <button mat-stroked-button color="primary">
       <mat-icon>save</mat-icon>
-      Save as default
-    </button>
-    <button mat-raised-button color="primary">
+      Save as default</button>
+    <button mat-raised-button color="primary" (click)="apply()">
       <mat-icon>check</mat-icon>
       Apply
     </button>
   </div>
 
   <mat-slide-toggle class="toggle-title"
-                    [checked]="showGen" color="primary"
-                        (change)="showGen = $event.source.checked">
+                    [checked]="
+                    options.showGen" color="primary"
+                        (change)="
+                        options.showGen = $event.source.checked">
     <h2>Generators</h2></mat-slide-toggle>
-  <div *ngIf="showGen">
+  <div *ngIf="
+  options.showGen">
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showGenIcon"
-                          (change)="showGenIcon = $event.source.checked">
+        <mat-slide-toggle [checked]="
+        options.showGenIcon"
+                          (change)="
+                          options.showGenIcon = $event.source.checked">
           <b>Ratio of production</b></mat-slide-toggle>
       </legend>
       <svg width="10px" height="10px">
@@ -49,8 +53,10 @@
     </fieldset>
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showGenSize"
-                          (change)="showGenSize = $event.source.checked">
+        <mat-slide-toggle [checked]="
+        options.showGenSize"
+                          (change)="
+                          options.showGenSize = $event.source.checked">
           <b>Maximum of production</b></mat-slide-toggle>
       </legend>
       <p>
@@ -77,8 +83,10 @@
     </fieldset>
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showGenColor"
-                          (change)="showGenColor = $event.source.checked">
+        <mat-slide-toggle [checked]="
+        options.showGenColor"
+                          (change)="
+                          options.showGenColor = $event.source.checked">
           <b>Category</b></mat-slide-toggle>
       </legend>
       <table style="width:100%">
@@ -123,14 +131,19 @@
     </fieldset>
   </div>
 
-  <mat-slide-toggle [checked]="showBranch" color="primary"
-                    (change)="showBranch = $event.source.checked">
+  <mat-slide-toggle [checked]="
+  options.showBranch" color="primary"
+                    (change)="
+                    options.showBranch = $event.source.checked">
     <h2>Lines</h2></mat-slide-toggle>
-  <div *ngIf="showBranch">
+  <div *ngIf="
+  options.showBranch">
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showBranchColor"
-                          (change)="showBranchColor = $event.source.checked">
+        <mat-slide-toggle [checked]="
+        options.showBranchColor"
+                          (change)="
+                          options.showBranchColor = $event.source.checked">
           <b>Load (power/thermal rating)</b></mat-slide-toggle>
       </legend>
       From 0 to 100 %
@@ -154,8 +167,10 @@
     </fieldset>
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showBranchWidth"
-                          (change)="showBranchWidth = $event.source.checked">
+        <mat-slide-toggle [checked]="
+        options.showBranchWidth"
+                          (change)="
+                          options.showBranchWidth = $event.source.checked">
           <b>Thermal rating</b></mat-slide-toggle>
       </legend>
       From a low to a high
@@ -177,14 +192,17 @@
     </fieldset>
   </div>
 
-  <mat-slide-toggle [checked]="showTransformer" color="primary"
-                    (change)="showTransformer = $event.source.checked">
+  <mat-slide-toggle [checked]="
+  options.showTransformer" color="primary"
+                    (change)="
+                    options.showTransformer = $event.source.checked">
     <h2>Transformers</h2></mat-slide-toggle>
-  <div *ngIf="showTransformer">
+  <div *ngIf="
+  options.showTransformer">
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showTransColor"
-                          (change)="showTransColor = $event.source.checked">
+        <mat-slide-toggle [checked]="options.showTransColor"
+                          (change)="options.showTransColor = $event.source.checked">
           <b>Load (power/thermal rating)</b></mat-slide-toggle>
       </legend>
       From 0 to 100%
@@ -241,10 +259,13 @@
     </fieldset>
   </div>
 
-  <mat-slide-toggle [checked]="showLoad" color="primary"
-                    (change)="showLoad = $event.source.checked">
+  <mat-slide-toggle [checked]="
+  options.showLoad" color="primary"
+                    (change)="
+                    options.showLoad = $event.source.checked">
     <h2>Loads</h2></mat-slide-toggle>
-  <div *ngIf="showLoad">
+  <div *ngIf="
+  options.showLoad">
     <fieldset>
       <legend>Activity</legend>
       Active load
@@ -265,8 +286,8 @@
     </fieldset>
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="showLoadSize"
-                          (change)="showLoadSize = $event.source.checked">
+        <mat-slide-toggle [checked]="options.showLoadSize"
+                          (change)="options.showLoadSize = $event.source.checked">
           <b>Population / consumption</b></mat-slide-toggle>
       </legend>
       <b>Size</b> : simulate the load

@@ -6,7 +6,7 @@ import {Bus} from '../models/bus.model';
 import {Gen} from '../models/gen.model';
 import {
   INACTIVE_COLOR,
-  DEFAULT_SIZE_GEN
+  DEFAULT_SIZE_GEN, DEFAULT_SIZE_LOAD, DEFAULT_COLOR
 } from '../global';
 import {Pantagruel} from '../models/pantagruel';
 import {DataService} from "./data.service";
@@ -17,6 +17,7 @@ import {LatLngExpression} from "leaflet";
 })
 export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN;
+  private _colorGen = DEFAULT_COLOR;
 
   constructor(private _dataService: DataService) {
   }
@@ -63,8 +64,9 @@ export class BusService {
    * Draw load (circle) on the map
    * @param map
    * @param data Pantagruel reprocessed data
+   * @param showSize boolean to define a proportional size or not (population)
    */
-  drawLoad(map: L.Map, data: Pantagruel) {
+  drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
     Object.keys(data.load).forEach((l) => {
       //TODO: uncomment return to hide load when there is a transformer
       if (data.bus[data.load[l].load_bus].transformer) {
@@ -74,8 +76,7 @@ export class BusService {
       //Position
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {
-        radius:
-          this._getSizeProportionalMax(data.load[l].pop , this._dataService.BUS_MAX_POP) + 3,
+        radius: showSize ? this._getSizeProportionalMax(data.load[l].pop , this._dataService.BUS_MAX_POP) + 3 : DEFAULT_SIZE_LOAD,
         pane: 'shadowPane'
       });
 
@@ -106,23 +107,38 @@ export class BusService {
    * Draw generators (square) on the map
    * @param map
    * @param data Pantagruel reprocessed data
+   * @param showIcon boolean to construct different icon (actual production)
+   * @param showSize boolean to construct proportional size (max production)
+   * @param showColor boolean to construct icon with different color (category)
    */
-  drawGen(map: L.Map, data: any): void {
+  drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
     Object.keys(data.gen).forEach((g) => {
       //TODO: center the square to bus coord
-      this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, this._dataService.GEN_MAX_PROD) + 3;
+      if (showSize){
+        this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, this._dataService.GEN_MAX_PROD) + 3;
+      } else {
+        this._sizeGen = DEFAULT_SIZE_GEN
+      }
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
-      let svgHtml: string;
-      if (data.gen[g].gen_status == 0) {
-        console.warn('Inactive gen: ' + data.gen[g].index);
-        svgHtml = this._crossSquare(data.gen[g]);
-      } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
-        svgHtml = this._fullSquare(data.gen[g]);
-      } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {
-        svgHtml = this._strokeSquare(data.gen[g],);
+      if (showColor){
+        this._colorGen = this._getColorOfGen(data.gen[g]);
       } else {
-        svgHtml = this._halfStrokeSquare(data.gen[g]);
+        this._colorGen = DEFAULT_COLOR
+      }
+
+      let svgHtml: string = this._fullSquare(data.gen[g]);
+      if (showIcon){
+        if (data.gen[g].gen_status == 0) {
+          console.warn('Inactive gen: ' + data.gen[g].index);
+          svgHtml = this._crossSquare(data.gen[g]);
+        } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
+          svgHtml = this._fullSquare(data.gen[g]);
+        } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {
+          svgHtml = this._strokeSquare(data.gen[g]);
+        } else {
+          svgHtml = this._halfStrokeSquare(data.gen[g]);
+        }
       }
 
       // Size of icon
@@ -211,10 +227,9 @@ export class BusService {
    * @private
    */
   private _fullSquare(gen: Gen) {
-    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
-        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" fill="` + color + `"></rect>
+        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" fill="` + this._colorGen + `"></rect>
         </svg>`
     );
   }
@@ -225,12 +240,11 @@ export class BusService {
    * @private
    */
   private _crossSquare(gen: Gen) {
-    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
-        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + color + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
-        <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" style="stroke:` + color + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
-        <path d="M 0 0 L` + this._sizeGen + ` ` + this._sizeGen + ` L ` + this._sizeGen + ` 0" style="stroke:` + color + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
+        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" style="stroke:` + this._colorGen + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
+        <path d="M 0 0 L` + this._sizeGen + ` ` + this._sizeGen + ` L ` + this._sizeGen + ` 0" style="stroke:` + this._colorGen + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
         </svg>`
     );
   }
@@ -241,11 +255,10 @@ export class BusService {
    * @private
    */
   private _halfStrokeSquare(gen: Gen) {
-    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
-        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + color + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
-        <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" fill="` + color + `"></path>
+        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
+        <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" fill="` + this._colorGen + `"></path>
         </svg>`
     );
   }
@@ -256,10 +269,9 @@ export class BusService {
    * @private
    */
   private _strokeSquare(gen: Gen) {
-    const color = this._getColorOfGen(gen);
     return (
       `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
-       <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + color + `;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
+       <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
     );
   }

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import * as L from "leaflet";
-import { INACTIVE_COLOR} from "../global";
+import {DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR} from "../global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
@@ -19,8 +19,11 @@ export class BranchService {
    * Draw each branches/lines on the map
    * @param map
    * @param data Pantagruel reprocessed data
+   * @param showColor boolean to show color of branch (actual load)
+   * @param showWidth boolean to show proportional width (thermal rate)
    */
-  drawBranch(map: L.Map, data: Pantagruel){
+  drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean){
+    let branches = L.layerGroup();
     Object.keys(data.branch).forEach(b => {
 
       const pointA = new L.LatLng(data.branch[b].f_coord[0], data.branch[b].f_coord[1]);
@@ -29,14 +32,14 @@ export class BranchService {
 
       // Style of branch
       let branch = new L.Polyline(pointList, {
-          weight: this._getWidth(data.branch[b].rate_a),
-          opacity: 1,
-          color: this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected),
+          weight: showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH,
+          color: showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : 'black',
         }
       );
       branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
-      map.addLayer(branch)
+      branches.addLayer(branch)
     })
+    map.addLayer(branches)
   }
 
   /**
@@ -60,14 +63,16 @@ export class BranchService {
    * Draw each transformer with SVG object on the map
    * @param map
    * @param data Pantagruel reprocessed data
+   * @param showColor boolean to construct with color (actual load)
    */
-  drawTransformer(map: L.Map, data: Pantagruel) {
+  drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
     Object.keys(data.branch).forEach(b => {
       if (data.branch[b].transformer) {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-        const svgHtml = this._blackTransformer(data.branch[b], data.branch[b].loadInjected);
+        const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : 'lightgrey'
+        const svgHtml = this._transformer( color);
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
@@ -90,12 +95,10 @@ export class BranchService {
 
   /**
    * Transformer SVG object
-   * @param branch use to know if branch inactive
-   * @param loadOfBranch use for color definition
+   * @param color of the transformer
    * @private
    */
-  private _blackTransformer(branch: Branch, loadOfBranch: number) {
-    const color = this._getColorOfBranch(branch, loadOfBranch);
+  private _transformer(color: string) {
     return (
       `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
         <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>

@@ -5,7 +5,9 @@ export const PANTAGRUEL_API_COUNTRY_PATH = PANTAGRUEL_API+'opf/dc_opf_country'
 export const PANTAGRUEL_API_DC_PF_PATH = PANTAGRUEL_API+'pf/dc_pf'
 export const PANTAGRUEL_LOCAL_PATH = '/assets/data/pantagruelDate.json'
 
+
+export const DEFAULT_COLOR = '#000000';
 export const INACTIVE_COLOR = "#ffffff";
-export const DEFAULT_SIZE_GEN = 8;
+export const DEFAULT_SIZE_GEN = 10;
 export const DEFAULT_SIZE_LOAD = 8;
 export const DEFAULT_WIDTH_BRANCH = 3;

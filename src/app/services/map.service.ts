@@ -7,6 +7,7 @@ import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
 import {MatSnackBar} from "@angular/material/snack-bar";
+import {DrawOptions} from "../models/drawOptions.model";
 
 @Injectable({
   providedIn: 'root',
@@ -15,6 +16,7 @@ export class MapService {
   private _map!: L.Map;
   public pantagruelData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
+  private _defaultOptions: DrawOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false)
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
@@ -31,6 +33,20 @@ export class MapService {
       zoom: 6,
       minZoom: 4,
       maxZoom: 11
+    });
+    const TILES = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution:
+          '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }
+    );
+    TILES.addTo(this._map);
+  }
+
+  public clearMap(){
+    this._map.eachLayer((layer) => {
+      layer.remove();
     });
     const TILES = L.tileLayer(
       'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -60,7 +76,8 @@ export class MapService {
       next: (data) => {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-        this.drawOnMap()
+        this._prepareData()
+        this.drawOnMap(this._defaultOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -72,7 +89,8 @@ export class MapService {
         this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
           this.showSnackbar("Work with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-          this.drawOnMap()
+          this._prepareData()
+          this.drawOnMap(this._defaultOptions)
           this.isDataLoading$.next(false)
         })
       },
@@ -91,7 +109,8 @@ export class MapService {
       next: (data) => {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-        this.drawOnMap()
+        this._prepareData()
+        this.drawOnMap(this._defaultOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -116,7 +135,7 @@ export class MapService {
       this.pantagruelData.gen[g].coord = [this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[0]];
       this.pantagruelData.gen[g].produceMW = Math.round(((this.pantagruelData.gen[g].pg * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
       this.pantagruelData.gen[g].maxMW = Math.round(((this.pantagruelData.gen[g].pmax * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
-      switch(this.pantagruelData.gen[g].category) {
+      switch (this.pantagruelData.gen[g].category) {
         case 'C': {
           this.pantagruelData.gen[g].categoryText = 'Coal'
           break;
@@ -193,20 +212,24 @@ export class MapService {
         })
       }
     })
+
+    this._dataService.setConstOfDataSet(this.pantagruelData)
   }
 
 
   /**
    * Prepare and display data on the map
    */
-  public drawOnMap() {
-    this._prepareData()
-    this._dataService.setConstOfDataSet(this.pantagruelData)
-    this._shapeService.drawBranch(this._map, this.pantagruelData)
-    this._shapeService.drawBranch(this._map, this.pantagruelData)
-    this._shapeService.drawTransformer(this._map, this.pantagruelData)
-    this._markerService.drawLoad(this._map, this.pantagruelData)
-    this._markerService.drawGen(this._map, this.pantagruelData)
+  public drawOnMap(option: DrawOptions) {
+
+    if (option.showBranch)
+      this._shapeService.drawBranch(this._map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
+    if (option.showTransformer)
+      this._shapeService.drawTransformer(this._map, this.pantagruelData, option.showTransColor)
+    if (option.showLoad)
+      this._markerService.drawLoad(this._map, this.pantagruelData, option.showLoadSize)
+    if (option.showGen)
+      this._markerService.drawGen(this._map, this.pantagruelData, option.showGenIcon, option.showGenSize, option.showGenColor)
     this._markerService.drawBus(this._map, this.pantagruelData)
   }
 }
