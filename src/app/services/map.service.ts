@@ -16,7 +16,7 @@ export class MapService {
   private _map!: L.Map;
   public pantagruelData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
-  private _defaultOptions: DrawOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false)
+  public defaultOptions: DrawOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false)
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
@@ -77,7 +77,11 @@ export class MapService {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
-        this.drawOnMap(this._defaultOptions)
+        let optionLs = localStorage.getItem('Display options');
+        if (optionLs){
+          this.defaultOptions = JSON.parse(optionLs!);
+        }
+        this.drawOnMap(this.defaultOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -90,7 +94,11 @@ export class MapService {
           this.pantagruelData = data
           this.showSnackbar("Work with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
           this._prepareData()
-          this.drawOnMap(this._defaultOptions)
+          let optionLs = localStorage.getItem('Display options');
+          if (optionLs){
+            this.defaultOptions = JSON.parse(optionLs!);
+          }
+          this.drawOnMap(this.defaultOptions)
           this.isDataLoading$.next(false)
         })
       },
@@ -110,7 +118,11 @@ export class MapService {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
-        this.drawOnMap(this._defaultOptions)
+        let optionLs = localStorage.getItem('Display options');
+        if (optionLs){
+          this.defaultOptions = JSON.parse(optionLs!);
+        }
+        this.drawOnMap(this.defaultOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -221,7 +233,6 @@ export class MapService {
    * Prepare and display data on the map
    */
   public drawOnMap(option: DrawOptions) {
-
     if (option.showBranch)
       this._shapeService.drawBranch(this._map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
     if (option.showTransformer)

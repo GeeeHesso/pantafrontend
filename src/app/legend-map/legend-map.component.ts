@@ -4,7 +4,6 @@ import {NgIf} from "@angular/common";
 import {DataService} from "../services/data.service";
 import {MatIconModule} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";
-import {DrawOptions} from "../models/drawOptions.model";
 import {MapService} from "../services/map.service";
 @Component({
   selector: 'app-legend-map',
@@ -19,12 +18,22 @@ import {MapService} from "../services/map.service";
 })
 export class LegendMapComponent {
 
-  constructor(public dataService: DataService, private _mapService: MapService) {}
 
-  public options: DrawOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false)
+  constructor(public dataService: DataService, public mapService: MapService) {
+  }
 
+  /**
+   * Apply display options
+   */
   apply(){
-    this._mapService.clearMap()
-    this._mapService.drawOnMap(this.options)
+    this.mapService.clearMap()
+    this.mapService.drawOnMap(this.mapService.defaultOptions)
+  }
+
+  /**
+   * Save display options in local storage
+   */
+  saveOption(){
+    localStorage.setItem('Display options', JSON.stringify(this.mapService.defaultOptions));
   }
 }

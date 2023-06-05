@@ -1,6 +1,6 @@
 <div id="legend">
   <div id="legend-buttons">
-    <button mat-stroked-button color="primary">
+    <button mat-stroked-button color="primary" (click)="saveOption()">
       <mat-icon>save</mat-icon>
       Save as default</button>
     <button mat-raised-button color="primary" (click)="apply()">
@@ -10,19 +10,17 @@
   </div>
 
   <mat-slide-toggle class="toggle-title"
-                    [checked]="
-                    options.showGen" color="primary"
-                        (change)="
-                        options.showGen = $event.source.checked">
+      [checked]="mapService.defaultOptions.showGen" color="primary"
+      (change)="mapService.defaultOptions.showGen = $event.source.checked">
     <h2>Generators</h2></mat-slide-toggle>
   <div *ngIf="
-  options.showGen">
+  mapService.defaultOptions.showGen">
     <fieldset>
       <legend>
         <mat-slide-toggle [checked]="
-        options.showGenIcon"
+        mapService.defaultOptions.showGenIcon"
                           (change)="
-                          options.showGenIcon = $event.source.checked">
+                          mapService.defaultOptions.showGenIcon = $event.source.checked">
           <b>Ratio of production</b></mat-slide-toggle>
       </legend>
       <svg width="10px" height="10px">
@@ -54,9 +52,9 @@
     <fieldset>
       <legend>
         <mat-slide-toggle [checked]="
-        options.showGenSize"
+        mapService.defaultOptions.showGenSize"
                           (change)="
-                          options.showGenSize = $event.source.checked">
+                          mapService.defaultOptions.showGenSize = $event.source.checked">
           <b>Maximum of production</b></mat-slide-toggle>
       </legend>
       <p>
@@ -84,9 +82,9 @@
     <fieldset>
       <legend>
         <mat-slide-toggle [checked]="
-        options.showGenColor"
+        mapService.defaultOptions.showGenColor"
                           (change)="
-                          options.showGenColor = $event.source.checked">
+                          mapService.defaultOptions.showGenColor = $event.source.checked">
           <b>Category</b></mat-slide-toggle>
       </legend>
       <table style="width:100%">
@@ -132,18 +130,18 @@
   </div>
 
   <mat-slide-toggle [checked]="
-  options.showBranch" color="primary"
+  mapService.defaultOptions.showBranch" color="primary"
                     (change)="
-                    options.showBranch = $event.source.checked">
+                    mapService.defaultOptions.showBranch = $event.source.checked">
     <h2>Lines</h2></mat-slide-toggle>
   <div *ngIf="
-  options.showBranch">
+  mapService.defaultOptions.showBranch">
     <fieldset>
       <legend>
         <mat-slide-toggle [checked]="
-        options.showBranchColor"
+        mapService.defaultOptions.showBranchColor"
                           (change)="
-                          options.showBranchColor = $event.source.checked">
+                          mapService.defaultOptions.showBranchColor = $event.source.checked">
           <b>Load (power/thermal rating)</b></mat-slide-toggle>
       </legend>
       From 0 to 100 %
@@ -168,9 +166,9 @@
     <fieldset>
       <legend>
         <mat-slide-toggle [checked]="
-        options.showBranchWidth"
+        mapService.defaultOptions.showBranchWidth"
                           (change)="
-                          options.showBranchWidth = $event.source.checked">
+                          mapService.defaultOptions.showBranchWidth = $event.source.checked">
           <b>Thermal rating</b></mat-slide-toggle>
       </legend>
       From a low to a high
@@ -193,16 +191,16 @@
   </div>
 
   <mat-slide-toggle [checked]="
-  options.showTransformer" color="primary"
+  mapService.defaultOptions.showTransformer" color="primary"
                     (change)="
-                    options.showTransformer = $event.source.checked">
+                    mapService.defaultOptions.showTransformer = $event.source.checked">
     <h2>Transformers</h2></mat-slide-toggle>
   <div *ngIf="
-  options.showTransformer">
+  mapService.defaultOptions.showTransformer">
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="options.showTransColor"
-                          (change)="options.showTransColor = $event.source.checked">
+        <mat-slide-toggle [checked]="mapService.defaultOptions.showTransColor"
+                          (change)="mapService.defaultOptions.showTransColor = $event.source.checked">
           <b>Load (power/thermal rating)</b></mat-slide-toggle>
       </legend>
       From 0 to 100%
@@ -260,12 +258,12 @@
   </div>
 
   <mat-slide-toggle [checked]="
-  options.showLoad" color="primary"
+  mapService.defaultOptions.showLoad" color="primary"
                     (change)="
-                    options.showLoad = $event.source.checked">
+                    mapService.defaultOptions.showLoad = $event.source.checked">
     <h2>Loads</h2></mat-slide-toggle>
   <div *ngIf="
-  options.showLoad">
+  mapService.defaultOptions.showLoad">
     <fieldset>
       <legend>Activity</legend>
       Active load
@@ -286,8 +284,8 @@
     </fieldset>
     <fieldset>
       <legend>
-        <mat-slide-toggle [checked]="options.showLoadSize"
-                          (change)="options.showLoadSize = $event.source.checked">
+        <mat-slide-toggle [checked]="mapService.defaultOptions.showLoadSize"
+                          (change)="mapService.defaultOptions.showLoadSize = $event.source.checked">
           <b>Population / consumption</b></mat-slide-toggle>
       </legend>
       <b>Size</b> : simulate the load
