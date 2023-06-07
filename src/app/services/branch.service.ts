@@ -122,7 +122,7 @@ export class BranchService {
       return INACTIVE_COLOR
     }
 
-    const percentage = loadOfBranch / this.dataService.BRANCH_MAX_PF * 100
+    const percentage = loadOfBranch / this.dataService.BRANCH_MAX_PF
     let r = 255;
     let g = 255;
     let b = 255;

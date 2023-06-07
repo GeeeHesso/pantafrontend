@@ -9,6 +9,7 @@ import {Pantagruel} from "../models/pantagruel";
   providedIn: 'root',
 })
 export class DataService {
+  public BASE_MVA! : number
   public BUS_MAX_POP! : number
   public GEN_MAX_PROD! : number
   public GEN_MIN_PROD! : number
@@ -18,7 +19,6 @@ export class DataService {
 
   constructor(private _http: HttpClient) {
   }
-
   /**
    * Ask a json file with the path in parameter (API or local)
    * @param path
@@ -47,11 +47,16 @@ export class DataService {
   public setConstOfDataSet(data: Pantagruel){
     let dateTime = new Date(data.date.year, data.date.month-1, data.date.day, data.date.hour);
     this.currentDateTime$.next(dateTime)
+    this._setBaseMVA(data)
     this._setBusMaxPopulation(data.bus)
     this._setGenMaxProduction(data.gen)
     this._setGenMinProduction(data.gen)
     this._setBranchMaxPf(data.branch)
     this._setBranchMinPf(data.branch)
+  }
+
+  private _setBaseMVA(pantagruel: Pantagruel){
+    this.BASE_MVA = pantagruel.baseMVA;
   }
 
   /**
@@ -82,7 +87,7 @@ export class DataService {
         //console.log("new max: " + max)
       }
     })
-    this.GEN_MAX_PROD = max
+    this.GEN_MAX_PROD = max * this.BASE_MVA
   }
 
   /**
@@ -98,7 +103,7 @@ export class DataService {
         //console.log("new min: " + min)
       }
     })
-    this.GEN_MIN_PROD = min
+    this.GEN_MIN_PROD = min * this.BASE_MVA
   }
 
   /**
@@ -114,7 +119,7 @@ export class DataService {
         //console.log("new max " + max)
       }
     })
-    this.BRANCH_MAX_PF = max;
+    this.BRANCH_MAX_PF = max
   }
 
   /**

@@ -115,7 +115,7 @@ export class BusService {
     Object.keys(data.gen).forEach((g) => {
       //TODO: center the square to bus coord
       if (showSize){
-        this._sizeGen = this._getSizeProportionalMax(data.gen[g].pmax, this._dataService.GEN_MAX_PROD) + 3;
+        this._sizeGen = this._getSizeProportionalMax(data.gen[g].produceMW, this._dataService.GEN_MAX_PROD) + 3;
       } else {
         this._sizeGen = DEFAULT_SIZE_GEN
       }
