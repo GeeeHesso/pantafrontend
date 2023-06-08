@@ -1,3 +1,5 @@
+import {LatLng} from "leaflet";
+
 export class DrawOptions {
 
   constructor(public showGen: boolean,
@@ -10,7 +12,9 @@ export class DrawOptions {
               public showTransformer: boolean,
               public showTransColor: boolean,
               public showLoad: boolean,
-              public showLoadSize: boolean) {
+              public showLoadSize: boolean,
+              public zoom: number,
+              public center: LatLng) {
 
   }
 }

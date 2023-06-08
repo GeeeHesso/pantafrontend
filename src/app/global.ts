@@ -10,5 +10,5 @@ export const INACTIVE_COLOR = "#ffffff";
 export const DEFAULT_SIZE_GEN = 10;
 export const DEFAULT_COLOR_GEN = '#000000';
 export const DEFAULT_SIZE_LOAD = 8;
-export const DEFAULT_WIDTH_BRANCH = 3;
+export const DEFAULT_WIDTH_BRANCH = 5;
 export const DEFAULT_COLOR_BRANCH = '#808080';

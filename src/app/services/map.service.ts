@@ -7,30 +7,33 @@ import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
 import {MatSnackBar} from "@angular/material/snack-bar";
-import {DrawOptions} from "../models/drawOptions.model";
+import {DrawOptions} from "../models/options.model";
+import {LatLng} from "leaflet";
 
 @Injectable({
   providedIn: 'root',
 })
 export class MapService {
-  private _map!: L.Map;
+  public map!: L.Map;
   public pantagruelData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
-  public defaultOptions: DrawOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false)
+  public defaultOptions: DrawOptions = new DrawOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+  public selectedOptions: DrawOptions = new DrawOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
               private _shapeService: BranchService,
               private snackBar: MatSnackBar) {
+    this._initOptions()
   }
 
   /**
    * Initialise the map
    */
   public initMap(): void {
-    this._map = L.map('map', {
-      center: [48, 10],
-      zoom: 6,
+    this.map = L.map('map', {
+      center: this.selectedOptions.center,
+      zoom: this.selectedOptions.zoom,
       minZoom: 4,
       maxZoom: 11
     });
@@ -41,11 +44,11 @@ export class MapService {
           '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }
     );
-    TILES.addTo(this._map);
+    TILES.addTo(this.map);
   }
 
-  public clearMap(){
-    this._map.eachLayer((layer) => {
+  public clearMap() {
+    this.map.eachLayer((layer) => {
       layer.remove();
     });
     const TILES = L.tileLayer(
@@ -55,7 +58,7 @@ export class MapService {
           '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }
     );
-    TILES.addTo(this._map);
+    TILES.addTo(this.map);
   }
 
   /**
@@ -77,11 +80,7 @@ export class MapService {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
-        let optionLs = localStorage.getItem('Display options');
-        if (optionLs){
-          this.defaultOptions = JSON.parse(optionLs!);
-        }
-        this.drawOnMap(this.defaultOptions)
+        this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -94,11 +93,7 @@ export class MapService {
           this.pantagruelData = data
           this.showSnackbar("Work with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
           this._prepareData()
-          let optionLs = localStorage.getItem('Display options');
-          if (optionLs){
-            this.defaultOptions = JSON.parse(optionLs!);
-          }
-          this.drawOnMap(this.defaultOptions)
+          this.drawOnMap(this.selectedOptions)
           this.isDataLoading$.next(false)
         })
       },
@@ -118,11 +113,7 @@ export class MapService {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
-        let optionLs = localStorage.getItem('Display options');
-        if (optionLs){
-          this.defaultOptions = JSON.parse(optionLs!);
-        }
-        this.drawOnMap(this.defaultOptions)
+        this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -228,19 +219,25 @@ export class MapService {
     this._dataService.setConstOfDataSet(this.pantagruelData)
   }
 
+  private _initOptions() {
+    let optionLs = localStorage.getItem('Display options');
+    if (optionLs) {
+      this.selectedOptions = JSON.parse(optionLs!);
+    }
+  }
 
   /**
    * Prepare and display data on the map
    */
   public drawOnMap(option: DrawOptions) {
     if (option.showBranch)
-      this._shapeService.drawBranch(this._map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
+      this._shapeService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
     if (option.showTransformer)
-      this._shapeService.drawTransformer(this._map, this.pantagruelData, option.showTransColor)
+      this._shapeService.drawTransformer(this.map, this.pantagruelData, option.showTransColor)
     if (option.showLoad)
-      this._markerService.drawLoad(this._map, this.pantagruelData, option.showLoadSize)
+      this._markerService.drawLoad(this.map, this.pantagruelData, option.showLoadSize)
     if (option.showGen)
-      this._markerService.drawGen(this._map, this.pantagruelData, option.showGenIcon, option.showGenSize, option.showGenColor)
-    this._markerService.drawBus(this._map, this.pantagruelData)
+      this._markerService.drawGen(this.map, this.pantagruelData, option.showGenIcon, option.showGenSize, option.showGenColor)
+    this._markerService.drawBus(this.map, this.pantagruelData)
   }
 }

@@ -186,11 +186,11 @@ export class BranchService {
    */
   private _getWidth(rate_a: number): number {
     let width = rate_a / 4; // increase difference
-    if (width < 2) { // set a min
-      width = 2;
+    if (width < 3) { // set a min
+      width = 3;
     }
-    if (width > 5) { // set a min
-      width = 5;
+    if (width > 7) { // set a max
+      width = 7;
     }
     return width; // increase global size
   }
