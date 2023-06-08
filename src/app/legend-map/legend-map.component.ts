@@ -6,8 +6,8 @@ import {MatIconModule} from "@angular/material/icon";
 import {MatButtonModule} from "@angular/material/button";
 import {MapService} from "../services/map.service";
 import {MatToolbarModule} from "@angular/material/toolbar";
-import {DrawOptions} from "../models/options.model";
-import {LatLng} from "leaflet";
+import { MapOptions} from "../models/options.model";
+
 @Component({
   selector: 'app-legend-map',
   templateUrl: './legend-map.component.html',
@@ -28,35 +28,45 @@ export class LegendMapComponent {
   /**
    * Apply display options
    */
-  apply(){
+  apply(options : MapOptions){
     this.mapService.clearMap()
-    this.mapService.drawOnMap(this.mapService.selectedOptions)
+    this.mapService.drawOnMap(options)
   }
 
   /**
    * Save display options in local storage
    */
   saveOptions(){
-    this.mapService.selectedOptions.zoom = this.mapService.map.getZoom()
-    this.mapService.selectedOptions.center = this.mapService.map.getCenter()
-    localStorage.setItem('Display options', JSON.stringify(this.mapService.selectedOptions))
+    this.mapService.userOptions = this.mapService.selectedOptions
+    this.mapService.userOptions.zoom = this.mapService.map.getZoom()
+    this.mapService.userOptions.center = this.mapService.map.getCenter()
+    localStorage.setItem('Display options', JSON.stringify(this.mapService.userOptions))
+    this.apply(this.mapService.userOptions)
+    //Check
     let optionLs = localStorage.getItem('Display options');
-    if (optionLs == JSON.stringify(this.mapService.selectedOptions)){
+    if (optionLs == JSON.stringify(this.mapService.userOptions)){
       this.mapService.showSnackbar("Options saved")
     } else {
       this.mapService.showSnackbar("Options failed to be saved")
     }
-    this.apply()
   }
 
   /**
    * Reset display to europe with colored lines and bus
    */
-  resetOptions(){
-    this.mapService.clearMap()
-    this.mapService.map.setZoom(this.mapService.defaultOptions.zoom)
-    this.mapService.map.panTo(this.mapService.defaultOptions.center);
-    this.mapService.selectedOptions = new DrawOptions(false,true, true, true,true,true, false, false, true, false, false, 6, new LatLng(48,10))
-    this.mapService.drawOnMap(this.mapService.defaultOptions)
+  defaultOptions(){
+    this.mapService.selectedOptions = Object.assign({}, this.mapService.DEFAULTOPTIONS)
+    this.apply(this.mapService.selectedOptions)
+    this.mapService.map.flyTo(this.mapService.DEFAULTOPTIONS.center, this.mapService.DEFAULTOPTIONS.zoom)
+  }
+
+  /**
+   * Reset display to last saved made by user
+   */
+  reloadOptions(){
+    console.log(this.mapService.userOptions)
+    this.mapService.selectedOptions = Object.assign({}, this.mapService.userOptions)
+    this.apply(this.mapService.userOptions)
+    this.mapService.map.flyTo(this.mapService.userOptions.center, this.mapService.userOptions.zoom)
   }
 }

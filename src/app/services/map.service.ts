@@ -7,7 +7,7 @@ import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
 import {MatSnackBar} from "@angular/material/snack-bar";
-import {DrawOptions} from "../models/options.model";
+import {MapOptions} from "../models/options.model";
 import {LatLng} from "leaflet";
 
 @Injectable({
@@ -17,8 +17,10 @@ export class MapService {
   public map!: L.Map;
   public pantagruelData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
-  public defaultOptions: DrawOptions = new DrawOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
-  public selectedOptions: DrawOptions = new DrawOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+  public DEFAULTOPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+  public userOptions!: MapOptions
+  public selectedOptions:MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+
 
   constructor(private _dataService: DataService,
               private _markerService: BusService,
@@ -31,6 +33,7 @@ export class MapService {
    */
   public initMap(): void {
     this._initOptions()
+    console.log(this.selectedOptions)
     this.map = L.map('map', {
       center: this.selectedOptions.center,
       zoom: this.selectedOptions.zoom,
@@ -222,14 +225,17 @@ export class MapService {
   private _initOptions() {
     let optionLs = localStorage.getItem('Display options');
     if (optionLs) {
+      this.userOptions = JSON.parse(optionLs!);
       this.selectedOptions = JSON.parse(optionLs!);
+    } else {
+      this.selectedOptions = Object.assign({}, this.DEFAULTOPTIONS)
     }
   }
 
   /**
    * Prepare and display data on the map
    */
-  public drawOnMap(option: DrawOptions) {
+  public drawOnMap(option: MapOptions) {
     if (option.showBranch)
       this._shapeService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
     if (option.showTransformer)

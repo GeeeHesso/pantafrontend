@@ -1,6 +1,6 @@
 import {LatLng} from "leaflet";
 
-export class DrawOptions {
+export class MapOptions {
 
   constructor(public showGen: boolean,
               public showGenIcon: boolean,

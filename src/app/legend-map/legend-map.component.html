@@ -1,15 +1,17 @@
 <div id="options">
 
   <mat-toolbar>
-    <button mat-stroked-button color="primary" (click)="resetOptions()">
-      <mat-icon>replay</mat-icon>
-      Reset
+    <button mat-raised-button (click)="defaultOptions()">
+      <mat-icon>undo</mat-icon>
+      Default
     </button>
-    <button mat-stroked-button color="primary" (click)="saveOptions()">
+    <button *ngIf="this.mapService.userOptions" mat-mini-fab color="primary" (click)="reloadOptions()">
+      <mat-icon>refresh</mat-icon>
+    </button>
+    <button mat-mini-fab color="primary" (click)="saveOptions()">
       <mat-icon>save</mat-icon>
-      Save
     </button>
-    <button mat-raised-button color="primary" (click)="apply()">
+    <button mat-raised-button color="primary" (click)="apply(mapService.selectedOptions)">
       <mat-icon>check</mat-icon>
       Apply
     </button>
