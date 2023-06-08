@@ -24,13 +24,13 @@ export class MapService {
               private _markerService: BusService,
               private _shapeService: BranchService,
               private snackBar: MatSnackBar) {
-    this._initOptions()
   }
 
   /**
    * Initialise the map
    */
   public initMap(): void {
+    this._initOptions()
     this.map = L.map('map', {
       center: this.selectedOptions.center,
       zoom: this.selectedOptions.zoom,
