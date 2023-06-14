@@ -20,9 +20,12 @@ export class Branch {
               public qt: number,
               public tap: number,
               public pf: number,
+              // Added properties
               public loadInjected : number,
               public totalPowerMW : number,
               public losses : number,
+              public f_coord : number[],
+              public t_coord: number[]
               ) {
 
   }

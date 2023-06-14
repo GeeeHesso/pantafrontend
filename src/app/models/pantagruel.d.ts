@@ -17,4 +17,5 @@ export interface Pantagruel {
   shunt: {}
   multiinfrastructure: boolean
   load: {[key: string]: Load }
+  date: {day: number, month: number, year: number, hour: number}
 }

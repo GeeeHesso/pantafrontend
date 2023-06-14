@@ -12,5 +12,4 @@ import {Branch} from "../models/branch.model";
 })
 export class BranchinfoComponent {
   @Input() branch!: Branch;
-
 }
