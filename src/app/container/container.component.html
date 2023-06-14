@@ -2,14 +2,14 @@
   <span>PanTaGruEl frontend</span>
   <span class="spacer"></span>
   <div>
-    <mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
       <input id="date" matInput [min]="minDate" [max]="maxDate"
              [matDatepicker]="$any(picker)" [formControl]="defaultDate"
              (dateInput)="dateChange($event)" (dateChange)="dateChange($event)">
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
       <mat-datepicker #picker ></mat-datepicker>
     </mat-form-field>
-    <mat-form-field>
+    <mat-form-field subscriptSizing="dynamic">
       <mat-select [(value)]=timeInput>
         <mat-option [value]=0>00:00</mat-option>
         <mat-option [value]=1>01:00</mat-option>

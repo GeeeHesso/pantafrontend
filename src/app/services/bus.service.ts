@@ -6,7 +6,7 @@ import {Bus} from '../models/bus.model';
 import {Gen} from '../models/gen.model';
 import {
   INACTIVE_COLOR,
-  DEFAULT_SIZE_GEN, DEFAULT_SIZE_LOAD, DEFAULT_COLOR_GEN
+  DEFAULT_SIZE_GEN, DEFAULT_SIZE_LOAD, DEFAULT_COLOR_GEN, DEFAULT_COLOR_BUS
 } from '../global';
 import {Pantagruel} from '../models/pantagruel';
 import {DataService} from "./data.service";
@@ -47,7 +47,7 @@ export class BusService {
         });
       } else
         busIcon.setStyle({
-          fillColor: '#757575',
+          fillColor: DEFAULT_COLOR_BUS,
           color: '#ffffff',
           fillOpacity: 1,
           // invisible stoke to easily click on it
@@ -115,7 +115,7 @@ export class BusService {
     Object.keys(data.gen).forEach((g) => {
       //TODO: center the square to bus coord
       if (showSize){
-        this._sizeGen = this._getSizeProportionalMax(data.gen[g].produceMW, this._dataService.GEN_MAX_PROD) + 3;
+        this._sizeGen = this._getSizeProportionalMax(data.gen[g].produceMW, this._dataService.GEN_MAX_PROD) + 7;
       } else {
         this._sizeGen = DEFAULT_SIZE_GEN
       }
@@ -145,7 +145,7 @@ export class BusService {
       const svgIcon = L.divIcon({
         html: svgHtml,
         className: 'svg-icon',
-        iconSize: [this._sizeGen, this._sizeGen],
+        //iconSize: [this._sizeGen, this._sizeGen],
         iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
         popupAnchor: [0, 0],
       });
@@ -228,7 +228,7 @@ export class BusService {
    */
   private _fullSquare(gen: Gen) {
     return (
-      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
+      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="display: block">
         <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" fill="` + this._colorGen + `"></rect>
         </svg>`
     );
@@ -241,7 +241,7 @@ export class BusService {
    */
   private _crossSquare(gen: Gen) {
     return (
-      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
+      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="display: block">
         <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
         <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" style="stroke:` + this._colorGen + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
         <path d="M 0 0 L` + this._sizeGen + ` ` + this._sizeGen + ` L ` + this._sizeGen + ` 0" style="stroke:` + this._colorGen + `;stroke-width:1;fill-opacity:0;stroke-opacity:1"></path>
@@ -256,7 +256,7 @@ export class BusService {
    */
   private _halfStrokeSquare(gen: Gen) {
     return (
-      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
+      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="display: block">
         <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:2;fill-opacity:1;stroke-opacity:1"></rect>
         <path d="M 0 ` + this._sizeGen + ` L ` + this._sizeGen + ` 0 L ` + this._sizeGen + ` ` + this._sizeGen + `" fill="` + this._colorGen + `"></path>
         </svg>`
@@ -270,7 +270,7 @@ export class BusService {
    */
   private _strokeSquare(gen: Gen) {
     return (
-      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `">
+      `<svg width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="display: block">
        <rect width="` + this._sizeGen + `" height="` + this._sizeGen + `" style="fill:` + INACTIVE_COLOR + `;stroke:` + this._colorGen + `;stroke-width:3;fill-opacity:1;stroke-opacity:1"></rect>
     </svg>`
     );
