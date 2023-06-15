@@ -16,8 +16,8 @@ import { RouterModule } from '@angular/router';
     imports: [
         BrowserModule,
         RouterModule.forRoot([
-          {path: 'map', component: AppComponent},
-          {path: '**', redirectTo: '/map',}
+          {path: '', component: AppComponent},
+          {path: '**', redirectTo: '/',}
         ]),
         HttpClientModule,
         BrowserAnimationsModule,
