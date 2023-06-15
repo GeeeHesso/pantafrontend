@@ -65,11 +65,8 @@
                           mapService.selectedOptions.showGenSize = $event.source.checked">
             <b>Maximum of production</b></mat-slide-toggle>
         </legend>
-        <p>
-          From the least powerful ({{this.dataService.GEN_MIN_PROD}} MW)
-          <br>
-          to the most ({{this.dataService.GEN_MAX_PROD}} MW)
-          <br>
+          From {{this.dataService.GEN_MIN_PROD}} MW
+          to {{this.dataService.GEN_MAX_PROD}} MW
           <svg style="padding-right: 10px" width="4px" height="4px">
             <rect width="4px" height="4px" fill="#000000"></rect>
           </svg>
@@ -85,7 +82,6 @@
           <svg style="padding-top: 5px" width="16px" height="16px">
             <rect width="16px" height="16px" fill="#000000"></rect>
           </svg>
-        </p>
       </fieldset>
       <fieldset>
         <legend>
@@ -149,7 +145,7 @@
         mapService.selectedOptions.showBranchColor"
                             (change)="
                           mapService.selectedOptions.showBranchColor = $event.source.checked">
-            <b>Load (power/thermal rating)</b></mat-slide-toggle>
+            <b>Load</b> (power/thermal rating)</mat-slide-toggle>
         </legend>
         From 0 to 100 %
         <svg width="150px" height="10px">
@@ -178,7 +174,8 @@
                           mapService.selectedOptions.showBranchWidth = $event.source.checked">
             <b>Thermal rating</b></mat-slide-toggle>
         </legend>
-        From a low to a high
+        From {{this.dataService.BRANCH_MIN_PF}} MW
+        to {{this.dataService.BRANCH_MAX_PF}} MW
         <svg style="padding-right: 5px" width="20px" height="2px">
           <rect width="20px" height="2px" fill="#000000"></rect>
         </svg>
@@ -208,7 +205,7 @@
         <legend>
           <mat-slide-toggle [checked]="mapService.selectedOptions.showTransColor"
                             (change)="mapService.selectedOptions.showTransColor = $event.source.checked">
-            <b>Load (power/thermal rating)</b></mat-slide-toggle>
+            <b>Load</b> (power/thermal rating)</mat-slide-toggle>
         </legend>
         From 0 to 100%
         <svg class="transformer" viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
@@ -292,9 +289,35 @@
         <legend>
           <mat-slide-toggle [checked]="mapService.selectedOptions.showLoadSize"
                             (change)="mapService.selectedOptions.showLoadSize = $event.source.checked">
-            <b>Population / consumption</b></mat-slide-toggle>
+            <b>Population</b></mat-slide-toggle>
         </legend>
-        <b>Size</b> : simulate the load
+        From {{this.dataService.BUS_MIN_POP}}
+        to {{this.dataService.BUS_MAX_POP}}
+        <svg style="padding-right: 3px" width="14px" height="14px">
+          <circle cx="7px" cy="7px" r="6px"
+                  stroke="black" stroke-width="0.5"
+                  fill="grey" fill-opacity="0.1"/>
+        </svg>
+        <svg style="padding-right: 3px" width="16px" height="16px">
+          <circle cx="8px" cy="8px" r="7px"
+                  stroke="black" stroke-width="0.5"
+                  fill="grey" fill-opacity="0.1"/>
+        </svg>
+        <svg style="padding-right: 3px" width="18px" height="18px">
+          <circle cx="9px" cy="9px" r="8px"
+                  stroke="black" stroke-width="0.5"
+                  fill="grey" fill-opacity="0.1"/>
+        </svg>
+        <svg style="padding-right: 3px" width="22px" height="22px">
+          <circle cx="11px" cy="11px" r="10px"
+                  stroke="black" stroke-width="0.5"
+                  fill="grey" fill-opacity="0.1"/>
+        </svg>
+        <svg  width="26px" height="26px">
+          <circle cx="13px" cy="13px" r="12px"
+                  stroke="black" stroke-width="0.5"
+                  fill="grey" fill-opacity="0.1"/>
+        </svg>
       </fieldset>
     </div>
 

@@ -33,12 +33,11 @@ export class MapService {
    */
   public initMap(): void {
     this._initOptions()
-    console.log(this.selectedOptions)
     this.map = L.map('map', {
       center: this.selectedOptions.center,
       zoom: this.selectedOptions.zoom,
       minZoom: 4,
-      maxZoom: 11
+      maxZoom: 13
     });
     const TILES = L.tileLayer(
       'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -206,7 +205,7 @@ export class MapService {
     Object.keys(this.pantagruelData.branch).forEach(br => {
       this.pantagruelData.branch[br].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100)
       this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[br].losses = Math.round((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].losses = Math.round(Math.abs(((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt))*this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].f_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
       this.pantagruelData.branch[br].t_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
       // assign a branch transformer to a bus

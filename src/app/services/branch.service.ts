@@ -1,5 +1,6 @@
 import {Injectable} from '@angular/core';
 import * as L from "leaflet";
+import 'leaflet-polylinedecorator';
 import {DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR} from "../global";
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
@@ -30,13 +31,27 @@ export class BranchService {
       const pointB = new L.LatLng(data.branch[b].t_coord[0], data.branch[b].t_coord[1]);
       const pointList = [pointA, pointB];
 
+      const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
+      const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH
+
       // Style of branch
       let branch = new L.Polyline(pointList, {
-          weight: showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH,
-          color: showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH,
+          weight: weight,
+          color: color,
         }
-      );
+      )
+      branches.addLayer(branch)
+
+      /*// @ts-ignore
+      var arrowHead = L.polylineDecorator(branch, {
+        patterns: [
+          // @ts-ignore
+          {offset: '50%', repeat: 0, symbol: L.Symbol.arrowHead({pixelSize: weight*2, polygon: false, pathOptions:
+                {stroke: true, color: color}})}
+        ]})*/
+
       branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+      //arrowHead.bindPopup(() => this._createPopupWithTab(data.branch[b]));
       branches.addLayer(branch)
     })
     map.addLayer(branches)

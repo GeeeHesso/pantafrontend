@@ -9,16 +9,22 @@ import { ContainerComponent } from './container/container.component';
 import { ContainerService } from './services/container.service';
 import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
 import {MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule} from "@angular/material/snack-bar";
+import { RouterModule } from '@angular/router';
 
 @NgModule({
     declarations: [AppComponent],
     imports: [
         BrowserModule,
+        RouterModule.forRoot([
+          {path: 'map', component: AppComponent},
+          {path: '**', redirectTo: '/map',}
+        ]),
         HttpClientModule,
         BrowserAnimationsModule,
         ContainerComponent,
-      MatSnackBarModule,
+        MatSnackBarModule,
     ],
+
     bootstrap: [AppComponent],
     providers: [ContainerService, {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}}],
 })

@@ -11,6 +11,7 @@ import {Pantagruel} from "../models/pantagruel";
 export class DataService {
   public BASE_MVA! : number
   public BUS_MAX_POP! : number
+  public BUS_MIN_POP! : number
   public GEN_MAX_PROD! : number
   public GEN_MIN_PROD! : number
   public BRANCH_MIN_PF! : number
@@ -49,6 +50,7 @@ export class DataService {
     this.currentDateTime$.next(dateTime)
     this._setBaseMVA(data)
     this._setBusMaxPopulation(data.bus)
+    this._setBusMinPopulation(data.bus)
     this._setGenMaxProduction(data.gen)
     this._setGenMinProduction(data.gen)
     this._setBranchMaxPf(data.branch)
@@ -71,7 +73,22 @@ export class DataService {
         max = buses[b].population
       }
     })
-    this.BUS_MAX_POP = max
+    this.BUS_MAX_POP = Math.round(max)
+  }
+
+  /**
+   * Find the min population value of buses
+   * @param buses
+   * @private
+   */
+  private _setBusMinPopulation(buses: {[key: string]: Bus }) {
+    let min: number = this.BUS_MAX_POP;
+    Object.keys(buses).forEach((b) => {
+      if (min > buses[b].population) {
+        min = buses[b].population
+      }
+    })
+    this.BUS_MIN_POP = Math.round(min)
   }
 
   /**
@@ -114,12 +131,12 @@ export class DataService {
   private _setBranchMaxPf(branches: { [key: string]: Branch }) {
     let max: number = 0;
     Object.keys(branches).forEach((b) => {
-      if (max < Math.abs(branches[b].pf) / branches[b].rate_a) {
-        max = Math.abs(branches[b].pf) / branches[b].rate_a
-        //console.log("new max " + max)
+      if (max < Math.abs(branches[b].pf) * branches[b].rate_a) {
+        max = Math.abs(branches[b].pf) * branches[b].rate_a
+        console.log("new max " + max)
       }
     })
-    this.BRANCH_MAX_PF = max
+    this.BRANCH_MAX_PF = Math.round(max)
   }
 
   /**
@@ -128,13 +145,13 @@ export class DataService {
    * @private
    */
   private _setBranchMinPf(branches: {[key: string]: Branch }) {
-    let min: number = 17;
+    let min: number = this.BRANCH_MAX_PF;
     Object.keys(branches).forEach((b) => {
-      if (min > Math.abs(branches[b].pf) / branches[b].rate_a) {
-        min = Math.abs(branches[b].pf / branches[b].rate_a);
-        //console.log("new min " + min)
+      if (min > Math.abs(branches[b].pf) * branches[b].rate_a) {
+        min = Math.abs(branches[b].pf * branches[b].rate_a);
+        console.log("new min " + min)
       }
     })
-    this.BRANCH_MIN_PF = min;
+    this.BRANCH_MIN_PF = Math.round(min)
   }
 }
