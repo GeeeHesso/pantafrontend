@@ -49,7 +49,7 @@
                 <br>
                 Load injected: {{trans.loadInjected}} %
                 <br>
-                Maximum: {{trans.totalPowerMW}} MW
+                Total power: {{trans.totalPowerMW}} / {{trans.thermalRatingMW}} MW
                 <br>
                 Losses: {{trans.losses}} MW
               </td>
@@ -110,89 +110,4 @@
       pf: {{ branch.pf }}
     </mat-tab>
   </div>
-
-  <!--mat-tab *ngIf="bus1" label="BUS">
-    <b>BUS {{ bus1.index }}</b
-    ><br />
-    name: {{ bus1.name }}<br />
-    bus_type: {{ bus1.bus_type }}<br />
-    status: {{ bus1.status }}<br />
-    vmax: {{ bus1.vmax }}<br />
-    country: {{ bus1.country }}<br />
-    load_prop: {{ bus1.load_prop }}<br />
-    vmin: {{ bus1.vmin }}<br />
-    va: {{ bus1.va }}<br />
-    population: {{ bus1.population }}<br />
-    vm: {{ bus1.vm }}<br />
-    base_kv: {{ bus1.base_kv }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="load1" label="LOAD">
-    <b>LOAD {{ load1.index }}</b
-    ><br />
-    status: {{ load1.status }}<br />
-    qd: {{ load1.qd }}<br />
-    pd: {{ load1.pd }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="gen1" label="GEN">
-    <b>GEN {{ gen1.index }}</b
-    ><br />
-    status: {{ gen1.gen_status }}<br />
-    mbase: {{ gen1.mbase }}<br />
-    pg: {{ gen1.pg }}<br />
-    pmax: {{ gen1.pmax }}<br />
-    pmin: {{ gen1.pmin }}<br />
-    type: {{ gen1.type }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="gen11" label="GEN">
-    <b>GEN {{ gen1.index }}</b
-    ><br />
-    status: {{ gen11.gen_status }}<br />
-    mbase: {{ gen11.mbase }}<br />
-    pg: {{ gen11.pg }}<br />
-    pmax: {{ gen11.pmax }}<br />
-    pmin: {{ gen11.pmin }}<br />
-    type: {{ gen11.type }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="bus2" label="BUS'">
-    <b>BUS {{ bus2.index }}</b
-    ><br />
-    name: {{ bus2.name }}<br />
-    bus_type: {{ bus2.bus_type }}<br />
-    status: {{ bus2.status }}<br />
-    vmax: {{ bus2.vmax }}<br />
-    country: {{ bus2.country }}<br />
-    load_prop: {{ bus2.load_prop }}<br />
-    vmin: {{ bus2.vmin }}<br />
-    va: {{ bus2.va }}<br />
-    population: {{ bus2.population }}<br />
-    vm: {{ bus2.vm }}<br />
-    base_kv: {{ bus2.base_kv }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="load2" label="LOAD'">
-    <b>LOAD {{ load2.index }}</b
-    ><br />
-    status: {{ load2.status }}<br />
-    qd: {{ load2.qd }}<br />
-    pd: {{ load2.pd }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="gen2" label="GEN'">
-    <b>GEN {{ gen2.index }}</b
-    ><br />
-    status: {{ gen2.gen_status }}<br />
-    mbase: {{ gen2.mbase }}<br />
-    pg: {{ gen2.pg }}<br />
-    pmax: {{ gen2.pmax }}<br />
-    pmin: {{ gen2.pmin }}<br />
-    type: {{ gen2.type }}<br />
-  </mat-tab>
-  <mat-tab *ngIf="gen22" label="GEN'">
-    <b>GEN {{ gen22.index }}</b
-    ><br />
-    status: {{ gen22.gen_status }}<br />
-    mbase: {{ gen22.mbase }}<br />
-    pg: {{ gen22.pg }}<br />
-    pmax: {{ gen22.pmax }}<br />
-    pmin: {{ gen22.pmin }}<br />
-    type: {{ gen22.type }}<br />
-  </mat-tab-->
 </mat-tab-group>

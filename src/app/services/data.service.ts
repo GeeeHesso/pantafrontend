@@ -14,8 +14,8 @@ export class DataService {
   public BUS_MIN_POP! : number
   public GEN_MAX_PROD! : number
   public GEN_MIN_PROD! : number
-  public BRANCH_MIN_PF! : number
-  public BRANCH_MAX_PF! : number
+  public BRANCH_MIN_P_MW! : number
+  public BRANCH_MAX_P_MW! : number
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
 
   constructor(private _http: HttpClient) {
@@ -131,12 +131,12 @@ export class DataService {
   private _setBranchMaxPf(branches: { [key: string]: Branch }) {
     let max: number = 0;
     Object.keys(branches).forEach((b) => {
-      if (max < Math.abs(branches[b].pf) * branches[b].rate_a) {
-        max = Math.abs(branches[b].pf) * branches[b].rate_a
-        console.log("new max " + max)
+      if (max < branches[b].thermalRatingMW) {
+        max = branches[b].thermalRatingMW
+        //console.log("new max " + max)
       }
     })
-    this.BRANCH_MAX_PF = Math.round(max)
+    this.BRANCH_MAX_P_MW = Math.round(max)
   }
 
   /**
@@ -145,13 +145,13 @@ export class DataService {
    * @private
    */
   private _setBranchMinPf(branches: {[key: string]: Branch }) {
-    let min: number = this.BRANCH_MAX_PF;
+    let min: number = this.BRANCH_MAX_P_MW;
     Object.keys(branches).forEach((b) => {
-      if (min > Math.abs(branches[b].pf) * branches[b].rate_a) {
-        min = Math.abs(branches[b].pf * branches[b].rate_a);
-        console.log("new min " + min)
+      if (min > branches[b].thermalRatingMW) {
+        min = branches[b].thermalRatingMW
+        //console.log("new min " + min)
       }
     })
-    this.BRANCH_MIN_PF = Math.round(min)
+    this.BRANCH_MIN_P_MW = Math.round(min)
   }
 }
