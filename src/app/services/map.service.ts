@@ -33,12 +33,11 @@ export class MapService {
    */
   public initMap(): void {
     this._initOptions()
-    console.log(this.selectedOptions)
     this.map = L.map('map', {
       center: this.selectedOptions.center,
       zoom: this.selectedOptions.zoom,
       minZoom: 4,
-      maxZoom: 11
+      maxZoom: 13
     });
     const TILES = L.tileLayer(
       'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
