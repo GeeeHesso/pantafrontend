@@ -26,7 +26,11 @@
               </th>
               <td>{{ gen.categoryText }} - {{ gen.type }} ({{ gen.index }})
                 <br>
-                Production : {{ gen.produceMW }} / {{gen.maxMW}} MW
+                Production :
+                <input class="tabInput" type="number"
+                       [disabled]="!this.containerService.editMode"
+                       value="{{ gen.produceMW }}" min=0 max="{{gen.maxMW}}">
+                / {{gen.maxMW}} MW
               </td>
             </tr>
           </table>

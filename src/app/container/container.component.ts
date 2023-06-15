@@ -1,4 +1,4 @@
-import {AsyncPipe, NgIf} from '@angular/common';
+import {AsyncPipe, NgIf, NgStyle} from '@angular/common';
 import {Component, OnInit, ViewChild} from '@angular/core';
 import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
@@ -13,7 +13,7 @@ import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
 import {MatButtonModule} from "@angular/material/button";
-import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
+import {PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {DataService} from "../services/data.service";
 import {MatSelectModule} from "@angular/material/select";
@@ -28,16 +28,14 @@ import {MatSelectModule} from "@angular/material/select";
     MatSidenavModule, MatButtonModule, MatToolbarModule,
     MatIconModule, MatFormFieldModule, MatInputModule,
     MatDatepickerModule, MatNativeDateModule, MatProgressSpinnerModule,
-    MapComponent, LegendMapComponent, MatSelectModule
+    MapComponent, LegendMapComponent, MatSelectModule, NgStyle
   ],
 })
 export class ContainerComponent implements OnInit {
   @ViewChild('legend', {static: false}) legendDrawer!: MatDrawer;
-  //@ViewChild('settings', {static: false}) settingsDrawer!: MatDrawer;
   public minDate: Date;
   public maxDate: Date;
   public defaultDate!: FormControl;
-  public defaultTime!: FormControl;
   private _dateInput!: Date;
   public timeInput!: number;
 
@@ -110,5 +108,9 @@ export class ContainerComponent implements OnInit {
       console.log("POST API data : " + datetime.day + "/" + datetime.month + "/" + datetime.year + " " + datetime.hour + ":00")
       this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH, this.mapService.pantagruelData);
     }
+  }
+
+  public pd_dc_pf(){
+    this.mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this.mapService.pantagruelData);
   }
 }

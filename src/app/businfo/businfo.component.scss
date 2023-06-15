@@ -25,3 +25,14 @@ mat-tab-group {
   padding-right: 4px !important;
   padding-top: 5px !important;
 }
+
+.tabInput{
+  width: 50px;
+}
+
+.tabInput:disabled {
+  background: none;
+  -webkit-box-shadow: none;
+  box-shadow: none;
+  border: none;
+}

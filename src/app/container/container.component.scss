@@ -17,12 +17,13 @@
     display: block;
   }
 
-
   mat-form-field {
     width: 180px;
   }
 
-
+  input:disabled {
+    color: darkgrey;
+  }
 
   .container {
     text-align: left;

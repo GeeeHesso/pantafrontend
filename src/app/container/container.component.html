@@ -3,14 +3,14 @@
   <span class="spacer"></span>
   <div>
     <mat-form-field subscriptSizing="dynamic">
-      <input id="date" matInput [min]="minDate" [max]="maxDate"
+      <input id="date" [disabled]="this.containerService.editMode" matInput [min]="minDate" [max]="maxDate"
              [matDatepicker]="$any(picker)" [formControl]="defaultDate"
              (dateInput)="dateChange($event)" (dateChange)="dateChange($event)">
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker #picker ></mat-datepicker>
+      <mat-datepicker [disabled]="this.containerService.editMode"  #picker ></mat-datepicker>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
-      <mat-select [(value)]=timeInput>
+      <mat-select [disabled]="this.containerService.editMode" [(value)]=timeInput>
         <mat-option [value]=0>00:00</mat-option>
         <mat-option [value]=1>01:00</mat-option>
         <mat-option [value]=2>02:00</mat-option>
@@ -36,7 +36,20 @@
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
-  <button mat-icon-button class="icon settings.icon" aria-label="Send" (click)="changeDatetime()">
+  <button mat-icon-button class="icon" aria-label="Send"
+         [hidden]="this.containerService.editMode" (click)="changeDatetime()">
+    <mat-icon>send</mat-icon>
+  </button>
+  <button mat-icon-button class="icon" aria-label="Edit"
+          [hidden]="this.containerService.editMode" (click)="this.containerService.handleEditMode()">
+    <mat-icon>edit</mat-icon>
+  </button>
+  <button mat-icon-button class="icon" aria-label="Cancel"
+          [hidden]="!this.containerService.editMode" (click)="this.containerService.handleEditMode()">
+    <mat-icon>cancel</mat-icon>
+  </button>
+  <button mat-icon-button class="icon" aria-label="Send"
+          [hidden]="!this.containerService.editMode" (click)="pd_dc_pf()">
     <mat-icon>send</mat-icon>
   </button>
   <span class="spacer"></span>
