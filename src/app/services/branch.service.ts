@@ -5,7 +5,6 @@ import {DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR} from "../glo
 import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
-import {DataService} from "./data.service";
 import {Pantagruel} from "../models/pantagruel";
 
 @Injectable({
@@ -13,7 +12,7 @@ import {Pantagruel} from "../models/pantagruel";
 })
 export class BranchService {
 
-  constructor(private dataService: DataService) {
+  constructor() {
   }
 
   /**
@@ -32,7 +31,7 @@ export class BranchService {
       const pointList = [pointA, pointB];
 
       const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
-      const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH
+      const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
 
       // Style of branch
       let branch = new L.Polyline(pointList, {
@@ -86,7 +85,7 @@ export class BranchService {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-        const color = showColor ? this._getColorOfBranch(data.branch[b], data.branch[b].loadInjected) : DEFAULT_COLOR_BRANCH
+        const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
         const svgHtml = this._transformer( color);
         const svgIcon = L.divIcon({
           html: svgHtml,
@@ -126,18 +125,17 @@ export class BranchService {
 
   /**
    * Definition of the color of the branch/transformer
-   * @param branch use to know if the object is inactive
-   * @param loadOfBranch use to define the color (blue to red)
+   * @param branch use to know if the object is inactive and the %
    * @private
    */
-  private _getColorOfBranch(branch: Branch, loadOfBranch: number) {
+  private _getColorOfBranch(branch: Branch) {
     // Inactive branches
     if (branch.br_status == 0) {
       console.warn("Inactive branch: " + branch.index)
       return INACTIVE_COLOR
     }
 
-    const percentage = loadOfBranch / this.dataService.BRANCH_MAX_PF
+    const percentage = branch.loadInjected
     let r = 255;
     let g = 255;
     let b = 255;

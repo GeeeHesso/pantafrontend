@@ -23,6 +23,7 @@ export class Branch {
               // Added properties
               public loadInjected : number,
               public totalPowerMW : number,
+              public thermalRatingMW : number,
               public losses : number,
               public f_coord : number[],
               public t_coord: number[]
