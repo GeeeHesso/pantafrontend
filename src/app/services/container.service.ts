@@ -12,7 +12,6 @@ export class ContainerService {
 
   public cancelEdit(){
     this.handleEditMode()
-    this.mapService.clearMap()
     this.mapService.pantagruelData = JSON.parse(JSON.stringify(this.mapService.originalData))
     this.mapService.drawOnMap(this.mapService.selectedOptions)
   }

@@ -3,7 +3,7 @@ import * as L from "leaflet";
 import {BusService} from "./bus.service";
 import {BranchService} from "./branch.service";
 import {Pantagruel} from "../models/pantagruel";
-import {PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
+import {PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
 import {MatSnackBar} from "@angular/material/snack-bar";
@@ -21,6 +21,7 @@ export class MapService {
   public DEFAULT_OPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
   public userOptions!: MapOptions
   public selectedOptions:MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+  private subscription!: any
 
   constructor(private _dataService: DataService,
               private _busService: BusService,
@@ -77,7 +78,7 @@ export class MapService {
    */
   public getDefaultData() {
     this.isDataLoading$.next(true)
-    this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
+    this.subscription = this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         this.pantagruelData = data
         this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
@@ -91,10 +92,10 @@ export class MapService {
           'There was an error with API.',
           error
         )
-        this.showSnackbar("There was an error with API.")
-        this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
+        this.showSnackbar("There was an ERROR with API.")
+        this.subscription = this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
-          this.showSnackbar("Work with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+          this.showSnackbar("SUCCESS with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
           this._prepareData()
           this.drawOnMap(this.selectedOptions)
           this.isDataLoading$.next(false)
@@ -112,17 +113,25 @@ export class MapService {
    * @param dataUpdated
    */
   public askData(url: string, dataUpdated: Pantagruel) {
-    this._dataService.postAPI(url, dataUpdated).subscribe({
+    this.isDataLoading$.next(true)
+    this.showSnackbar("Requesting API...")
+    if ( this.subscription ) {
+      this.subscription.unsubscribe()
+    }
+    this.subscription = this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        this.showSnackbar("Work with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+        this.showSnackbar("SUCCESS with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
+        if (url == PANTAGRUEL_API_DATETIME_PATH){
+          this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
+        }
       },
       error: (error) => {
         console.warn(
-          'There was an error with POST request',
+          'There was an ERROR with POST request',
           error
         )
         this.getDefaultData();
@@ -238,6 +247,7 @@ export class MapService {
    * Prepare and display data on the map
    */
   public drawOnMap(option: MapOptions) {
+    this.clearMap()
     if (option.showBranch)
       this._branchService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
     if (option.showTransformer)

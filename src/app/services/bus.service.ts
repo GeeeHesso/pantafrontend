@@ -114,7 +114,7 @@ export class BusService {
   drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
     Object.keys(data.gen).forEach((g) => {
       if (showSize){
-        this._sizeGen = this._getSizeProportionalMax(data.gen[g].produceMW, this._dataService.GEN_MAX_PROD) + 7;
+        this._sizeGen = this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + 7;
       } else {
         this._sizeGen = DEFAULT_SIZE_GEN
       }
