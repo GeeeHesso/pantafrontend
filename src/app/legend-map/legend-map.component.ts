@@ -55,9 +55,9 @@ export class LegendMapComponent {
    * Reset display to europe with colored lines and bus
    */
   defaultOptions(){
-    this.mapService.selectedOptions = Object.assign({}, this.mapService.DEFAULTOPTIONS)
+    this.mapService.selectedOptions = Object.assign({}, this.mapService.DEFAULT_OPTIONS)
     this.apply(this.mapService.selectedOptions)
-    this.mapService.map.flyTo(this.mapService.DEFAULTOPTIONS.center, this.mapService.DEFAULTOPTIONS.zoom)
+    this.mapService.map.flyTo(this.mapService.DEFAULT_OPTIONS.center, this.mapService.DEFAULT_OPTIONS.zoom)
   }
 
   /**

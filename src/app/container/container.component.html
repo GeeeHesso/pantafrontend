@@ -23,6 +23,7 @@
         <mat-option [value]=9>09:00</mat-option>
         <mat-option [value]=10>10:00</mat-option>
         <mat-option [value]=11>11:00</mat-option>
+        <mat-option [value]=11>12:00</mat-option>
         <mat-option [value]=13>13:00</mat-option>
         <mat-option [value]=14>14:00</mat-option>
         <mat-option [value]=15>15:00</mat-option>
@@ -31,6 +32,8 @@
         <mat-option [value]=18>18:00</mat-option>
         <mat-option [value]=19>19:00</mat-option>
         <mat-option [value]=20>20:00</mat-option>
+        <mat-option [value]=23>21:00</mat-option>
+        <mat-option [value]=23>22:00</mat-option>
         <mat-option [value]=23>23:00</mat-option>
       </mat-select>
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
@@ -45,7 +48,7 @@
     <mat-icon>edit</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Cancel"
-          [hidden]="!this.containerService.editMode" (click)="this.containerService.handleEditMode()">
+          [hidden]="!this.containerService.editMode" (click)="this.containerService.cancelEdit()">
     <mat-icon>cancel</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Send"

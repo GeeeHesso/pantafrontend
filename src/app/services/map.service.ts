@@ -16,15 +16,15 @@ import {LatLng} from "leaflet";
 export class MapService {
   public map!: L.Map;
   public pantagruelData!: Pantagruel;
+  public originalData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
-  public DEFAULTOPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
+  public DEFAULT_OPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
   public userOptions!: MapOptions
   public selectedOptions:MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
 
-
   constructor(private _dataService: DataService,
-              private _markerService: BusService,
-              private _shapeService: BranchService,
+              private _busService: BusService,
+              private _branchService: BranchService,
               private snackBar: MatSnackBar) {
   }
 
@@ -67,7 +67,7 @@ export class MapService {
    * show result of loading data
    * @param content
    */
-  showSnackbar(content: string) {
+  public showSnackbar(content: string) {
     this.snackBar.open(content);
   }
 
@@ -84,6 +84,7 @@ export class MapService {
         this._prepareData()
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
+        this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
       },
       error: (error) => {
         console.warn(
@@ -97,6 +98,7 @@ export class MapService {
           this._prepareData()
           this.drawOnMap(this.selectedOptions)
           this.isDataLoading$.next(false)
+          this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
         })
       },
     })
@@ -228,7 +230,7 @@ export class MapService {
       this.userOptions = JSON.parse(optionLs!);
       this.selectedOptions = JSON.parse(optionLs!);
     } else {
-      this.selectedOptions = Object.assign({}, this.DEFAULTOPTIONS)
+      this.selectedOptions = Object.assign({}, this.DEFAULT_OPTIONS)
     }
   }
 
@@ -237,13 +239,13 @@ export class MapService {
    */
   public drawOnMap(option: MapOptions) {
     if (option.showBranch)
-      this._shapeService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
+      this._branchService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)
     if (option.showTransformer)
-      this._shapeService.drawTransformer(this.map, this.pantagruelData, option.showTransColor)
+      this._branchService.drawTransformer(this.map, this.pantagruelData, option.showTransColor)
     if (option.showLoad)
-      this._markerService.drawLoad(this.map, this.pantagruelData, option.showLoadSize)
+      this._busService.drawLoad(this.map, this.pantagruelData, option.showLoadSize)
     if (option.showGen)
-      this._markerService.drawGen(this.map, this.pantagruelData, option.showGenIcon, option.showGenSize, option.showGenColor)
-    this._markerService.drawBus(this.map, this.pantagruelData)
+      this._busService.drawGen(this.map, this.pantagruelData, option.showGenIcon, option.showGenSize, option.showGenColor)
+    this._busService.drawBus(this.map, this.pantagruelData)
   }
 }

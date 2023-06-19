@@ -29,7 +29,8 @@
                 Production :
                 <input class="tabInput" type="number"
                        [disabled]="!this.containerService.editMode"
-                       value="{{ gen.produceMW }}" min=0 max="{{gen.maxMW}}">
+                       value="{{ gen.produceMW }}" min=0 max="{{gen.maxMW}}"
+                       (input)="editData($event, gen)">
                 / {{gen.maxMW}} MW
               </td>
             </tr>

@@ -112,5 +112,6 @@ export class ContainerComponent implements OnInit {
 
   public pd_dc_pf(){
     this.mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this.mapService.pantagruelData);
+    this.containerService.mapService.map.closePopup()
   }
 }

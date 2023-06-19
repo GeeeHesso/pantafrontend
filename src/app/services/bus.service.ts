@@ -113,7 +113,6 @@ export class BusService {
    */
   drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
     Object.keys(data.gen).forEach((g) => {
-      //TODO: center the square to bus coord
       if (showSize){
         this._sizeGen = this._getSizeProportionalMax(data.gen[g].produceMW, this._dataService.GEN_MAX_PROD) + 7;
       } else {
