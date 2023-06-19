@@ -92,7 +92,7 @@ export class DataService {
   }
 
   /**
-   * Find the max production value of gens
+   * Find the highest value among the maximum production of the generators
    * @param gens
    * @private
    */
@@ -108,7 +108,7 @@ export class DataService {
   }
 
   /**
-   * Find the max production value of gens
+   * Find the smallest value among the maximum production of the generators
    * @param gens
    * @private
    */
@@ -124,7 +124,7 @@ export class DataService {
   }
 
   /**
-   * Find the max power of branches
+   * Find the highest value among the thermal limits of the lines
    * @param branches
    * @private
    */
@@ -140,7 +140,7 @@ export class DataService {
   }
 
   /**
-   * Find the min power of branches
+   * Find the smallest value among the thermal limits of the lines
    * @param branches
    * @private
    */
