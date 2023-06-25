@@ -43,49 +43,33 @@
          [hidden]="this.containerService.editMode" (click)="changeDatetime()">
     <mat-icon>send</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Edit"
-          [hidden]="this.containerService.editMode" (click)="this.containerService.handleEditMode()">
-    <mat-icon>edit</mat-icon>
-  </button>
-  <button mat-icon-button class="icon" aria-label="Cancel"
-          [hidden]="!this.containerService.editMode" (click)="this.containerService.cancelEdit()">
-    <mat-icon>cancel</mat-icon>
-  </button>
-  <button mat-icon-button class="icon" aria-label="Send"
-          [hidden]="!this.containerService.editMode" (click)="pd_dc_pf()">
-    <mat-icon>send</mat-icon>
-  </button>
   <span class="spacer"></span>
-  <button mat-icon-button class="icon info-icon" aria-label="Legend" (click)="toggleLegendDrawer()">
-    <mat-icon>info</mat-icon>
+  <button [hidden]="!this.containerService.editMode" id="btnEditsDrawer"
+          mat-icon-button class="icon" aria-label="Edit" (click)="toggleEditsDrawer()">
+    <mat-icon>edit_location</mat-icon>
   </button>
-  <!--button mat-icon-button class="icon settings.icon" aria-label="Settings" (click)="toggleSettingsDrawer()">
-    <mat-icon>settings</mat-icon>
-  </button-->
+  <button mat-icon-button class="icon" aria-label="Options" (click)="toggleOptionsDrawer()">
+    <mat-icon>compare</mat-icon>
+  </button>
+
 </mat-toolbar>
 
-<mat-drawer-container class="container" autosize>
-  <mat-drawer #legend class="sidenav" mode="side" position="end">
-    <app-legend-map></app-legend-map>
-  </mat-drawer>
+<mat-sidenav-container class="container" autosize>
+  <mat-sidenav #drawer class="sidenav" mode="side" position="end">
+    <app-drawer-options *ngIf="isOpened('options')"></app-drawer-options>
+    <app-drawer-edits *ngIf="isOpened('edits') || isOpened('editionmade')"></app-drawer-edits>
+  </mat-sidenav>
+
+
   <!--mat-drawer #settings class="sidenav" mode="side" position="end">
     <app-settings-map></app-settings-map>
   </mat-drawer-->
 
-  <div class="sidenav-content">
+  <mat-sidenav-content>
     <div *ngIf="mapService.isDataLoading$ | async">
       <mat-spinner></mat-spinner>
       <div class="overlay-container"></div>
     </div>
-
     <app-map></app-map>
-
-  </div>
-
-  <div
-    (click)="this.containerService.isSidebarOpen$.next(false)"
-    class="overlay-container"
-    *ngIf="containerService.isSidebarOpen$ | async"
-  ></div>
-
-</mat-drawer-container>
+  </mat-sidenav-content>
+</mat-sidenav-container>

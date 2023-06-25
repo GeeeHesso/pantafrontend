@@ -9,9 +9,9 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import { MapOptions} from "../models/options.model";
 
 @Component({
-  selector: 'app-legend-map',
-  templateUrl: './legend-map.component.html',
-  styleUrls: ['./legend-map.component.scss'],
+  selector: 'app-drawer-options',
+  templateUrl: './drawer-options.component.html',
+  styleUrls: ['./drawer-options.component.scss'],
   standalone: true,
   imports: [
     MatSlideToggleModule,
@@ -19,7 +19,7 @@ import { MapOptions} from "../models/options.model";
     MatIconModule, MatButtonModule, MatToolbarModule
   ]
 })
-export class LegendMapComponent {
+export class DrawerOptionsComponent {
 
 
   constructor(public dataService: DataService, public mapService: MapService) {

@@ -117,7 +117,7 @@ export class DataService {
     Object.keys(gens).forEach((b) => {
       if (min > gens[b].maxMW) {
         min = gens[b].maxMW;
-        console.log("new min: " + min + " at bus "+ gens[b].type + " ("+ gens[b].index +")")
+        //console.log("new min: " + min + " at bus "+ gens[b].type + " ("+ gens[b].index +")")
       }
     })
     this.GEN_MIN_MAX_PROD = min

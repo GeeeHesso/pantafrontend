@@ -9,7 +9,8 @@ export class Load {
               // Addes properties
               public consumeMW: number,
               public coord: number[],
-              public pop: number) {
+              public pop: number,
+              public newConsumeMW: number) {
 
   }
 }

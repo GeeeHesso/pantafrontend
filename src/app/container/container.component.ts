@@ -1,9 +1,10 @@
 import {AsyncPipe, NgIf, NgStyle} from '@angular/common';
 import {Component, OnInit, ViewChild} from '@angular/core';
-import {MatDrawer, MatSidenavModule} from '@angular/material/sidenav';
+import {MatSidenav, MatSidenavModule} from '@angular/material/sidenav';
 import {MapComponent} from '../map/map.component';
-import {MatIconModule} from "@angular/material/icon";
-import {LegendMapComponent} from "../legend-map/legend-map.component";
+import {MatButtonModule} from '@angular/material/button';
+import {MatIconModule} from '@angular/material/icon';
+import {DrawerOptionsComponent} from "../drawer-options/drawer-options.component";
 import {MatDatepickerInputEvent, MatDatepickerModule} from "@angular/material/datepicker";
 import {FormControl, ReactiveFormsModule} from "@angular/forms";
 import {ContainerService} from "../services/container.service";
@@ -12,11 +13,11 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
-import {MatButtonModule} from "@angular/material/button";
-import {PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH} from "../global";
+import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {DataService} from "../services/data.service";
 import {MatSelectModule} from "@angular/material/select";
+import {DrawerEditsComponent} from "../drawer-edits/drawer-edits.component";
 
 @Component({
   selector: 'app-container',
@@ -28,11 +29,11 @@ import {MatSelectModule} from "@angular/material/select";
     MatSidenavModule, MatButtonModule, MatToolbarModule,
     MatIconModule, MatFormFieldModule, MatInputModule,
     MatDatepickerModule, MatNativeDateModule, MatProgressSpinnerModule,
-    MapComponent, LegendMapComponent, MatSelectModule, NgStyle
+    MapComponent, DrawerOptionsComponent, MatSelectModule, NgStyle, DrawerEditsComponent
   ],
 })
 export class ContainerComponent implements OnInit {
-  @ViewChild('legend', {static: false}) legendDrawer!: MatDrawer;
+  @ViewChild('drawer', {static: false}) drawer!: MatSidenav;
   public minDate: Date;
   public maxDate: Date;
   public defaultDate!: FormControl;
@@ -45,12 +46,6 @@ export class ContainerComponent implements OnInit {
   }
 
   ngOnInit() {
-   /* this.containerService.isSidebarOpen$.subscribe((isOpen: boolean) => {
-      if (!this.legendDrawer?.opened) {
-        this.settingsDrawer?.toggle()
-      }
-    })*/
-
     /**
      * Date and time input field change with the value given by the json file
      */
@@ -62,19 +57,30 @@ export class ContainerComponent implements OnInit {
     })
   }
 
-  toggleLegendDrawer() {
-    this.containerService.isSidebarOpen$.next(false);
-    //this.settingsDrawer.close()
-    this.legendDrawer.toggle()
+  isOpened(drawer: string){
+    return this.containerService.drawerOpened == drawer;
   }
 
-  /*toggleSettingsDrawer() {
-    this.legendDrawer.close()
-    if (this.settingsDrawer.opened)
-      this.containerService.isSidebarOpen$.next(false);
-    else
-      this.containerService.isSidebarOpen$.next(true);
-  }*/
+  toggleOptionsDrawer() {
+    if (this.containerService.drawerOpened == "options") {
+      this.containerService.drawerOpened = "none"
+      this.drawer.close()
+    } else {
+      this.containerService.drawerOpened = "options"
+      this.drawer.open()
+    }
+  }
+
+  toggleEditsDrawer() {
+    console.log(this.containerService.drawerOpened)
+    if (this.containerService.drawerOpened == "edits") {
+      this.containerService.drawerOpened = "none"
+      this.drawer.close()
+    } else {
+      this.containerService.drawerOpened = "edits"
+      this.drawer.open()
+    }
+  }
 
   /**
    * Update date value each time the hour input is edited
@@ -110,8 +116,5 @@ export class ContainerComponent implements OnInit {
     }
   }
 
-  public pd_dc_pf(){
-    this.mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this.mapService.pantagruelData);
-    this.containerService.mapService.map.closePopup()
-  }
+
 }

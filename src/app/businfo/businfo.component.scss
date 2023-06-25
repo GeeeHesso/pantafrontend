@@ -26,13 +26,33 @@ mat-tab-group {
   padding-top: 5px !important;
 }
 
+// div to edit loadd and gen
 .tabInput{
+  display: inline-block;
   font-size: 12px;
 }
+.tabInput[contenteditable='true']{
+  border: solid 1px;
+  padding: 0 5px;
+  background: WhiteSmoke;
+}
 
-.tabInput:disabled {
-  background: none;
-  -webkit-box-shadow: none;
-  box-shadow: none;
-  border: none;
+//Icon for edition
+.mat-icon-button > .material-icons{
+  font-size: 15px;
+}
+.mat-icon-button{
+  border-radius: 50%;
+  border:none;
+  padding: 5px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  background: white;
+}
+.mat-icon-button:hover{
+  background: lightgrey;
+}
+[hidden]{
+  display:none;
 }

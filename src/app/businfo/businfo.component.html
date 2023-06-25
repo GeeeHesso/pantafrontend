@@ -2,7 +2,14 @@
   <mat-tab label="Summary">
     <mat-card>
       <mat-card-header>
-        <mat-card-title>{{ buses[0].name }} - {{ buses[0].country }}</mat-card-title>
+        <mat-card-title>
+          {{ buses[0].name }} - {{ buses[0].country }}
+          <button class="mat-icon-button" aria-label="Cancel"
+                  [hidden]="this.containerService.editMode"
+                  (click)="this.containerService.handleEditMode()">
+            <i class="material-icons">edit</i>
+          </button>
+        </mat-card-title>
         <mat-card-subtitle></mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
@@ -16,7 +23,17 @@
               <td><b>{{ bus.base_kv }} kV </b>({{ bus.index }})
                 <br>
                 <div *ngFor="let load of bus.loads">
-                  Consumption: {{ load.consumeMW }} MW ({{load.index}})
+                  Consumption:
+                  <div appContentEditableCheck [load]=load [bus]=bus class="tabInput"
+                       [contentEditable]="this.containerService.editMode">
+                  {{ load.consumeMW }}</div> MW ({{load.index}})
+                  <button class="mat-icon-button" aria-label="Save"
+                          [hidden]="!this.containerService.editMode"
+                          (click)="this.saveLoad(load)" id="btnSaveLoad">
+                    <i class="material-icons">save</i>
+                  </button>
+                  <br>
+                  Population: {{ load.pop }}
                 </div>
               </td>
             </tr>
@@ -27,11 +44,21 @@
               <td>{{ gen.categoryText }} - {{ gen.type }} ({{ gen.index }})
                 <br>
                 Production :
-                <input class="tabInput" type="number"
-                       [disabled]="!this.containerService.editMode"
-                       value="{{ gen.produceMW }}" min=0 max="{{gen.maxMW}}"
-                       (input)="editData($event, gen)">
+                <div appContentEditableCheck [gen]=gen class="tabInput"
+                     [contentEditable]="this.containerService.editMode">
+                  {{ gen.produceMW }}</div>
                 / {{gen.maxMW}} MW
+
+                <!--button class="mat-icon-button" aria-label="Cancel"
+                        [hidden]="!this.containerService.editMode"
+                        (click)="this.cancelGen(gen)">
+                  <i class="material-icons">cancel</i>
+                </button-->
+                <button class="mat-icon-button" aria-label="Save"
+                        [hidden]="!this.containerService.editMode"
+                        (click)="this.saveGen(gen)" id="btnSaveGen">
+                  <i class="material-icons">save</i>
+                </button>
               </td>
             </tr>
           </table>

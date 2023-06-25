@@ -12,19 +12,18 @@ import {MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule} from "@angular/materia
 import { RouterModule } from '@angular/router';
 
 @NgModule({
-    declarations: [AppComponent],
+    declarations: [AppComponent ],
     imports: [
         BrowserModule,
         RouterModule.forRoot([
-          {path: '', component: AppComponent},
-          {path: '**', redirectTo: '/',}
+            {path: '', component: AppComponent},
+            {path: '**', redirectTo: '/',}
         ]),
         HttpClientModule,
         BrowserAnimationsModule,
         ContainerComponent,
-        MatSnackBarModule,
+        MatSnackBarModule
     ],
-
     bootstrap: [AppComponent],
     providers: [ContainerService, {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}}],
 })

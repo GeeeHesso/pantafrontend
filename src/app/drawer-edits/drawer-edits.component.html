@@ -1,0 +1,20 @@
+<div id="options">
+
+  <mat-toolbar>
+    <button mat-raised-button aria-label="Cancel" (click)="this.containerService.cancelEdit()">
+      <mat-icon>cancel</mat-icon>
+      Cancel
+    </button>
+    <button [hidden]="!this.containerService.editionMade" mat-raised-button  color="primary" aria-label="Send" (click)="pd_dc_pf()">
+      <mat-icon>send</mat-icon>
+      Ask pf
+    </button>
+  </mat-toolbar>
+
+  <div id="editsBlock">
+  <p *ngIf="containerService.editionMade">
+    You made some change
+  </p>
+  </div>
+
+</div>
