@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import {ContentEditableCheckDirective} from "./content-editable-check.directive";
+import {ContentEditableCheckDirective} from "./services/content-editable-check.directive";
 
 @NgModule({
   imports: [],

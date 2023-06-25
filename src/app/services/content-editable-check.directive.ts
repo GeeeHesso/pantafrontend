@@ -1,9 +1,9 @@
 import {Directive, ElementRef, HostListener, Input} from '@angular/core';
-import {Load} from "./models/load.model";
-import {Bus} from "./models/bus.model";
-import {Gen} from "./models/gen.model";
-import {DataService} from "./services/data.service";
-import {MapService} from "./services/map.service";
+import {Load} from "../models/load.model";
+import {Bus} from "../models/bus.model";
+import {Gen} from "../models/gen.model";
+import {DataService} from "./data.service";
+import {MapService} from "./map.service";
 
 @Directive({
   selector: '[appContentEditableCheck]',
