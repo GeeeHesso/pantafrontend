@@ -21,7 +21,8 @@ export class ContentEditableCheckDirective{
   @HostListener('keydown', ['$event']) onKeydown(e:KeyboardEvent) {
     const valueStr = this._elRef.nativeElement.innerText
     let key = Number(e.key)
-    if (e.code === 'Backspace' || e.code === 'ArrowRight' || e.code === 'ArrowLeft'){
+    if (e.code === 'Backspace' || e.code === 'Delete'
+      || e.code === 'ArrowRight' || e.code === 'ArrowLeft'){
       // allow delete
     } else if ((e.code === 'Period' || e.code === 'NumpadDecimal') && !valueStr.includes(".")) {
       // allow one decimal
