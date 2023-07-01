@@ -103,12 +103,17 @@ export class BranchService {
    * @param showColor boolean to construct with color (actual load)
    */
   drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
+    map.createPane("transfoMarker")
+
     Object.keys(data.branch).forEach(b => {
       if (data.branch[b].transformer) {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
 
+        if (data.branch[b].index == 8335){
+          data.branch[b].loadInjected = 150
+        }
         const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
         const strokeColor = showColor ? (data.branch[b].loadInjected>100 ? '#ff0000' : '#000000') : '#000000'
 
@@ -119,9 +124,10 @@ export class BranchService {
           iconAnchor: [6, 13.75],
           popupAnchor: [0, 0],
         });
+        map.getPane("transfoMarker")!.style.zIndex = String(400 + data.branch[b].loadInjected)
         let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
           icon: svgIcon,
-          pane: 'shadowPane' // important to force bus go over svg (to bind popup)
+          pane: "transfoMarker"
         });
 
         map.addLayer(branchIcon)
