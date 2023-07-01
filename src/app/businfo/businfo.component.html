@@ -126,8 +126,8 @@
       </div>
     </mat-tab>
   </div>
-  <div *ngFor="let branch of transformers">
-    <mat-tab label="Transfo">
+  <mat-tab label="Transfo">
+      <div *ngFor="let branch of transformers">
       <b>BRANCH {{ branch.index }}</b
       ><br/>
       br_r: {{ branch.br_r }}<br>
@@ -140,6 +140,6 @@
       qt: {{ branch.qt }}<br>
       tap: {{ branch.tap }}<br>
       pf: {{ branch.pf }}
-    </mat-tab>
-  </div>
+      </div>
+  </mat-tab>
 </mat-tab-group>
