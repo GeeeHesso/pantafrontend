@@ -38,47 +38,19 @@ export class ContentEditableCheckDirective{
     let value = Number(valueStr)
     // if it's a GEN that's being modified
     if (this.gen != undefined){
+      this.gen.newProduceMW = value
       if (e.code === 'Enter'|| e.code === 'NumpadEnter'){
-        if (value > this.gen.maxMW){
-          this._elRef.nativeElement.innerText = this.gen.maxMW
-          this.gen.produceMW = this.gen.maxMW
-        } else {
-          this.gen.produceMW = value
-        }
-        this.saveGen(this.gen)
-        //const editsDrawer: HTMLElement = document.getElementById("btnSaveGen") as HTMLElement
-        //editsDrawer.click()
+        this._containerService.saveGen(this.gen)
       }
     }
     // if it's a LOAD that's being modified
     else if (this.load != undefined){
+      this.load.newConsumeMW = value
       if (e.code === 'Enter'|| e.code === 'NumpadEnter'){
-        if (value > 1000){
-          this._elRef.nativeElement.innerText = 1000
-          this.load.consumeMW = 1000
-        } else {
-          this.load.consumeMW = value
-        }
-        this.saveLoad(this.load)
-        //const editsDrawer: HTMLElement = document.getElementById("btnSaveGen") as HTMLElement
-        //editsDrawer.click()
+        this._containerService.saveLoad(this.load)
       }
     }
   }
-  saveGen(gen: Gen){
-    if (gen.oldProduceMW !== gen.produceMW){
-      this._containerService.editionMade = true;
-      gen.pg = gen.produceMW / this._containerService.mapService.pantagruelData.baseMVA
-      this._containerService.handleDrawerInEditMode()
-    }
-  }
 
-  saveLoad(load: Load){
-    if (load.oldConsumeMW !== load.consumeMW){
-      this._containerService.editionMade = true
-      load.pd = load.oldConsumeMW / this._containerService.mapService.pantagruelData.baseMVA
-      this._containerService.handleDrawerInEditMode()
-    }
-  }
 
 }

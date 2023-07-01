@@ -172,7 +172,7 @@ export class MapService {
     Object.keys(this.pantagruelData.gen).forEach((g) => {
       this.pantagruelData.gen[g].coord = [this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.gen[g].gen_bus].coord[0]];
       this.pantagruelData.gen[g].produceMW = Math.round(((this.pantagruelData.gen[g].pg * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
-      this.pantagruelData.gen[g].oldProduceMW = Math.round(((this.pantagruelData.gen[g].pg * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
+      this.pantagruelData.gen[g].newProduceMW = Math.round(((this.pantagruelData.gen[g].pg * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
       this.pantagruelData.gen[g].maxMW = Math.round(((this.pantagruelData.gen[g].pmax * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
       switch (this.pantagruelData.gen[g].category) {
         case 'C': {
@@ -218,7 +218,7 @@ export class MapService {
       this.pantagruelData.load[l].coord = [this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].coord[0]];
       this.pantagruelData.load[l].pop = Math.round(this.pantagruelData.bus[this.pantagruelData.load[l].load_bus].population)
       this.pantagruelData.load[l].consumeMW = Math.round(((this.pantagruelData.load[l].pd * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
-      this.pantagruelData.load[l].oldConsumeMW = Math.round(((this.pantagruelData.load[l].pd * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
+      this.pantagruelData.load[l].newConsumeMW = Math.round(((this.pantagruelData.load[l].pd * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100;
     })
 
     Object.keys(this.pantagruelData.bus).forEach((b) => {

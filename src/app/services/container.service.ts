@@ -1,5 +1,7 @@
 import { Directive } from '@angular/core';
 import {MapService} from "./map.service";
+import {Gen} from "../models/gen.model";
+import {Load} from "../models/load.model";
 
 @Directive()
 export class ContainerService {
@@ -28,5 +30,29 @@ export class ContainerService {
     this.drawerOpened="editsmade"
     const editsDrawer: HTMLElement = document.getElementById("btnEditsDrawer") as HTMLElement
     editsDrawer.click()
+  }
+
+  saveGen(gen: Gen){
+    if (gen.newProduceMW > gen.maxMW){
+      gen.newProduceMW = gen.maxMW
+    }
+    if (gen.newProduceMW !== gen.produceMW){
+      this.editionMade = true;
+      gen.produceMW = gen.newProduceMW
+      gen.pg = gen.newProduceMW / this.mapService.pantagruelData.baseMVA
+      this.handleDrawerInEditMode()
+    }
+  }
+
+  saveLoad(load: Load){
+    if (load.newConsumeMW > 1000){
+      load.newConsumeMW = 1000
+    }
+    if (load.newConsumeMW !== load.consumeMW){
+      this.editionMade = true
+      load.consumeMW = load.newConsumeMW
+      load.pd = load.newConsumeMW / this.mapService.pantagruelData.baseMVA
+      this.handleDrawerInEditMode()
+    }
   }
 }
