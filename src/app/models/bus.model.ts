@@ -1,4 +1,3 @@
-import {Branch} from "./branch.model";
 import {Load} from "./load.model";
 import {Gen} from "./gen.model";
 
@@ -19,8 +18,7 @@ export class Bus {
               public base_kv: number,
               // Added properties
               public loads:  Load[],
-              public gens:  Gen[],
-              public transformer: Branch[]) {
+              public gens:  Gen[]) {
 
   }
 }

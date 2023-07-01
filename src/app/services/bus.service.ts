@@ -68,10 +68,6 @@ export class BusService {
    */
   drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
     Object.keys(data.load).forEach((l) => {
-      //TODO: uncomment return to hide load when there is a transformer
-      if (data.bus[data.load[l].load_bus].transformer) {
-        //return
-      }
 
       //Position
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
@@ -172,9 +168,6 @@ export class BusService {
 
     businfoEl.buses = []
     businfoEl.transformers = []
-    if (bus.index == 2774){
-      console.log(bus.transformer)
-    }
 
     Object.keys(data.branch).forEach(br => {
       if (data.branch[br].transformer == true){
