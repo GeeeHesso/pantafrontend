@@ -151,7 +151,7 @@ export class MapService {
         }
       },
       error: (error) => {
-        this.showSnackbar("Error with data send: " + error.statusText)
+        this.showSnackbar("Error with data send: " + error.statusText + " ("+error.status+")")
         console.warn(
           'There was an ERROR with POST request',
           error
