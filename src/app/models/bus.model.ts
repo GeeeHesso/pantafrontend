@@ -20,7 +20,7 @@ export class Bus {
               // Added properties
               public loads:  Load[],
               public gens:  Gen[],
-              public transformer: Branch) {
+              public transformer: Branch[]) {
 
   }
 }

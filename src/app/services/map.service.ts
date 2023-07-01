@@ -222,15 +222,18 @@ export class MapService {
       this.pantagruelData.branch[br].f_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
       this.pantagruelData.branch[br].t_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
       // assign a branch transformer to a bus
-      if (this.pantagruelData.branch[br].transformer) {
+      /*if (this.pantagruelData.branch[br].transformer) {
         Object.keys(this.pantagruelData.bus).forEach((bu) => {
-          if (this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].t_bus || this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].f_bus) {
-            this.pantagruelData.bus[bu].transformer = this.pantagruelData.branch[br]
+          this.pantagruelData.bus[bu].transformer = []
+          if (this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].f_bus || this.pantagruelData.bus[bu].index == this.pantagruelData.branch[br].t_bus) {
+            this.pantagruelData.bus[bu].transformer.push(this.pantagruelData.branch[br])
+            if (this.pantagruelData.bus[bu].index == 2774){
+              console.log(this.pantagruelData.bus[bu].transformer)
+            }
           }
         })
-      }
+      }*/
     })
-
     this._dataService.setConstOfDataSet(this.pantagruelData)
   }
 

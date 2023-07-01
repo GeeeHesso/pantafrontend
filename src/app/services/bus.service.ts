@@ -172,13 +172,30 @@ export class BusService {
 
     businfoEl.buses = []
     businfoEl.transformers = []
-    businfoEl.buses.push(bus)
-    Object.keys(data.bus).forEach((b) => {
-      if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
-        businfoEl.buses.push(data.bus[b])
-        if (data.bus[b].transformer && !businfoEl.transformers.includes(data.bus[b].transformer)){
-          businfoEl.transformers.push(data.bus[b].transformer)
+    if (bus.index == 2774){
+      console.log(bus.transformer)
+    }
+
+    Object.keys(data.branch).forEach(br => {
+      if (data.branch[br].transformer == true){
+        if (bus.index == data.branch[br].f_bus || bus.index == data.branch[br].t_bus) {
+          businfoEl.transformers.push(data.branch[br])
         }
+      }
+    })
+
+    businfoEl.buses.push(bus)
+    // search bus at the same coord
+    Object.keys(data.bus).forEach((b) => {
+      // if find a bus with same coord bus it's not the same, add tot lsit of bu
+      if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
+        console.log("find an other bus at: "+ bus.coord.toString()+" others is " + bus.index + " new is " + data.bus[b].index)
+          businfoEl.buses.push(data.bus[b])
+          // if this other bus has a trasnformer, add to list of transformer
+          if (data.bus[b].transformer){
+            //console.log("second has a the transfo: "+ data.bus[b].transformer.index)
+            //businfoEl.transformers.push(data.bus[b].transformer)
+          }
       }
     });
     document.body.appendChild(businfoEl);
