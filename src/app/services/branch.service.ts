@@ -104,9 +104,7 @@ export class BranchService {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
-        if(data.branch[b].index === 8335){
-          data.branch[b].loadInjected = 150
-        }
+
         const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
         const strokeColor = showColor ? (data.branch[b].loadInjected>100 ? '#ff0000' : '#000000') : '#000000'
 

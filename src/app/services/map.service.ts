@@ -3,7 +3,12 @@ import * as L from "leaflet";
 import {BusService} from "./bus.service";
 import {BranchService} from "./branch.service";
 import {Pantagruel} from "../models/pantagruel";
-import {PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DEFAULT_PATH, PANTAGRUEL_LOCAL_PATH} from "../global";
+import {
+  PANTAGRUEL_API_AVAILABLE_DATES,
+  PANTAGRUEL_API_DATETIME_PATH,
+  PANTAGRUEL_API_DEFAULT_PATH,
+  PANTAGRUEL_LOCAL_PATH
+} from "../global";
 import {DataService} from "./data.service";
 import {BehaviorSubject} from "rxjs";
 import {MatSnackBar} from "@angular/material/snack-bar";
@@ -16,6 +21,7 @@ import {LatLng} from "leaflet";
 export class MapService {
   public map!: L.Map;
   public pantagruelData!: Pantagruel;
+  public entsoeAvailableDate!: [Date];
   public originalData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
   public DEFAULT_OPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
@@ -33,6 +39,7 @@ export class MapService {
    * Initialise the map
    */
   public initMap(): void {
+    this.getAvailableDate()
     this._initOptions()
     this.map = L.map('map', {
       center: this.selectedOptions.center,
@@ -72,6 +79,21 @@ export class MapService {
     this.snackBar.open(content);
   }
 
+  public getAvailableDate() {
+    this.isDataLoading$.next(true)
+    this.subscription = this._dataService.getJSON(PANTAGRUEL_API_AVAILABLE_DATES).subscribe({
+      next: (data) => {
+        this.entsoeAvailableDate = data
+      },
+      error: (error) => {
+        console.warn(
+          'There was an error when requestion available date.',
+          error
+        )
+      },
+    })
+  }
+
   /**
    * Ask the API for default data
    * If it fails, read the local data
@@ -92,10 +114,9 @@ export class MapService {
           'There was an error with API.',
           error
         )
-        this.showSnackbar("There was an ERROR with API.")
         this.subscription = this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
           this.pantagruelData = data
-          this.showSnackbar("SUCCESS with default data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+          this.showSnackbar("The API could not be accessed. The default data are displayed")
           this._prepareData()
           this.drawOnMap(this.selectedOptions)
           this.isDataLoading$.next(false)
@@ -115,13 +136,13 @@ export class MapService {
   public askData(url: string, dataUpdated: Pantagruel) {
     this.isDataLoading$.next(true)
     this.showSnackbar("Requesting API...")
-    if ( this.subscription ) {
+    if (this.subscription) {
       this.subscription.unsubscribe()
     }
     this.subscription = this._dataService.postAPI(url, dataUpdated).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        this.showSnackbar("SUCCESS with API data (POST) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+        this.showSnackbar("SUCCESS with API : edited data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
@@ -130,6 +151,7 @@ export class MapService {
         }
       },
       error: (error) => {
+        this.showSnackbar("Error with data send: " + error.statusText)
         console.warn(
           'There was an ERROR with POST request',
           error

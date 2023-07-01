@@ -180,15 +180,8 @@ export class BusService {
     businfoEl.buses.push(bus)
     // search bus at the same coord
     Object.keys(data.bus).forEach((b) => {
-      // if find a bus with same coord bus it's not the same, add tot lsit of bu
       if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
-        console.log("find an other bus at: "+ bus.coord.toString()+" others is " + bus.index + " new is " + data.bus[b].index)
           businfoEl.buses.push(data.bus[b])
-          // if this other bus has a trasnformer, add to list of transformer
-          if (data.bus[b].transformer){
-            //console.log("second has a the transfo: "+ data.bus[b].transformer.index)
-            //businfoEl.transformers.push(data.bus[b].transformer)
-          }
       }
     });
     document.body.appendChild(businfoEl);
