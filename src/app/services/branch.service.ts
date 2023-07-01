@@ -70,6 +70,10 @@ export class BranchService {
 
       branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
       //arrowHead.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+      branch.on('click', function(e:any){
+        const latlng = map.mouseEventToLatLng(e.originalEvent);
+        map.panTo(latlng);
+      });
       branches.addLayer(branch)
     })
     map.addLayer(branches)
