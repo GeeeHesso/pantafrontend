@@ -30,8 +30,8 @@ export class BusService {
   drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach((b) => {
       //Position TODO: why lat long reverse ? [1][0]
-      const latLng: LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
-      const busIcon = L.circleMarker(latLng, {
+      const latlon: LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
+      const busIcon = L.circleMarker(latlon, {
         radius: 2,
         pane: 'markerPane' // explicit position
       });
@@ -56,9 +56,6 @@ export class BusService {
         });
 
       busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]));
-      busIcon.addEventListener("click", function (){
-        map.panTo(latLng);
-      });
       busIcon.addTo(map);
     });
   }
