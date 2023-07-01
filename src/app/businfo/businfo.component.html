@@ -27,11 +27,11 @@
                   <div appContentEditableCheck [load]=load [bus]=bus class="tabInput"
                        [contentEditable]="this.containerService.editMode">
                   {{ load.consumeMW }}</div> MW ({{load.index}})
-                  <!--button class="mat-icon-button" aria-label="Save"
+                  <button class="mat-icon-button" aria-label="Save"
                           [hidden]="!this.containerService.editMode"
                           (click)="this.saveLoad(load)" id="btnSaveLoad">
                     <i class="material-icons">save</i>
-                  </button-->
+                  </button>
                   <br>
                   Population: {{ load.pop }}
                 </div>
@@ -54,11 +54,11 @@
                         (click)="this.cancelGen(gen)">
                   <i class="material-icons">cancel</i>
                 </button-->
-                <!--button class="mat-icon-button" aria-label="Save"
+                <button class="mat-icon-button" aria-label="Save"
                         [hidden]="!this.containerService.editMode"
                         (click)="this.saveGen(gen)" id="btnSaveGen">
                   <i class="material-icons">save</i>
-                </button-->
+                </button>
               </td>
             </tr>
           </table>
