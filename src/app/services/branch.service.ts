@@ -6,6 +6,8 @@ import {Branch} from "../models/branch.model";
 import {NgElement, WithProperties} from "@angular/elements";
 import {BranchinfoComponent} from "../branchinfo/branchinfo.component";
 import {Pantagruel} from "../models/pantagruel";
+// @ts-ignore
+import {antPath} from "leaflet-ant-path";
 
 @Injectable({
   providedIn: 'root'
@@ -34,11 +36,28 @@ export class BranchService {
       const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
 
       // Style of branch
-      let branch = new L.Polyline(pointList, {
-          weight: weight,
-          color: color,
-        }
-      )
+      let branch;
+      if (data.branch[b].loadInjected > 100){
+        branch = antPath(pointList, {
+          "delay": 400,
+          "dashArray": [
+            10,
+            20
+          ],
+          "weight": weight,
+          "color": "#FF0004",
+          "pulseColor": color,
+          "paused": false,
+          "reverse": false,
+          "hardwareAccelerated": true
+        })
+      } else {
+        branch = new L.Polyline(pointList, {
+            weight: weight,
+            color: color
+          }
+        )
+      }
       branches.addLayer(branch)
 
       /*// @ts-ignore
@@ -85,8 +104,13 @@ export class BranchService {
         if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
+        if(data.branch[b].index === 8335){
+          data.branch[b].loadInjected = 150
+        }
         const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
-        const svgHtml = this._transformer( color);
+        const strokeColor = showColor ? (data.branch[b].loadInjected>100 ? '#ff0000' : '#000000') : '#000000'
+
+        const svgHtml = this._transformer(color, strokeColor);
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
@@ -109,16 +133,17 @@ export class BranchService {
 
   /**
    * Transformer SVG object
-   * @param color of the transformer
+   * @param color inside the circle
+   * @param colorStroke of the line and circle
    * @private
    */
-  private _transformer(color: string) {
+  private _transformer(color: string, colorStroke: string) {
     return (
       `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
-        <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke: #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
-        <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke:  #000000; stroke-width: 2px; fill: ` + color + `; fill-opacity: 0.5" ></ellipse>
-        <rect x="10" y="40" width="2" height="10" style="fill:  #000000;" ></rect>
+        <rect x="10" y="0" width="2" height="10" style="fill:`+colorStroke+`; stroke:`+colorStroke+`;"></rect>
+        <ellipse cx="11" cy="20" rx="10" ry="10" style="stroke:`+colorStroke+`; stroke-width: 2px; fill:`+color+`; fill-opacity: 0.5" ></ellipse>
+        <ellipse cx="11" cy="30" rx="10" ry="10" style="stroke:`+colorStroke+`; stroke-width: 2px; fill:`+color+ `; fill-opacity: 0.5" ></ellipse>
+        <rect x="10" y="40" width="2" height="10" style="fill:`+colorStroke+`;" ></rect>
     </svg>`
     );
   }
@@ -140,8 +165,11 @@ export class BranchService {
     let g = 255;
     let b = 255;
 
+    if (percentage > 100){
+      return this._rgbToHex(100, 0, 0)
+    }
     // if 50% --> green
-    if (percentage == 50) {
+    else if (percentage == 50) {
       r = 0;
       b = 0;
     }
