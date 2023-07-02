@@ -1,23 +1,38 @@
 <mat-tab-group mat-stretch-tabs="false" headerPosition="below">
   <mat-tab *ngIf="branch" label="Summary">
-    <table>
-      <tr>
-        <th>Branch index</th>
-        <th>{{ branch.index }}</th>
-      </tr>
-      <tr>
-        <th>Load injected</th>
-        <td>{{ branch.loadInjected }} %</td>
-      </tr>
-      <tr>
-        <th>Total power</th>
-        <td>{{ branch.totalPowerMW }} / {{branch.thermalRatingMW}} MW </td>
-      </tr>
-      <tr>
-        <th>Losses</th>
-        <td>{{ branch.losses }} MW</td>
-      </tr>
-    </table>
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>
+          {{ branch.fromBus.name }} - {{ branch.toBus.name }} ({{ branch.fromBus.country }})
+          <button class="mat-icon-button" aria-label="Cancel"
+                  [hidden]="this.containerService.editMode"
+                  (click)="this.containerService.handleEditMode()">
+            <i class="material-icons">edit</i>
+          </button>
+        </mat-card-title>
+        <mat-card-subtitle></mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <table>
+          <tr>
+            <th>Branch index</th>
+            <th>{{ branch.index }}</th>
+          </tr>
+          <tr>
+            <th>Load injected</th>
+            <td>{{ branch.loadInjected }} %</td>
+          </tr>
+          <tr>
+            <th>Total power</th>
+            <td>{{ branch.totalPowerMW }} / {{branch.thermalRatingMW}} MW </td>
+          </tr>
+          <tr>
+            <th>Losses</th>
+            <td>{{ branch.losses }} MW</td>
+          </tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
   </mat-tab>
   <mat-tab *ngIf="branch" label="Detail">
     <div><b>BRANCH {{ branch.index }}</b><br>

@@ -1,15 +1,20 @@
-import { NgIf } from '@angular/common';
+import {NgForOf, NgIf} from '@angular/common';
 import { Component, Input} from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import {Branch} from "../models/branch.model";
+import {MatCardModule} from "@angular/material/card";
+import {ContainerService} from "../services/container.service";
+import {MatIconModule} from "@angular/material/icon";
+import {DirectivesModule} from "../directives.module";
 
 @Component({
   selector: 'app-branchinfo',
   templateUrl: './branchinfo.component.html',
   styleUrls: ['./branchinfo.component.scss'],
   standalone: true,
-  imports: [MatTabsModule, NgIf],
+  imports: [MatTabsModule, NgIf, NgForOf, MatCardModule, MatIconModule, DirectivesModule],
 })
 export class BranchinfoComponent {
+  constructor(public containerService: ContainerService) {}
   @Input() branch!: Branch;
 }

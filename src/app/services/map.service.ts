@@ -241,9 +241,9 @@ export class MapService {
       this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].thermalRatingMW = Math.round(((Math.abs(this.pantagruelData.branch[br].rate_a) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].losses = Math.round(Math.abs(((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt))*this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
-      this.pantagruelData.branch[br].f_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus].coord[0]]
-      this.pantagruelData.branch[br].t_coord = [this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[1], this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus].coord[0]]
-    })
+      this.pantagruelData.branch[br].fromBus = this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus]
+      this.pantagruelData.branch[br].toBus = this.pantagruelData.bus[this.pantagruelData.branch[br].t_bus]
+ })
     this._dataService.setConstOfDataSet(this.pantagruelData)
   }
 

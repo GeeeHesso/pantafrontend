@@ -3,7 +3,7 @@
     <mat-card>
       <mat-card-header>
         <mat-card-title>
-          {{ buses[0].name }} - {{ buses[0].country }}
+          {{ buses[0].name }} ({{ buses[0].country }})
           <button class="mat-icon-button" aria-label="Cancel"
                   [hidden]="this.containerService.editMode"
                   (click)="this.containerService.handleEditMode()">

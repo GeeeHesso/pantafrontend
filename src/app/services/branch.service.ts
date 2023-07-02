@@ -28,55 +28,44 @@ export class BranchService {
     let branches = L.layerGroup();
     Object.keys(data.branch).forEach(b => {
 
-      const pointA = new L.LatLng(data.branch[b].f_coord[0], data.branch[b].f_coord[1]);
-      const pointB = new L.LatLng(data.branch[b].t_coord[0], data.branch[b].t_coord[1]);
+      const pointA = new L.LatLng(data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]);
+      const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0]);
       const pointList = [pointA, pointB];
 
       const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
       const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
 
       // Style of branch
-      let branch;
-      if (data.branch[b].loadInjected > 100){
-        branch = antPath(pointList, {
-          "delay": 400,
-          "dashArray": [
-            10,
-            20
-          ],
-          "weight": weight,
-          "color": "#FF0004",
-          "pulseColor": color,
-          "paused": false,
-          "reverse": false,
-          "hardwareAccelerated": true
-        })
-      } else {
-        branch = new L.Polyline(pointList, {
-            weight: weight,
-            color: color
-          }
-        )
-      }
+      let branch = new L.Polyline(pointList, {
+          weight: weight,
+          color: color
+        }
+      )
       branches.addLayer(branch)
-
-      /*// @ts-ignore
-      var arrowHead = L.polylineDecorator(branch, {
-        patterns: [
-          // @ts-ignore
-          {offset: '50%', repeat: 0, symbol: L.Symbol.arrowHead({pixelSize: weight*2, polygon: false, pathOptions:
-                {stroke: true, color: color}})}
-        ]})*/
-
       branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
-      //arrowHead.bindPopup(() => this._createPopupWithTab(data.branch[b]));
       branch.on('click', function(e:any){
         const latlng = map.mouseEventToLatLng(e.originalEvent);
         map.panTo(latlng);
       });
       branches.addLayer(branch)
+
+      if (data.branch[b].loadInjected > 100){
+        const dashedBranch = new L.Polyline(pointList, {
+            weight: weight,
+            color: 'black',
+            dashArray: '5, 10'
+          }
+        )
+        branches.addLayer(dashedBranch)
+        dashedBranch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+        branch.on('click', function(e:any){
+          const latlng = map.mouseEventToLatLng(e.originalEvent);
+          map.panTo(latlng);
+        });
+      }
     })
     map.addLayer(branches)
+
   }
 
   /**
@@ -107,7 +96,7 @@ export class BranchService {
 
     Object.keys(data.branch).forEach(b => {
       if (data.branch[b].transformer) {
-        if (data.branch[b].f_coord[0] != data.branch[b].t_coord[0] || data.branch[b].f_coord[1] != data.branch[b].t_coord[1]) {
+        if (data.branch[b].fromBus.coord[0] != data.branch[b].toBus.coord[0] || data.branch[b].fromBus.coord[1] != data.branch[b].toBus.coord[1]) {
           console.warn("The transformer on branch " + data.branch[b].index + " has 2 coordinates different")
         }
 
@@ -125,14 +114,14 @@ export class BranchService {
           popupAnchor: [0, 0],
         });
         map.getPane("transfoMarker")!.style.zIndex = String(400 + data.branch[b].loadInjected)
-        let branchIcon = L.marker([data.branch[b].f_coord[0], data.branch[b].f_coord[1]], {
+        let branchIcon = L.marker([data.branch[b].fromBus.coord[0], data.branch[b].fromBus.coord[1]], {
           icon: svgIcon,
           pane: "transfoMarker"
         });
 
         map.addLayer(branchIcon)
       } else {
-        if (data.branch[b].f_coord[0] == data.branch[b].t_coord[0] && data.branch[b].f_coord[1] == data.branch[b].t_coord[1]) {
+        if (data.branch[b].fromBus.coord[0] == data.branch[b].toBus.coord[0] && data.branch[b].fromBus.coord[1] == data.branch[b].toBus.coord[1]) {
           console.warn("The branch " + data.branch[b].index + " cannot be display. The from coordinates are the same as the to coordinates")
         }
       }
@@ -174,7 +163,7 @@ export class BranchService {
     let b = 255;
 
     if (percentage > 100){
-      return this._rgbToHex(100, 0, 0)
+      return this._rgbToHex(255, 0, 0)
     }
     // if 50% --> green
     else if (percentage == 50) {

@@ -1,3 +1,5 @@
+import {Bus} from "./bus.model";
+
 export class Branch {
 
   constructor(public br_r: number,
@@ -25,8 +27,8 @@ export class Branch {
               public totalPowerMW : number,
               public thermalRatingMW : number,
               public losses : number,
-              public f_coord : number[],
-              public t_coord: number[]
+              public fromBus : Bus,
+              public toBus : Bus
               ) {
 
   }
