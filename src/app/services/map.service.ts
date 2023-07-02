@@ -166,6 +166,18 @@ export class MapService {
     })
   }
 
+  public resetData(){
+    this.pantagruelData = JSON.parse(JSON.stringify(this.originalData))
+    this.drawOnMap(this.selectedOptions)
+    this.isDataLoading$.next(false)
+    Object.keys(this.pantagruelData.gen).forEach((g) => {
+      if (this.pantagruelData.gen[g].index == 293){
+        console.log(g)
+        console.log(this.pantagruelData.gen[g])
+      }
+    })
+  }
+
   private handleError(error: any){
     console.warn(
       'There was an ERROR with POST request',
@@ -174,9 +186,7 @@ export class MapService {
     console.log(error.message)
     if (error.status == 422){
       this.showSnackbar("Error "+error.status+" : data not valid")
-      this.pantagruelData = JSON.parse(JSON.stringify(this.originalData))
-      this.drawOnMap(this.selectedOptions)
-      this.isDataLoading$.next(false)
+      this.resetData()
 
     } else if (error.status == 500) {
       this.showSnackbar("Error "+error.status+" :  model has no results. LAST RESULT data are displayed")
@@ -294,6 +304,8 @@ export class MapService {
     this._dataService.setConstOfDataSet(this.pantagruelData)
   }
 
+
+
   private _initOptions() {
     let optionLs = localStorage.getItem('Display options');
     if (optionLs) {
@@ -308,6 +320,7 @@ export class MapService {
    * Prepare and display data on the map
    */
   public drawOnMap(option: MapOptions) {
+    this.map.closePopup()
     this.clearMap()
     if (option.showBranch)
       this._branchService.drawBranch(this.map, this.pantagruelData, option.showBranchColor, option.showBranchWidth)

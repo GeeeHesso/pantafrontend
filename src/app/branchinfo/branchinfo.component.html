@@ -4,7 +4,7 @@
       <mat-card-header>
         <mat-card-title>
           {{ branchesFT[0].fromBus.name }} → {{ branchesFT[0].toBus.name }} ({{ branchesFT[0].fromBus.country }})
-          <button class="mat-icon-button" aria-label="Cancel"
+          <button class="mat-icon-button" aria-label="Edit"
                   [hidden]="this.containerService.editMode"
                   (click)="this.containerService.handleEditMode()">
             <i class="material-icons">edit</i>
@@ -22,7 +22,7 @@
               {{ branch.index }}
               <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
                                 [checked]="branch.br_status==1" color="primary"
-                                (change)="this.toggleBranch(branch, $event.source.checked)">
+                                (change)="this.containerService.toggleBranch(branch, $event.source.checked)">
               </mat-slide-toggle>
             </th>
           </tr>
@@ -58,7 +58,7 @@
               <th>{{ branch.index }}
                 <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
                                   [checked]="branch.br_status==1" color="primary"
-                                  (change)="this.toggleBranch(branch, $event.source.checked)">
+                                  (change)="this.containerService.toggleBranch(branch, $event.source.checked)">
                 </mat-slide-toggle>
               </th>
             </tr>

@@ -1,5 +1,6 @@
 import { Directive } from '@angular/core';
 import {MapService} from "./map.service";
+import {Branch} from "../models/branch.model";
 
 @Directive()
 export class ContainerService {
@@ -12,12 +13,10 @@ export class ContainerService {
   public cancelEdit(){
     this.editMode = false
     this.editionMade = false
-    this.mapService.pantagruelData = JSON.parse(JSON.stringify(this.mapService.originalData))
-    this.mapService.lastResultData = JSON.parse(JSON.stringify(this.mapService.originalData))
-    this.mapService.drawOnMap(this.mapService.selectedOptions)
-    this.mapService.map.closePopup()
+    this.mapService.resetData()
     const editsDrawer: HTMLElement = document.getElementById("btnEditsDrawer") as HTMLElement
     editsDrawer.click()
+
   }
 
   public handleEditMode(){
@@ -29,5 +28,22 @@ export class ContainerService {
     this.drawerOpened="editsmade"
     const editsDrawer: HTMLElement = document.getElementById("btnEditsDrawer") as HTMLElement
     editsDrawer.click()
+  }
+
+  public toggleBranch(branch: Branch, e: boolean){
+    let branchStatus = e ? 1 : 0
+    if (branchStatus != branch.br_status){
+      this.handleDrawerInEditMode()
+      this.editionMade = true;
+    }
+    if (branchStatus){
+      branch.br_status = 1
+      branch.loadInjected = branch.oldLoadInjected
+      branch.totalPowerMW = branch.oldTotalPowerMW
+    } else {
+      branch.br_status = 0
+      branch.loadInjected = 0
+      branch.totalPowerMW = 0
+    }
   }
 }

@@ -4,7 +4,7 @@
       <mat-card-header>
         <mat-card-title>
           {{ buses[0].name }} ({{ buses[0].country }})
-          <button class="mat-icon-button" aria-label="Cancel"
+          <button class="mat-icon-button" aria-label="Edit"
                   [hidden]="this.containerService.editMode"
                   (click)="this.containerService.handleEditMode()">
             <i class="material-icons">edit</i>
@@ -62,6 +62,10 @@
                 </svg>
               </th>
               <td>{{ trans.f_bus }} → {{ trans.t_bus }} ({{trans.index}})
+                <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
+                                  [checked]="trans.br_status==1" color="primary"
+                                  (change)="this.containerService.toggleBranch(trans, $event.source.checked)">
+                </mat-slide-toggle>
                 <br>
                 Load injected: {{trans.loadInjected}} %
                 <br>
