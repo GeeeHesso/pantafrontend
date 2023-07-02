@@ -18,7 +18,13 @@
           <table>
           <tr>
             <th>Branch index</th>
-            <th>{{ branch.index }}</th>
+            <th>
+              {{ branch.index }}
+              <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
+                                [checked]="branch.br_status==1" color="primary"
+                                (change)="this.toggleBranch(branch, $event.source.checked)">
+              </mat-slide-toggle>
+            </th>
           </tr>
           <tr>
             <th>Load injected</th>
@@ -40,11 +46,6 @@
       <mat-card-header>
         <mat-card-title>
           {{ branchesTF[0].fromBus.name }} → {{ branchesTF[0].toBus.name }} ({{ branchesTF[0].fromBus.country }})
-          <button class="mat-icon-button" aria-label="Cancel"
-                  [hidden]="this.containerService.editMode"
-                  (click)="this.containerService.handleEditMode()">
-            <i class="material-icons">edit</i>
-          </button>
         </mat-card-title>
         <mat-card-subtitle></mat-card-subtitle>
       </mat-card-header>
@@ -54,7 +55,12 @@
           <table>
             <tr>
               <th>Branch index</th>
-              <th>{{ branch.index }}</th>
+              <th>{{ branch.index }}
+                <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
+                                  [checked]="branch.br_status==1" color="primary"
+                                  (change)="this.toggleBranch(branch, $event.source.checked)">
+                </mat-slide-toggle>
+              </th>
             </tr>
             <tr>
               <th>Load injected</th>

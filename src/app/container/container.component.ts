@@ -13,7 +13,6 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatNativeDateModule} from "@angular/material/core";
 import {MatInputModule} from "@angular/material/input";
-import {PANTAGRUEL_API_DATETIME_PATH} from "../global";
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {DataService} from "../services/data.service";
 import {MatSelectModule} from "@angular/material/select";
@@ -111,7 +110,7 @@ export class ContainerComponent implements OnInit {
     this.mapService.pantagruelData.date = datetime
     if (this.mapService.pantagruelData.date == datetime) {
       console.log("POST API data : " + datetime.day + "/" + datetime.month + "/" + datetime.year + " " + datetime.hour + ":00")
-      this.mapService.askData(PANTAGRUEL_API_DATETIME_PATH, this.mapService.pantagruelData);
+      this.mapService.askDataDateTime(this.mapService.pantagruelData);
     }
   }
 

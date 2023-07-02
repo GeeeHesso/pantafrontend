@@ -6,7 +6,6 @@ import {MatButtonModule} from "@angular/material/button";
 import {MapService} from "../services/map.service";
 import {MatToolbarModule} from "@angular/material/toolbar";
 import {ContainerService} from "../services/container.service";
-import {PANTAGRUEL_API_DC_PF_PATH} from "../global";
 
 @Component({
   selector: 'app-drawer-edits',
@@ -26,7 +25,7 @@ export class DrawerEditsComponent {
   }
 
   public pd_dc_pf(){
-    this._mapService.askData(PANTAGRUEL_API_DC_PF_PATH, this._mapService.pantagruelData);
+    this._mapService.askDataPF(this._mapService.pantagruelData);
     this.containerService.mapService.map.closePopup()
   }
 

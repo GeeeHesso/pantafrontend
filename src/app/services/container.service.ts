@@ -13,6 +13,7 @@ export class ContainerService {
     this.editMode = false
     this.editionMade = false
     this.mapService.pantagruelData = JSON.parse(JSON.stringify(this.mapService.originalData))
+    this.mapService.lastResultData = JSON.parse(JSON.stringify(this.mapService.originalData))
     this.mapService.drawOnMap(this.mapService.selectedOptions)
     this.mapService.map.closePopup()
     const editsDrawer: HTMLElement = document.getElementById("btnEditsDrawer") as HTMLElement

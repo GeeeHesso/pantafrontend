@@ -24,7 +24,9 @@ export class Branch {
               public pf: number,
               // Added properties
               public loadInjected : number,
+              public oldLoadInjected : number,
               public totalPowerMW : number,
+              public oldTotalPowerMW : number,
               public thermalRatingMW : number,
               public losses : number,
               public fromBus : Bus,

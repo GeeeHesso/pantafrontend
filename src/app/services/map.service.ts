@@ -5,7 +5,7 @@ import {BranchService} from "./branch.service";
 import {Pantagruel} from "../models/pantagruel";
 import {
   PANTAGRUEL_API_AVAILABLE_DATES,
-  PANTAGRUEL_API_DATETIME_PATH,
+  PANTAGRUEL_API_DATETIME_PATH, PANTAGRUEL_API_DC_PF_PATH,
   PANTAGRUEL_API_DEFAULT_PATH,
   PANTAGRUEL_LOCAL_PATH
 } from "../global";
@@ -23,6 +23,7 @@ export class MapService {
   public pantagruelData!: Pantagruel;
   public entsoeAvailableDate!: [Date];
   public originalData!: Pantagruel;
+  public lastResultData!: Pantagruel;
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true);
   public DEFAULT_OPTIONS: MapOptions = new MapOptions(false, true, true, true, true, true, false, false, true, false, false, 6, new LatLng(48,10))
   public userOptions!: MapOptions
@@ -103,25 +104,15 @@ export class MapService {
     this.subscription = this._dataService.getJSON(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+        //this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
         this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
+        this.lastResultData = JSON.parse(JSON.stringify(this.pantagruelData))
       },
       error: (error) => {
-        console.warn(
-          'There was an error with API.',
-          error
-        )
-        this.subscription = this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
-          this.pantagruelData = data
-          this.showSnackbar("The API could not be accessed. The default data are displayed")
-          this._prepareData()
-          this.drawOnMap(this.selectedOptions)
-          this.isDataLoading$.next(false)
-          this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
-        })
+        this.handleError(error)
       },
     })
   }
@@ -130,35 +121,89 @@ export class MapService {
    * POST the data edited to the API url in parameter
    * and read returned data
    * If it fails, read default data
-   * @param url
-   * @param dataUpdated
+   * @param data
    */
-  public askData(url: string, dataUpdated: Pantagruel) {
+  public askDataDateTime(data: Pantagruel) {
     this.isDataLoading$.next(true)
     this.showSnackbar("Requesting API...")
     if (this.subscription) {
       this.subscription.unsubscribe()
     }
-    this.subscription = this._dataService.postAPI(url, dataUpdated).subscribe({
+    this.subscription = this._dataService.postAPI(PANTAGRUEL_API_DATETIME_PATH, data).subscribe({
       next: (data) => {
         this.pantagruelData = data
-        this.showSnackbar("SUCCESS with API : edited data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
         this._prepareData()
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
-        if (url == PANTAGRUEL_API_DATETIME_PATH){
-          this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
-        }
+        this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
+        this.lastResultData = JSON.parse(JSON.stringify(this.pantagruelData))
+        this.showSnackbar("SUCCESS with API : data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
       },
       error: (error) => {
-        this.showSnackbar("Error with data send: " + error.statusText + " ("+error.status+")")
-        console.warn(
-          'There was an ERROR with POST request',
-          error
-        )
-        this.getDefaultData();
+        this.handleError(error)
       },
     })
+  }
+
+  public askDataPF(dataUpdated: Pantagruel) {
+    this.isDataLoading$.next(true)
+    this.showSnackbar("Requesting API...")
+    if (this.subscription) {
+      this.subscription.unsubscribe()
+    }
+    this.subscription = this._dataService.postAPI(PANTAGRUEL_API_DC_PF_PATH, dataUpdated).subscribe({
+      next: (data) => {
+        this.showSnackbar("SUCCESS with API : EDITED data from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+        this.pantagruelData = data
+        this._prepareData()
+        this.drawOnMap(this.selectedOptions)
+        this.isDataLoading$.next(false)
+        this.lastResultData = JSON.parse(JSON.stringify(this.pantagruelData))
+      },
+      error: (error) => {
+        this.handleError(error)
+      },
+    })
+  }
+
+  private handleError(error: any){
+    console.warn(
+      'There was an ERROR with POST request',
+      error
+    )
+    console.log(error.message)
+    if (error.status == 422){
+      this.showSnackbar("Error "+error.status+" : data not valid")
+      this.pantagruelData = JSON.parse(JSON.stringify(this.originalData))
+      this.drawOnMap(this.selectedOptions)
+      this.isDataLoading$.next(false)
+
+    } else if (error.status == 500) {
+      this.showSnackbar("Error "+error.status+" :  model has no results. LAST RESULT data are displayed")
+      this.pantagruelData = JSON.parse(JSON.stringify(this.lastResultData))
+      this.drawOnMap(this.selectedOptions)
+      this.isDataLoading$.next(false)
+
+    } else if (error.status == 0) {
+      if (this.pantagruelData == null){
+        this.showSnackbar("Error "+error.status+" :  the API could not be accessed. The LOCAL data are displayed")
+        this.subscription = this._dataService.getJSON(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
+          this.pantagruelData = data
+          this._prepareData()
+          this.drawOnMap(this.selectedOptions)
+          this.isDataLoading$.next(false)
+          this.originalData = JSON.parse(JSON.stringify(this.pantagruelData))
+          this.lastResultData = JSON.parse(JSON.stringify(this.pantagruelData))
+        })
+      } else {
+        this.showSnackbar("Error "+error.status+" :  the API could not be accessed. LAST LOADED data are displayed")
+        this.pantagruelData = this.lastResultData
+        this.drawOnMap(this.selectedOptions)
+        this.isDataLoading$.next(false)
+      }
+    } else {
+      this.showSnackbar("Error with data send: " + error.statusText + " ("+error.status+")")
+    }
   }
 
   /**
@@ -238,7 +283,9 @@ export class MapService {
 
     Object.keys(this.pantagruelData.branch).forEach(br => {
       this.pantagruelData.branch[br].loadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100)
+      this.pantagruelData.branch[br].oldLoadInjected = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) / this.pantagruelData.branch[br].rate_a) + Number.EPSILON) * 100)
       this.pantagruelData.branch[br].totalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
+      this.pantagruelData.branch[br].oldTotalPowerMW = Math.round(((Math.abs(this.pantagruelData.branch[br].pf) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].thermalRatingMW = Math.round(((Math.abs(this.pantagruelData.branch[br].rate_a) * this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].losses = Math.round(Math.abs(((Math.abs(this.pantagruelData.branch[br].pf) - Math.abs(this.pantagruelData.branch[br].pt))*this.pantagruelData.baseMVA) + Number.EPSILON) * 100) / 100
       this.pantagruelData.branch[br].fromBus = this.pantagruelData.bus[this.pantagruelData.branch[br].f_bus]
