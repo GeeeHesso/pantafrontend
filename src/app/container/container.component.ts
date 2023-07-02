@@ -72,7 +72,6 @@ export class ContainerComponent implements OnInit {
   }
 
   toggleEditsDrawer() {
-    console.log(this.containerService.drawerOpened)
     if (this.containerService.drawerOpened == "edits") {
       this.containerService.drawerOpened = "none"
       this.drawer.close()

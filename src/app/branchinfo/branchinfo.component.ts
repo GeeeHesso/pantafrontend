@@ -16,5 +16,6 @@ import {DirectivesModule} from "../directives.module";
 })
 export class BranchinfoComponent {
   constructor(public containerService: ContainerService) {}
-  @Input() branch!: Branch;
+  @Input() branchesFT!: Branch[];
+  @Input() branchesTF!: Branch[];
 }

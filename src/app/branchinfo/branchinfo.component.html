@@ -1,9 +1,9 @@
 <mat-tab-group mat-stretch-tabs="false" headerPosition="below">
-  <mat-tab *ngIf="branch" label="Summary">
+  <mat-tab label="Summary">
     <mat-card>
       <mat-card-header>
         <mat-card-title>
-          {{ branch.fromBus.name }} - {{ branch.toBus.name }} ({{ branch.fromBus.country }})
+          {{ branchesFT[0].fromBus.name }} → {{ branchesFT[0].toBus.name }} ({{ branchesFT[0].fromBus.country }})
           <button class="mat-icon-button" aria-label="Cancel"
                   [hidden]="this.containerService.editMode"
                   (click)="this.containerService.handleEditMode()">
@@ -13,7 +13,9 @@
         <mat-card-subtitle></mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-        <table>
+        <div *ngFor="let branch of branchesFT">
+          <hr>
+          <table>
           <tr>
             <th>Branch index</th>
             <th>{{ branch.index }}</th>
@@ -31,10 +33,48 @@
             <td>{{ branch.losses }} MW</td>
           </tr>
         </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <mat-card *ngIf="branchesTF.length > 0">
+      <mat-card-header>
+        <mat-card-title>
+          {{ branchesTF[0].fromBus.name }} → {{ branchesTF[0].toBus.name }} ({{ branchesTF[0].fromBus.country }})
+          <button class="mat-icon-button" aria-label="Cancel"
+                  [hidden]="this.containerService.editMode"
+                  (click)="this.containerService.handleEditMode()">
+            <i class="material-icons">edit</i>
+          </button>
+        </mat-card-title>
+        <mat-card-subtitle></mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngFor="let branch of branchesTF">
+          <hr>
+          <table>
+            <tr>
+              <th>Branch index</th>
+              <th>{{ branch.index }}</th>
+            </tr>
+            <tr>
+              <th>Load injected</th>
+              <td>{{ branch.loadInjected }} %</td>
+            </tr>
+            <tr>
+              <th>Total power</th>
+              <td>{{ branch.totalPowerMW }} / {{branch.thermalRatingMW}} MW </td>
+            </tr>
+            <tr>
+              <th>Losses</th>
+              <td>{{ branch.losses }} MW</td>
+            </tr>
+          </table>
+        </div>
       </mat-card-content>
     </mat-card>
   </mat-tab>
-  <mat-tab *ngIf="branch" label="Detail">
+  <div *ngFor="let branch of branchesFT">
+  <mat-tab *ngIf="branch" label="{{ branch.index }}">
     <div><b>BRANCH {{ branch.index }}</b><br>
       br_r: {{ branch.br_r }}<br>
       rate_a: {{ branch.rate_a }}<br>
@@ -47,4 +87,20 @@
       tap: {{ branch.tap }}<br>
       pf: {{ branch.pf }}</div>
   </mat-tab>
+  </div>
+  <div *ngFor="let branch of branchesTF">
+    <mat-tab *ngIf="branch" label="{{ branch.index }}">
+      <div><b>BRANCH {{ branch.index }}</b><br>
+        br_r: {{ branch.br_r }}<br>
+        rate_a: {{ branch.rate_a }}<br>
+        pt: {{ branch.pt }}<br>
+        br_x: {{ branch.br_x }}<br>
+        angmin: {{ branch.angmin }}<br>
+        angmax: {{ branch.angmax }}<br>
+        transformer: {{ branch.transformer }}<br>
+        qt: {{ branch.qt }}<br>
+        tap: {{ branch.tap }}<br>
+        pf: {{ branch.pf }}</div>
+    </mat-tab>
+  </div>
 </mat-tab-group>

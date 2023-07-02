@@ -25,9 +25,10 @@ export class BranchService {
    * @param showWidth boolean to show proportional width (thermal rate)
    */
   drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean){
-    let branches = L.layerGroup();
-    Object.keys(data.branch).forEach(b => {
+    let branches = L.layerGroup()
 
+    // Draw all the branches
+    Object.keys(data.branch).forEach(b => {
       const pointA = new L.LatLng(data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]);
       const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0]);
       const pointList = [pointA, pointB];
@@ -41,48 +42,75 @@ export class BranchService {
           color: color
         }
       )
+
       branches.addLayer(branch)
-      branch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
+      branch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]));
       branch.on('click', function(e:any){
         const latlng = map.mouseEventToLatLng(e.originalEvent);
         map.panTo(latlng);
       });
       branches.addLayer(branch)
+    })
 
+    // Draw a dashed branches over the other if  load injected > 150
+    Object.keys(data.branch).forEach(b => {
       if (data.branch[b].loadInjected > 100){
+
+        const pointA = new L.LatLng(data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]);
+        const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0]);
+        const pointList = [pointA, pointB];
+        const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
+
         const dashedBranch = new L.Polyline(pointList, {
             weight: weight,
             color: 'black',
             dashArray: '5, 10'
           }
         )
+
         branches.addLayer(dashedBranch)
-        dashedBranch.bindPopup(() => this._createPopupWithTab(data.branch[b]));
-        branch.on('click', function(e:any){
+        dashedBranch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]));
+        dashedBranch.on('click', function(e:any){
           const latlng = map.mouseEventToLatLng(e.originalEvent);
           map.panTo(latlng);
         });
       }
     })
-    map.addLayer(branches)
 
+    map.addLayer(branches)
   }
 
   /**
    * Popup with branch information construction
    * @param branch
+   * @param data to search branch with same coord
    * @private
    */
-  private _createPopupWithTab(branch: Branch) {
+  private _createPopupWithTab(data: any, branch: Branch) {
     const branchInfoEl: NgElement & WithProperties<BranchinfoComponent> = document.createElement('branchinfo-element') as any;
     // Listen to the close event
     branchInfoEl.addEventListener('closed', () =>
       document.body.removeChild(branchInfoEl)
     );
 
-    branchInfoEl.branch = branch;
-    document.body.appendChild(branchInfoEl);
-    return branchInfoEl;
+    branchInfoEl.branchesFT = [];
+    branchInfoEl.branchesTF = [];
+    branchInfoEl.branchesFT.push(branch)
+    // search branch with same coords
+    Object.keys(data.branch).forEach((br) => {
+      if (data.branch[br].f_bus == branch.f_bus && data.branch[br].t_bus == branch.t_bus && data.branch[br].index !== branch.index  ) {
+        branchInfoEl.branchesFT.push(data.branch[br])
+      }
+    })
+    // search branch with same coords but in opposite (no case for now)
+    Object.keys(data.branch).forEach((br) => {
+      if (data.branch[br].f_bus == branch.t_bus && data.branch[br].t_bus == branch.f_bus) {
+        console.log(data.branch[br].index +" is opposite of "+ branch.index)
+        branchInfoEl.branchesTF.push(data.branch[br])
+      }
+    })
+    document.body.appendChild(branchInfoEl)
+    return branchInfoEl
   }
 
   /**

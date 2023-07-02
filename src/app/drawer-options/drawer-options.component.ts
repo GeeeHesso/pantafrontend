@@ -64,7 +64,6 @@ export class DrawerOptionsComponent {
    * Reset display to last saved made by user
    */
   reloadOptions(){
-    console.log(this.mapService.userOptions)
     this.mapService.selectedOptions = Object.assign({}, this.mapService.userOptions)
     this.apply(this.mapService.userOptions)
     this.mapService.map.flyTo(this.mapService.userOptions.center, this.mapService.userOptions.zoom)
