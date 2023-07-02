@@ -142,7 +142,7 @@ export class BranchService {
           popupAnchor: [0, 0],
         });
         map.getPane("transfoMarker")!.style.zIndex = String(400 + data.branch[b].loadInjected)
-        let branchIcon = L.marker([data.branch[b].fromBus.coord[0], data.branch[b].fromBus.coord[1]], {
+        let branchIcon = L.marker([data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]], {
           icon: svgIcon,
           pane: "transfoMarker"
         });
