@@ -3,55 +3,73 @@
   <span class="spacer"></span>
   <div>
     <mat-form-field subscriptSizing="dynamic">
-      <input id="date" [disabled]="this.containerService.editMode" matInput [min]="minDate" [max]="maxDate"
-             [matDatepicker]="$any(picker)" [formControl]="defaultDate"
-             (dateInput)="dateChange($event)" (dateChange)="dateChange($event)">
+      <input
+        id="date"
+        [disabled]="this.containerService.editMode"
+        matInput
+        [min]="minDate"
+        [max]="maxDate"
+        [matDatepicker]="$any(picker)"
+        [formControl]="defaultDate"
+        (dateInput)="dateChange($event)"
+        (dateChange)="dateChange($event)"
+      />
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker [disabled]="this.containerService.editMode"  #picker ></mat-datepicker>
+      <mat-datepicker [disabled]="this.containerService.editMode" #picker></mat-datepicker>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
-      <mat-select [disabled]="this.containerService.editMode" [(value)]=timeInput>
-        <mat-option [value]=0>00:00</mat-option>
-        <mat-option [value]=1>01:00</mat-option>
-        <mat-option [value]=2>02:00</mat-option>
-        <mat-option [value]=3>03:00</mat-option>
-        <mat-option [value]=4>04:00</mat-option>
-        <mat-option [value]=5>05:00</mat-option>
-        <mat-option [value]=6>06:00</mat-option>
-        <mat-option [value]=7>07:00</mat-option>
-        <mat-option [value]=8>08:00</mat-option>
-        <mat-option [value]=9>09:00</mat-option>
-        <mat-option [value]=10>10:00</mat-option>
-        <mat-option [value]=11>11:00</mat-option>
-        <mat-option [value]=12>12:00</mat-option>
-        <mat-option [value]=13>13:00</mat-option>
-        <mat-option [value]=14>14:00</mat-option>
-        <mat-option [value]=15>15:00</mat-option>
-        <mat-option [value]=16>16:00</mat-option>
-        <mat-option [value]=17>17:00</mat-option>
-        <mat-option [value]=18>18:00</mat-option>
-        <mat-option [value]=19>19:00</mat-option>
-        <mat-option [value]=20>20:00</mat-option>
-        <mat-option [value]=21>21:00</mat-option>
-        <mat-option [value]=22>22:00</mat-option>
-        <mat-option [value]=23>23:00</mat-option>
+      <mat-select [disabled]="this.containerService.editMode" [(value)]="timeInput">
+        <mat-option [value]="0">00:00</mat-option>
+        <mat-option [value]="1">01:00</mat-option>
+        <mat-option [value]="2">02:00</mat-option>
+        <mat-option [value]="3">03:00</mat-option>
+        <mat-option [value]="4">04:00</mat-option>
+        <mat-option [value]="5">05:00</mat-option>
+        <mat-option [value]="6">06:00</mat-option>
+        <mat-option [value]="7">07:00</mat-option>
+        <mat-option [value]="8">08:00</mat-option>
+        <mat-option [value]="9">09:00</mat-option>
+        <mat-option [value]="10">10:00</mat-option>
+        <mat-option [value]="11">11:00</mat-option>
+        <mat-option [value]="12">12:00</mat-option>
+        <mat-option [value]="13">13:00</mat-option>
+        <mat-option [value]="14">14:00</mat-option>
+        <mat-option [value]="15">15:00</mat-option>
+        <mat-option [value]="16">16:00</mat-option>
+        <mat-option [value]="17">17:00</mat-option>
+        <mat-option [value]="18">18:00</mat-option>
+        <mat-option [value]="19">19:00</mat-option>
+        <mat-option [value]="20">20:00</mat-option>
+        <mat-option [value]="21">21:00</mat-option>
+        <mat-option [value]="22">22:00</mat-option>
+        <mat-option [value]="23">23:00</mat-option>
       </mat-select>
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
-  <button mat-icon-button class="icon" aria-label="Send"
-         [hidden]="this.containerService.editMode" (click)="changeDatetime()">
+  <button
+    mat-icon-button
+    class="icon"
+    aria-label="Send"
+    [hidden]="this.containerService.editMode"
+    (click)="changeDateTime()"
+  >
     <mat-icon>send</mat-icon>
   </button>
   <span class="spacer"></span>
-  <button [hidden]="!this.containerService.editMode" id="btnEditsDrawer"
-          mat-icon-button class="icon" aria-label="Edit" (click)="toggleEditsDrawer()">
+  <button
+    [hidden]="!this.containerService.editMode"
+    id="btnEditsDrawer"
+    mat-icon-button
+    class="icon"
+    aria-label="Edit"
+    (click)="toggleEditsDrawer()"
+  >
     <mat-icon>edit_location</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Options" (click)="toggleOptionsDrawer()">
     <mat-icon>compare</mat-icon>
   </button>
-
 </mat-toolbar>
 
 <mat-sidenav-container class="container" autosize>
@@ -59,7 +77,6 @@
     <app-drawer-options *ngIf="isOpened('options')"></app-drawer-options>
     <app-drawer-edits *ngIf="isOpened('edits') || isOpened('editionmade')"></app-drawer-edits>
   </mat-sidenav>
-
 
   <!--mat-drawer #settings class="sidenav" mode="side" position="end">
     <app-settings-map></app-settings-map>

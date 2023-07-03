@@ -1,38 +1,46 @@
-import { HttpClientModule } from '@angular/common/http';
-import { Injector, NgModule } from '@angular/core';
-import { createCustomElement } from '@angular/elements';
-import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { AppComponent } from './app.component';
-import { BusinfoComponent } from './businfo/businfo.component';
-import { ContainerComponent } from './container/container.component';
-import { ContainerService } from './services/container.service';
-import {BranchinfoComponent} from "./branchinfo/branchinfo.component";
-import {MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule} from "@angular/material/snack-bar";
-import { RouterModule } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http'
+import { Injector, NgModule } from '@angular/core'
+import { createCustomElement } from '@angular/elements'
+import { MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule } from '@angular/material/snack-bar'
+import { BrowserModule } from '@angular/platform-browser'
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
+import { RouterModule } from '@angular/router'
+import { BehaviorSubject } from 'rxjs'
+import { AppComponent } from './app.component'
+import { BranchInfoComponent } from './branch-info/branch-info.component'
+import { BusInfoComponent } from './bus-info/bus-info.component'
+import { ContainerComponent } from './container/container.component'
+import { PANTAGRUEL_DATA } from './core/core.const'
 
 @NgModule({
-    declarations: [AppComponent ],
-    imports: [
-        BrowserModule,
-        RouterModule.forRoot([
-            {path: '', component: AppComponent},
-            {path: '**', redirectTo: '/',}
-        ]),
-        HttpClientModule,
-        BrowserAnimationsModule,
-        ContainerComponent,
-        MatSnackBarModule
-    ],
-    bootstrap: [AppComponent],
-    providers: [ContainerService, {provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: {duration: 2500}}],
+  declarations: [AppComponent],
+  imports: [
+    BrowserModule,
+    RouterModule.forRoot([
+      { path: '', component: AppComponent },
+      { path: '**', redirectTo: '/' },
+    ]),
+    HttpClientModule,
+    BrowserAnimationsModule,
+    ContainerComponent,
+    MatSnackBarModule,
+  ],
+  bootstrap: [AppComponent],
+  providers: [
+    { provide: PANTAGRUEL_DATA, useValue: new BehaviorSubject(null) },
+    { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } },
+  ],
 })
 export class AppModule {
-  constructor(private injector: Injector) {
-    const BUS_INFO_ELEMENT = createCustomElement(BusinfoComponent, { injector });
-    customElements.define('businfo-element', BUS_INFO_ELEMENT);
+  constructor(injector: Injector) {
+    const BUS_INFO_ELEMENT = createCustomElement(BusInfoComponent, {
+      injector,
+    })
+    customElements.define('businfo-element', BUS_INFO_ELEMENT)
 
-    const BRANCH_INFO_ELEMENT = createCustomElement(BranchinfoComponent, { injector });
-    customElements.define('branchinfo-element', BRANCH_INFO_ELEMENT);
+    const BRANCH_INFO_ELEMENT = createCustomElement(BranchInfoComponent, {
+      injector,
+    })
+    customElements.define('branchinfo-element', BRANCH_INFO_ELEMENT)
   }
 }
