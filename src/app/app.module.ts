@@ -11,19 +11,23 @@ import { BranchInfoComponent } from './branch-info/branch-info.component'
 import { BusInfoComponent } from './bus-info/bus-info.component'
 import { ContainerComponent } from './container/container.component'
 import { PANTAGRUEL_DATA } from './core/core.const'
+import {MatFormFieldModule} from "@angular/material/form-field"
+import {MatDialogModule} from "@angular/material/dialog";
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
     RouterModule.forRoot([
-      { path: '', component: AppComponent },
-      { path: '**', redirectTo: '/' },
+      {path: '', component: AppComponent},
+      {path: '**', redirectTo: '/'},
     ]),
     HttpClientModule,
     BrowserAnimationsModule,
     ContainerComponent,
     MatSnackBarModule,
+    MatFormFieldModule,
+    MatDialogModule
   ],
   bootstrap: [AppComponent],
   providers: [

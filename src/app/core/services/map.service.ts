@@ -8,7 +8,6 @@ import {
   PANTAGRUEL_API_AVAILABLE_DATES,
   PANTAGRUEL_API_DATETIME_PATH,
   PANTAGRUEL_API_DC_PF_PATH,
-  PANTAGRUEL_API_DEFAULT_PATH,
   PANTAGRUEL_DATA,
   PANTAGRUEL_LOCAL_PATH,
 } from '../core.const'
@@ -116,19 +115,20 @@ export class MapService {
     })
   }
 
+
   /**
    * Ask the API for default data
    * If it fails, read the local data
    */
-  public getDefaultData() {
+  public getDefaultData(url: string) {
     this.isDataLoading$.next(true)
 
-    this._http.get<Pantagruel>(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
+    this._http.get<Pantagruel>(url).subscribe({
       next: (data) => {
         const formattedPantagrualData = this._getFormattedPantagruelData(data)
 
         this._pantagruelData.next(formattedPantagrualData)
-        //this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+        this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
 
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
