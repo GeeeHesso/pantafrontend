@@ -58,6 +58,7 @@ export class ContainerComponent implements OnInit {
   private _dateInput!: Date
   public timeInput!: number
   public fileName!: string
+  public title!: string
 
   constructor(
     public containerService: ContainerService,
@@ -81,9 +82,8 @@ export class ContainerComponent implements OnInit {
           this.mapService.getData()
         } else {
           this.fileName = routerData.url.substring(11)
-          console.log(this.fileName)
+          this.title = routerData.url.slice(29, -5).replace(/-/g, ' ')
           const fileRef = "scenarios/"+this.fileName
-          console.log(fileRef)
           const dataRef = ref(this.mapService.firebaseStorage, fileRef);
           this.mapService.scenarioMode = true
           getDownloadURL(dataRef)
@@ -191,12 +191,12 @@ export class ContainerComponent implements OnInit {
       this.fileName = result;
       const nowDate = new Date()
       const nowStr = this.datePipe.transform(nowDate, "yyyy-MM-dd-h-mm-ss")
-      let fileName = nowStr+result.replace(/[^a-zA-Z0-9]/g, "")+".json"
+      let fileName = result.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
+      fileName = nowStr+fileName+".json"
       let dataRef = ref(this.mapService.firebaseStorage, "scenarios/"+fileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
-        console.log(snapshot)
         let hostname = this._window.location.hostname
         if (hostname === 'localhost'){
           hostname = 'http://localhost:4200/?scenario='+fileName

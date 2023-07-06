@@ -1,7 +1,7 @@
 <mat-toolbar color="primary">
   <span>PanTaGruEl frontend</span>
   <span class="spacer"></span>
-  <span [hidden]="!this.mapService.scenarioMode">Scenario {{this.fileName}}</span>
+  <span [hidden]="!this.mapService.scenarioMode">Scenario {{this.title}}</span>
   <div [hidden]="this.mapService.scenarioMode">
     <mat-form-field subscriptSizing="dynamic">
       <input [readonly]="this.containerService.editMode"
