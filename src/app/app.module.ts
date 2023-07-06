@@ -4,7 +4,6 @@ import { createCustomElement } from '@angular/elements'
 import { MAT_SNACK_BAR_DEFAULT_OPTIONS, MatSnackBarModule } from '@angular/material/snack-bar'
 import { BrowserModule } from '@angular/platform-browser'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
-import { RouterModule } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 import { AppComponent } from './app.component'
 import { BranchInfoComponent } from './branch-info/branch-info.component'
@@ -13,15 +12,14 @@ import { ContainerComponent } from './container/container.component'
 import { PANTAGRUEL_DATA } from './core/core.const'
 import {MatFormFieldModule} from "@angular/material/form-field"
 import {MatDialogModule} from "@angular/material/dialog";
+import {routingModule} from "./core/routing.module";
+import {DatePipe} from "@angular/common";
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    RouterModule.forRoot([
-      {path: '', component: AppComponent},
-      {path: '**', redirectTo: '/'},
-    ]),
+    routingModule,
     HttpClientModule,
     BrowserAnimationsModule,
     ContainerComponent,
@@ -33,6 +31,8 @@ import {MatDialogModule} from "@angular/material/dialog";
   providers: [
     { provide: PANTAGRUEL_DATA, useValue: new BehaviorSubject(null) },
     { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 2500 } },
+    {provide: Window, useValue: window},
+    DatePipe
   ],
 })
 export class AppModule {
@@ -47,4 +47,5 @@ export class AppModule {
     })
     customElements.define('branchinfo-element', BRANCH_INFO_ELEMENT)
   }
+
 }

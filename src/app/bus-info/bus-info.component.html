@@ -7,7 +7,7 @@
           <button
             class="mat-icon-button"
             aria-label="Edit"
-            [hidden]="this.containerService.editMode"
+            [hidden]="this.containerService.editMode || this.containerService.mapService.scenarioMode"
             (click)="this.containerService.handleEditMode()"
           >
             <i class="material-icons">edit</i>

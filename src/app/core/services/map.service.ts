@@ -8,6 +8,7 @@ import {
   PANTAGRUEL_API_AVAILABLE_DATES,
   PANTAGRUEL_API_DATETIME_PATH,
   PANTAGRUEL_API_DC_PF_PATH,
+  PANTAGRUEL_API_DEFAULT_PATH,
   PANTAGRUEL_DATA,
   PANTAGRUEL_LOCAL_PATH,
 } from '../core.const'
@@ -16,12 +17,15 @@ import { Pantagruel } from '../models/pantagruel'
 import { BranchService } from './branch.service'
 import { BusService } from './bus.service'
 import { DataService } from './data.service'
+import {initializeApp} from "firebase/app";
+import {getStorage} from "firebase/storage";
 
 @Injectable({
   providedIn: 'root',
 })
 export class MapService {
   public map!: L.Map
+  public scenarioMode: boolean = false
   public entsoeAvailableDate!: [Date]
   public originalData!: Pantagruel
   public lastResultData!: Pantagruel
@@ -58,14 +62,28 @@ export class MapService {
     new LatLng(48, 10),
   )
 
+  private _firebaseConfig = {
+    apiKey: "AIzaSyCYwVC7cB92X0IcMWVM7TPM05A2734v9Qc",
+    authDomain: "pantagruel-f2f05.firebaseapp.com",
+    projectId: "pantagruel-f2f05",
+    storageBucket: "pantagruel-f2f05.appspot.com",
+    messagingSenderId: "150972358346",
+    appId: "1:150972358346:web:53dea1f541bded20381e33"
+  };
+  private readonly _firebaseApp : any
+  public readonly firebaseStorage : any
+
   constructor(
     private _dataService: DataService,
     private _busService: BusService,
     private _branchService: BranchService,
-    private snackBar: MatSnackBar,
+    public snackBar: MatSnackBar,
     private _http: HttpClient,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-  ) {}
+  ) {
+    this._firebaseApp = initializeApp(this._firebaseConfig);
+    this.firebaseStorage = getStorage(this._firebaseApp);
+  }
 
   /**
    * Initialise the map
@@ -120,10 +138,10 @@ export class MapService {
    * Ask the API for default data
    * If it fails, read the local data
    */
-  public getDefaultData(url: string) {
+  public getDefaultData() {
     this.isDataLoading$.next(true)
 
-    this._http.get<Pantagruel>(url).subscribe({
+    this._http.get<Pantagruel>(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
       next: (data) => {
         const formattedPantagrualData = this._getFormattedPantagruelData(data)
 
@@ -134,6 +152,25 @@ export class MapService {
         this.isDataLoading$.next(false)
         this.originalData = structuredClone(formattedPantagrualData)
         this.lastResultData = structuredClone(formattedPantagrualData)
+      },
+      error: (error) => {
+        this.handleError(error)
+      },
+    })
+  }
+
+  public getProvidedData(url: string) {
+    this.isDataLoading$.next(true)
+
+    this._http.get<Pantagruel>(url).subscribe({
+      next: (data) => {
+        const formattedPantagrualData = this._getFormattedPantagruelData(data)
+
+        this._pantagruelData.next(formattedPantagrualData)
+        this.showSnackbar("Work with data from scenario")
+
+        this.drawOnMap(this.selectedOptions) //ToDo: get passed
+        this.isDataLoading$.next(false)
       },
       error: (error) => {
         this.handleError(error)
@@ -224,7 +261,6 @@ export class MapService {
 
   private handleError(error: any) {
     console.warn('There was an ERROR with POST request', error)
-    console.log(error.message)
 
     if (error.status == 422) {
       this.showSnackbar('Error ' + error.status + ' : data not valid')

@@ -1,4 +1,4 @@
-import { AsyncPipe, NgIf, NgStyle } from '@angular/common'
+import {AsyncPipe, DatePipe, NgIf, NgStyle} from '@angular/common'
 import { Component, Inject, OnInit, ViewChild } from '@angular/core'
 import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
@@ -20,11 +20,10 @@ import { MapService } from '../core/services/map.service'
 import { DrawerEditsComponent } from '../drawer-edits/drawer-edits.component'
 import { DrawerOptionsComponent } from '../drawer-options/drawer-options.component'
 import { MapComponent } from '../map/map.component'
-import { initializeApp } from "firebase/app"
-import { getStorage, ref, uploadString, getDownloadURL } from "firebase/storage"
+import { ref, uploadString} from "firebase/storage"
 import {MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-
-
+import {Router} from "@angular/router";
+import {Clipboard} from '@angular/cdk/clipboard';
 
 @Component({
   selector: 'app-container',
@@ -60,29 +59,19 @@ export class ContainerComponent implements OnInit {
   public timeInput!: number
   public fileName!: string
 
-  private _firebaseConfig = {
-    apiKey: "AIzaSyCYwVC7cB92X0IcMWVM7TPM05A2734v9Qc",
-    authDomain: "pantagruel-f2f05.firebaseapp.com",
-    projectId: "pantagruel-f2f05",
-    storageBucket: "pantagruel-f2f05.appspot.com",
-    messagingSenderId: "150972358346",
-    appId: "1:150972358346:web:53dea1f541bded20381e33"
-  };
-  private readonly _firebaseApp : any
-  private readonly _firebaseStorage : any
-
   constructor(
     public containerService: ContainerService,
     public mapService: MapService,
     private _dataService: DataService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private datePipe: DatePipe,
+    public _router: Router,
+    @Inject(Window) private _window: Window,
+    private clipboard: Clipboard
     ) {
     this.minDate = new Date(2015, 0, 1)
     this.maxDate = new Date(2023, 1, 28)
-
-    this._firebaseApp = initializeApp(this._firebaseConfig);
-    this._firebaseStorage = getStorage(this._firebaseApp);
   }
 
   ngOnInit() {
@@ -163,55 +152,37 @@ export class ContainerComponent implements OnInit {
     )
   }
 
+  leaveScenarioMode(){
+    this._router.navigate(['']).then(r => window.location.reload())
+
+  }
+
   save(){
     const dialogRef = this.dialog.open(DialogFilename, {
       data: {fileName: this.fileName},
     });
 
+    //ToDo: dont save/close if name empty
     dialogRef.afterClosed().subscribe(result => {
-      console.log('The dialog was closed');
       this.fileName = result;
       const nowDate = new Date()
-      const nowStr = new Date(nowDate).toISOString()
-      let fileName = "data/"+nowStr+result+".json"
-      let dataRef = ref(this._firebaseStorage, fileName);
+      const nowStr = this.datePipe.transform(nowDate, "yyyy-MM-dd-h-mm-ss")
+      let fileName = "scenarios/"+nowStr+result.replace(/[^a-zA-Z0-9 ]/g, "")+".json"
+      let dataRef = ref(this.mapService.firebaseStorage, fileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
         console.log(snapshot)
-
+        let hostname = this._window.location.hostname
+        if (hostname === 'localhost'){
+          hostname = 'http://localhost:4200/'+fileName
+        } else{
+          hostname = 'https://'+hostname+fileName
+        }
+        this.clipboard.copy(hostname)
+        this.mapService.showSnackbar("Link copied to clipboard!")
       });
     });
-  }
-
-  showSaved() {
-    const dataRef = ref(this._firebaseStorage, 'data/2023-07-06T09:12:22.067Zmid-production.json');
-    getDownloadURL(dataRef)
-      .then((url) => {
-        console.log(url)
-        this.mapService.getDefaultData(url)
-      })
-      .catch((error) => {
-        // A full list of error codes is available at
-        // https://firebase.google.com/docs/storage/web/handle-errors
-        switch (error.code) {
-          case 'storage/object-not-found':
-            // File doesn't exist
-            break;
-          case 'storage/unauthorized':
-            // User doesn't have permission to access the object
-            break;
-          case 'storage/canceled':
-            // User canceled the upload
-            break;
-
-          // ...
-
-          case 'storage/unknown':
-            // Unknown error occurred, inspect the server response
-            break;
-        }
-      });
   }
 }
 

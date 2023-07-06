@@ -5,7 +5,7 @@
         <mat-card-title>
           {{ branchesFT[0].fromBus.name }} → {{ branchesFT[0].toBus.name }} ({{ branchesFT[0].fromBus.country }})
           <button class="mat-icon-button" aria-label="Edit"
-                  [hidden]="this.containerService.editMode"
+                  [hidden]="this.containerService.editMode || this.containerService.mapService.scenarioMode"
                   (click)="this.containerService.handleEditMode()">
             <i class="material-icons">edit</i>
           </button>

@@ -3,9 +3,8 @@
   <span class="spacer"></span>
   <div>
     <mat-form-field subscriptSizing="dynamic">
-      <input
+      <input [readonly]="this.containerService.editMode || this.mapService.scenarioMode"
         id="date"
-        [disabled]="this.containerService.editMode"
         matInput
         [min]="minDate"
         [max]="maxDate"
@@ -15,10 +14,10 @@
         (dateChange)="dateChange($event)"
       />
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker [disabled]="this.containerService.editMode" #picker></mat-datepicker>
+      <mat-datepicker [disabled]="this.containerService.editMode || this.mapService.scenarioMode" #picker></mat-datepicker>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
-      <mat-select [disabled]="this.containerService.editMode" [(value)]="timeInput">
+      <mat-select [disabled]="this.containerService.editMode || this.mapService.scenarioMode" [(value)]="timeInput">
         <mat-option [value]="0">00:00</mat-option>
         <mat-option [value]="1">01:00</mat-option>
         <mat-option [value]="2">02:00</mat-option>
@@ -51,7 +50,7 @@
     mat-icon-button
     class="icon"
     aria-label="Send"
-    [hidden]="this.containerService.editMode"
+    [hidden]="this.containerService.editMode || this.mapService.scenarioMode"
     (click)="changeDateTime()"
   >
     <mat-icon>send</mat-icon>
@@ -67,11 +66,13 @@
   >
     <mat-icon>edit_location</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Download" (click)="showSaved()">
-    <mat-icon>cloud_download</mat-icon>
-  </button>
-  <button mat-icon-button class="icon" aria-label="Save" (click)="save()">
+  <button mat-icon-button class="icon" aria-label="Save"
+          [hidden]="this.mapService.scenarioMode" (click)="save()">
     <mat-icon>save</mat-icon>
+  </button>
+  <button mat-icon-button class="icon" aria-label="Cancel"
+          [hidden]="!this.mapService.scenarioMode" (click)="this.leaveScenarioMode()">
+    <mat-icon>cancel</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Options" (click)="toggleOptionsDrawer()">
     <mat-icon>compare</mat-icon>
