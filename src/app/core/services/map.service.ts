@@ -138,20 +138,29 @@ export class MapService {
    * Ask the API for default data
    * If it fails, read the local data
    */
-  public getDefaultData() {
+  public getData(url: string = PANTAGRUEL_API_DEFAULT_PATH) {
     this.isDataLoading$.next(true)
 
-    this._http.get<Pantagruel>(PANTAGRUEL_API_DEFAULT_PATH).subscribe({
+    this._http.get<Pantagruel>(url).subscribe({
       next: (data) => {
         const formattedPantagrualData = this._getFormattedPantagruelData(data)
 
         this._pantagruelData.next(formattedPantagrualData)
-        this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-
         this.drawOnMap(this.selectedOptions)
         this.isDataLoading$.next(false)
-        this.originalData = structuredClone(formattedPantagrualData)
-        this.lastResultData = structuredClone(formattedPantagrualData)
+
+        if (this.scenarioMode){
+          if (this.scenarioMode && url === PANTAGRUEL_API_DEFAULT_PATH){
+            this.showSnackbar("This scenario doesn't exist")
+            this.scenarioMode = false
+          } else {
+            this.showSnackbar("Work with data from scenario")
+          }
+        }else{
+          this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
+          this.originalData = structuredClone(formattedPantagrualData)
+          this.lastResultData = structuredClone(formattedPantagrualData)
+        }
       },
       error: (error) => {
         this.handleError(error)

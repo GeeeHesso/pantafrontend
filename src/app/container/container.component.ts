@@ -11,8 +11,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
-import { BehaviorSubject } from 'rxjs'
-import {PANTAGRUEL_DATA} from '../core/core.const'
+import { BehaviorSubject,} from 'rxjs'
+import { PANTAGRUEL_DATA} from '../core/core.const'
 import { Pantagruel } from '../core/models/pantagruel'
 import { ContainerService } from '../core/services/container.service'
 import { DataService } from '../core/services/data.service'
@@ -20,10 +20,10 @@ import { MapService } from '../core/services/map.service'
 import { DrawerEditsComponent } from '../drawer-edits/drawer-edits.component'
 import { DrawerOptionsComponent } from '../drawer-options/drawer-options.component'
 import { MapComponent } from '../map/map.component'
-import { ref, uploadString} from "firebase/storage"
-import {MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
-import {Router} from "@angular/router";
-import {Clipboard} from '@angular/cdk/clipboard';
+import { getDownloadURL, ref, uploadString } from "firebase/storage"
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import { ResolveEnd, Router} from "@angular/router";
+import { Clipboard } from '@angular/cdk/clipboard';
 
 @Component({
   selector: 'app-container',
@@ -72,6 +72,31 @@ export class ContainerComponent implements OnInit {
     ) {
     this.minDate = new Date(2015, 0, 1)
     this.maxDate = new Date(2023, 1, 28)
+
+    this._router.events.subscribe((routerData) => {
+      if (routerData instanceof ResolveEnd) {
+        this.mapService.initMap()
+
+        if (routerData.url === "/") {
+          this.mapService.getData()
+        } else {
+          this.fileName = routerData.url.substring(11)
+          console.log(this.fileName)
+          const fileRef = "scenarios/"+this.fileName
+          console.log(fileRef)
+          const dataRef = ref(this.mapService.firebaseStorage, fileRef);
+          this.mapService.scenarioMode = true
+          getDownloadURL(dataRef)
+            .then((FirebaseUrl) => {
+              this.mapService.getData(FirebaseUrl)
+            })
+            .catch((error) => {
+              //ToDo: display error message
+              this._router.navigate(['']).then(()=>this.mapService.getData())
+            });
+        }
+      }
+    })
   }
 
   ngOnInit() {
@@ -154,7 +179,6 @@ export class ContainerComponent implements OnInit {
 
   leaveScenarioMode(){
     this._router.navigate(['']).then(r => window.location.reload())
-
   }
 
   save(){
@@ -167,17 +191,17 @@ export class ContainerComponent implements OnInit {
       this.fileName = result;
       const nowDate = new Date()
       const nowStr = this.datePipe.transform(nowDate, "yyyy-MM-dd-h-mm-ss")
-      let fileName = "scenarios/"+nowStr+result.replace(/[^a-zA-Z0-9 ]/g, "")+".json"
-      let dataRef = ref(this.mapService.firebaseStorage, fileName);
+      let fileName = nowStr+result.replace(/[^a-zA-Z0-9]/g, "")+".json"
+      let dataRef = ref(this.mapService.firebaseStorage, "scenarios/"+fileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
         console.log(snapshot)
         let hostname = this._window.location.hostname
         if (hostname === 'localhost'){
-          hostname = 'http://localhost:4200/'+fileName
+          hostname = 'http://localhost:4200/?scenario='+fileName
         } else{
-          hostname = 'https://'+hostname+fileName
+          hostname = 'https://'+hostname+"/?scenario="+fileName
         }
         this.clipboard.copy(hostname)
         this.mapService.showSnackbar("Link copied to clipboard!")
