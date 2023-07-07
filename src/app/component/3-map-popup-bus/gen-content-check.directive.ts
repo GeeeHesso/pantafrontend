@@ -1,5 +1,5 @@
 import { Directive, Input } from '@angular/core'
-import { Gen } from '../core/models/gen.model'
+import { Gen } from '../../core/models/gen.model'
 import { ContentCheckBase } from './content-check.base.directive'
 
 @Directive({
@@ -28,21 +28,21 @@ export class GenContentCheckDirective extends ContentCheckBase {
       this._gen.newProduceMW = this._maxValue
     }
     if (this._gen.newProduceMW !== this._gen.produceMW) {
-      this._containerService.editionMade = true
+      this._editsService.editionMade = true
 
-      const pantagruelData = this._pantagruelData.getValue()
+      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
 
-      Object.keys(pantagruelData.gen).forEach((g) => {
-        if (this._gen.index == pantagruelData.gen[g].index) {
-          pantagruelData.gen[g].produceMW = this._gen.newProduceMW
-          pantagruelData.gen[g].pg = this._gen.newProduceMW / pantagruelData.baseMVA
+      Object.keys(PANTAGRUEL_DATA.gen).forEach((g) => {
+        if (this._gen.index == PANTAGRUEL_DATA.gen[g].index) {
+          PANTAGRUEL_DATA.gen[g].produceMW = this._gen.newProduceMW
+          PANTAGRUEL_DATA.gen[g].pg = this._gen.newProduceMW / PANTAGRUEL_DATA.baseMVA
           return
         }
       })
 
-      this._pantagruelData.next(pantagruelData)
+      this._pantagruelData.next(PANTAGRUEL_DATA)
 
-      this._containerService.handleDrawerInEditMode()
+      this._editsService.handleSidenavInEditMode()
     }
   }
 }

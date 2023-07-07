@@ -1,6 +1,6 @@
 import { Directive, Input } from '@angular/core'
-import { Bus } from '../core/models/bus.model'
-import { Load } from '../core/models/load.model'
+import { Bus } from '../../core/models/bus.model'
+import { Load } from '../../core/models/load.model'
 import { ContentCheckBase } from './content-check.base.directive'
 
 @Directive({
@@ -28,21 +28,21 @@ export class LoadContentCheckDirective extends ContentCheckBase {
       this.load.newConsumeMW = this._maxValue
     }
     if (this.load.newConsumeMW !== this.load.consumeMW) {
-      this._containerService.editionMade = true
+      this._editsService.editionMade = true
 
-      const pantagruelData = this._pantagruelData.getValue()
+      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
 
-      Object.keys(pantagruelData.load).forEach((l) => {
-        if (this.load.index == pantagruelData.load[l].index) {
-          pantagruelData.load[l].consumeMW = this.load.newConsumeMW
-          pantagruelData.load[l].pd = this.load.newConsumeMW / pantagruelData.baseMVA
+      Object.keys(PANTAGRUEL_DATA.load).forEach((l) => {
+        if (this.load.index == PANTAGRUEL_DATA.load[l].index) {
+          PANTAGRUEL_DATA.load[l].consumeMW = this.load.newConsumeMW
+          PANTAGRUEL_DATA.load[l].pd = this.load.newConsumeMW / PANTAGRUEL_DATA.baseMVA
           return
         }
       })
 
-      this._pantagruelData.next(pantagruelData)
+      this._pantagruelData.next(PANTAGRUEL_DATA)
 
-      this._containerService.handleDrawerInEditMode()
+      this._editsService.handleSidenavInEditMode()
     }
   }
 }

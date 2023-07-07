@@ -2,40 +2,47 @@ import { Injectable } from '@angular/core'
 import { Branch } from '../models/branch.model'
 import { MapService } from './map.service'
 
+/**
+ * Manage the edits sidenav and the edition of branches/transformateur
+ */
 @Injectable({ providedIn: 'root' })
-export class ContainerService {
+export class EditsService {
   public editMode: boolean = false
   public editionMade: boolean = false
-  public drawerOpened: String = 'none'
+  public sidenavOpened: String = 'none'
 
   constructor(public mapService: MapService) {}
 
+  /**
+   * Cancel edition:
+   * boolean value change, map is reset and panel close
+   */
   public cancelEdit() {
     this.editMode = false
     this.editionMade = false
 
     this.mapService.resetData()
-    const editsDrawer: HTMLElement = document.getElementById('btnEditsDrawer') as HTMLElement
+    const editsSidenav: HTMLElement = document.getElementById('btnEditsSidenav') as HTMLElement
 
-    editsDrawer.click()
+    editsSidenav.click()
   }
 
   public handleEditMode() {
     this.editMode = !this.editMode
-    this.handleDrawerInEditMode()
+    this.handleSidenavInEditMode()
   }
 
-  handleDrawerInEditMode() {
-    this.drawerOpened = 'editsmade'
-    const editsDrawer: HTMLElement = document.getElementById('btnEditsDrawer') as HTMLElement
+  public handleSidenavInEditMode() {
+    this.sidenavOpened = 'editsmade'
+    const editsSidenav: HTMLElement = document.getElementById('btnEditsSidenav') as HTMLElement
 
-    editsDrawer.click()
+    editsSidenav.click()
   }
 
   public toggleBranch(branch: Branch, e: boolean) {
     let branchStatus = e ? 1 : 0
     if (branchStatus != branch.br_status) {
-      this.handleDrawerInEditMode()
+      this.handleSidenavInEditMode()
       this.editionMade = true
     }
     if (branchStatus) {

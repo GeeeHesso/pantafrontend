@@ -4,16 +4,16 @@ import { MatCardModule } from '@angular/material/card'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatTabsModule } from '@angular/material/tabs'
-import { Branch } from '../core/models/branch.model'
-import { Bus } from '../core/models/bus.model'
-import { ContainerService } from '../core/services/container.service'
+import { Branch } from '../../core/models/branch.model'
+import { Bus } from '../../core/models/bus.model'
 import { GenContentCheckDirective } from './gen-content-check.directive'
 import { LoadContentCheckDirective } from './load-content-check.directive'
+import { EditsService } from "../../core/services/edits.service";
 
 @Component({
-  selector: 'app-bus-info',
-  templateUrl: './bus-info.component.html',
-  styleUrls: ['./bus-info.component.scss'],
+  selector: 'app-map-popup-bus',
+  templateUrl: './map-popup-bus.component.html',
+  styleUrls: ['./map-popup-bus.component.scss'],
   standalone: true,
   imports: [
     NgIf,
@@ -30,8 +30,8 @@ import { LoadContentCheckDirective } from './load-content-check.directive'
     MatSlideToggleModule,
   ],
 })
-export class BusInfoComponent {
-  constructor(public containerService: ContainerService) {}
+export class MapPopupBusComponent {
+  constructor(public editsService: EditsService) {}
   @Input() buses!: Bus[]
   @Input() transformers!: Branch[]
 }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 import { NgElement, WithProperties } from '@angular/elements'
 import * as L from 'leaflet'
 import { LatLngExpression } from 'leaflet'
-import { BusInfoComponent } from '../../bus-info/bus-info.component'
+import { MapPopupBusComponent } from '../../component/3-map-popup-bus/map-popup-bus.component'
 import {
   DEFAULT_COLOR_BUS,
   DEFAULT_COLOR_GEN,
@@ -15,6 +15,9 @@ import { Gen } from '../models/gen.model'
 import { Pantagruel } from '../models/pantagruel'
 import { DataService } from './data.service'
 
+/**
+ * Draw buses, laods and gens
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -29,7 +32,7 @@ export class BusService {
    * @param map
    * @param data Pantagruel reprocessed data
    */
-  drawBus(map: L.Map, data: Pantagruel) {
+  public drawBus(map: L.Map, data: Pantagruel) {
     Object.keys(data.bus).forEach((b) => {
       //Position WARNING lat long reverse
       const latLng: LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
@@ -71,7 +74,7 @@ export class BusService {
    * @param data Pantagruel reprocessed data
    * @param showSize boolean to define a proportional size or not (population)
    */
-  drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
+  public drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
     Object.keys(data.load).forEach((l) => {
       //Position
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
@@ -113,7 +116,7 @@ export class BusService {
    * @param showSize boolean to construct proportional size (max production)
    * @param showColor boolean to construct icon with different color (category)
    */
-  drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
+  public drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
     Object.keys(data.gen).forEach((g) => {
       if (showSize) {
         this._sizeGen =
@@ -167,32 +170,32 @@ export class BusService {
    * @private
    */
   private _createPopupWithTab(data: any, bus: Bus) {
-    const businfoEl: NgElement & WithProperties<BusInfoComponent> = document.createElement(
-      'businfo-element',
+    const popupBusEl: NgElement & WithProperties<MapPopupBusComponent> = document.createElement(
+      'popup-bus-element',
     ) as any
     // Listen to the close event
-    businfoEl.addEventListener('closed', () => document.body.removeChild(businfoEl))
+    popupBusEl.addEventListener('closed', () => document.body.removeChild(popupBusEl))
 
-    businfoEl.buses = []
-    businfoEl.transformers = []
+    popupBusEl.buses = []
+    popupBusEl.transformers = []
 
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].transformer) {
         if (bus.index == data.branch[br].f_bus || bus.index == data.branch[br].t_bus) {
-          businfoEl.transformers.push(data.branch[br])
+          popupBusEl.transformers.push(data.branch[br])
         }
       }
     })
 
-    businfoEl.buses.push(bus)
+    popupBusEl.buses.push(bus)
     // search bus at the same coord
     Object.keys(data.bus).forEach((b) => {
       if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
-        businfoEl.buses.push(data.bus[b])
+        popupBusEl.buses.push(data.bus[b])
       }
     })
-    document.body.appendChild(businfoEl)
-    return businfoEl
+    document.body.appendChild(popupBusEl)
+    return popupBusEl
   }
 
   /**

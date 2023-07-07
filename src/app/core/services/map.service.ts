@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http'
 import { Inject, Injectable } from '@angular/core'
 import { MatSnackBar } from '@angular/material/snack-bar'
 import * as L from 'leaflet'
-import { LatLng } from 'leaflet'
 import { BehaviorSubject } from 'rxjs'
 import {
+  DEFAULT_OPTIONS,
   PANTAGRUEL_API_AVAILABLE_DATES,
   PANTAGRUEL_API_DATETIME_PATH,
   PANTAGRUEL_API_DC_PF_PATH,
@@ -17,80 +17,49 @@ import { Pantagruel } from '../models/pantagruel'
 import { BranchService } from './branch.service'
 import { BusService } from './bus.service'
 import { DataService } from './data.service'
-import {initializeApp} from "firebase/app";
-import {getStorage} from "firebase/storage";
-import { getDatabase} from "firebase/database";
 
+/**
+ * Initialise the display option, the map and load data
+ */
 @Injectable({
   providedIn: 'root',
 })
 export class MapService {
   public map!: L.Map
   public scenarioMode: boolean = false
-  public entsoeAvailableDate!: [Date]
-  public originalData!: Pantagruel
-  public lastResultData!: Pantagruel
+
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true)
-  public DEFAULT_OPTIONS: MapOptions = new MapOptions(
-    false,
-    true,
-    true,
-    true,
-    true,
-    true,
-    false,
-    false,
-    true,
-    false,
-    false,
-    6,
-    new LatLng(48, 10),
-  )
+
   public userOptions!: MapOptions
-  public selectedOptions: MapOptions = new MapOptions(
-    false,
-    true,
-    true,
-    true,
-    true,
-    true,
-    false,
-    false,
-    true,
-    false,
-    false,
-    6,
-    new LatLng(48, 10),
-  )
+  public selectedOptions: MapOptions = DEFAULT_OPTIONS
 
-  private _firebaseConfig = {
-    apiKey: "AIzaSyCYwVC7cB92X0IcMWVM7TPM05A2734v9Qc",
-    authDomain: "pantagruel-f2f05.firebaseapp.com",
-    databaseURL: "https://pantagruel-f2f05-default-rtdb.europe-west1.firebasedatabase.app",
-    projectId: "pantagruel-f2f05",
-    storageBucket: "pantagruel-f2f05.appspot.com",
-    messagingSenderId: "150972358346",
-    appId: "1:150972358346:web:53dea1f541bded20381e33"
-  };
-  private readonly _firebaseApp : any
-  public readonly firebaseStorage : any
-  public readonly firebaseRealtimeDB : any
-
+  private _entsoeAvailableDate!: [Date]
+  private _originalData!: Pantagruel
+  private _lastResultData!: Pantagruel
   constructor(
     private _dataService: DataService,
     private _busService: BusService,
     private _branchService: BranchService,
-    public snackBar: MatSnackBar,
+    private _snackBar: MatSnackBar,
     private _http: HttpClient,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-  ) {
-    this._firebaseApp = initializeApp(this._firebaseConfig);
-    this.firebaseStorage = getStorage(this._firebaseApp)
-    this.firebaseRealtimeDB  = getDatabase(this._firebaseApp)
+  ) {}
+
+  /**
+   * Initialise preferred option from local storage
+   */
+  public initOptionsFromLS() {
+    const OPTION_LS = localStorage.getItem('Display options')
+    if (OPTION_LS) {
+      this.userOptions = JSON.parse(OPTION_LS!)
+      this.selectedOptions = JSON.parse(OPTION_LS!)
+    } else {
+      this.selectedOptions = Object.assign({}, DEFAULT_OPTIONS)
+    }
   }
 
   /**
-   * Initialise the map
+   * Initialise the map according to option
    */
   public initMap(): void {
     this.map = L.map('map', {
@@ -105,6 +74,38 @@ export class MapService {
     TILES.addTo(this.map)
   }
 
+  /**
+   * Display data on the map according to option
+   */
+  public drawOnMap(option: MapOptions = this.selectedOptions) {
+    const PANTAGRUEL_DATA = this._pantagruelData.getValue()
+
+    this.map.closePopup()
+    this.clearMap()
+    if (option.showBranch)
+      this._branchService.drawBranch(
+        this.map,
+        PANTAGRUEL_DATA,
+        option.showBranchColor,
+        option.showBranchWidth,
+      )
+    if (option.showTransformer)
+      this._branchService.drawTransformer(this.map, PANTAGRUEL_DATA, option.showTransColor)
+    if (option.showLoad) this._busService.drawLoad(this.map, PANTAGRUEL_DATA, option.showLoadSize)
+    if (option.showGen)
+      this._busService.drawGen(
+        this.map,
+        PANTAGRUEL_DATA,
+        option.showGenIcon,
+        option.showGenSize,
+        option.showGenColor,
+      )
+    this._busService.drawBus(this.map, PANTAGRUEL_DATA)
+  }
+
+  /**
+   * Clear actual map of drawn elements
+   */
   public clearMap() {
     this.map.eachLayer((layer) => {
       layer.remove()
@@ -116,19 +117,23 @@ export class MapService {
   }
 
   /**
-   * show result of loading data
+   * Display a snack bar with the content in parameter
    * @param content
    */
   public showSnackbar(content: string) {
-    this.snackBar.open(content)
+    this._snackBar.open(content)
   }
 
-  public getAvailableDate() {
+  /**
+   * Get all available date of ENTSOE data set
+   * ToDo: check with date/time picker
+   */
+  private _getAvailableDate() {
     this.isDataLoading$.next(true)
 
     this._http.get<any>(PANTAGRUEL_API_AVAILABLE_DATES).subscribe({
       next: (data) => {
-        this.entsoeAvailableDate = data
+        this._entsoeAvailableDate = data
       },
       error: (error) => {
         console.warn('There was an error when requestion available date.', error)
@@ -136,10 +141,12 @@ export class MapService {
     })
   }
 
-
   /**
-   * Ask the API for default data
-   * If it fails, read the local data
+   * GET HTTP method
+   * Retrieve json data from url passed
+   * (usually Firebase url in layout component)
+   * of by default ask the API for default data
+   * @param url where retrieve json file
    */
   public getData(url: string = PANTAGRUEL_API_DEFAULT_PATH) {
     this.isDataLoading$.next(true)
@@ -149,10 +156,13 @@ export class MapService {
         const formattedPantagrualData = this._getFormattedPantagruelData(data)
 
         this._pantagruelData.next(formattedPantagrualData)
-        this.drawOnMap(this.selectedOptions)
+        this.drawOnMap()
         this.isDataLoading$.next(false)
 
+        // SCENARIO mode is true whe url is not /
         if (this.scenarioMode){
+          //If URL does not correspond to a file in Firebase, it redirects to /
+          // and ask again getData
           if (this.scenarioMode && url === PANTAGRUEL_API_DEFAULT_PATH){
             this.showSnackbar("This scenario doesn't exist")
             this.scenarioMode = false
@@ -160,59 +170,45 @@ export class MapService {
             this.showSnackbar("Work with data from scenario")
           }
         }else{
+          // NORMAL mode ask API data
           this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-          this.originalData = structuredClone(formattedPantagrualData)
-          this.lastResultData = structuredClone(formattedPantagrualData)
+          this._originalData = structuredClone(formattedPantagrualData)
+          this._lastResultData = structuredClone(formattedPantagrualData)
         }
       },
       error: (error) => {
-        this.handleError(error)
-      },
-    })
-  }
-
-  public getProvidedData(url: string) {
-    this.isDataLoading$.next(true)
-
-    this._http.get<Pantagruel>(url).subscribe({
-      next: (data) => {
-        const formattedPantagrualData = this._getFormattedPantagruelData(data)
-
-        this._pantagruelData.next(formattedPantagrualData)
-        this.showSnackbar("Work with data from scenario")
-
-        this.drawOnMap(this.selectedOptions) //ToDo: get passed
-        this.isDataLoading$.next(false)
-      },
-      error: (error) => {
-        this.handleError(error)
+        this._handleError(error)
       },
     })
   }
 
   /**
-   * POST the data edited to the API url in parameter
+   * POST HTTP datetime
+   * Edit data with passed data,
+   * pass the data to the API url in parameter
    * and read returned data
-   * If it fails, read default data
    * @param date after selection
-   * @param data global Pantagruel data
    */
-  public askDataDateTime(date: any, data: Pantagruel = this._pantagruelData.getValue()) {
+  public askDataDateTime(date: any) {
     this.isDataLoading$.next(true)
     this.showSnackbar('Requesting API...')
 
-    data.date = date
+    const data = this._pantagruelData.getValue()
+    data.date = date // Change the only value that is important for the API
 
     this._http.post<Pantagruel>(PANTAGRUEL_API_DATETIME_PATH, data).subscribe({
       next: (data: Pantagruel) => {
         const formattedPantagrualData = this._getFormattedPantagruelData(data)
         this._pantagruelData.next(formattedPantagrualData)
 
-        this.drawOnMap(this.selectedOptions)
+        this.drawOnMap()
         this.isDataLoading$.next(false)
 
-        this.originalData = structuredClone(formattedPantagrualData)
-        this.lastResultData = structuredClone(formattedPantagrualData)
+
+        // To handle cancel after edit
+        this._originalData = structuredClone(formattedPantagrualData)
+        // To handle if edited data cannot be resolved by the API
+        this._lastResultData = structuredClone(formattedPantagrualData)
 
         this.showSnackbar(
           'SUCCESS with API : data from ' +
@@ -227,62 +223,79 @@ export class MapService {
         )
       },
       error: (error) => {
-        this.handleError(error)
+        this._handleError(error)
       },
     })
   }
 
-  public askDataPF(data: Pantagruel = this._pantagruelData.getValue()) {
+  /**
+   * POST HTTP dcpf
+   * Pass the edited data to the API url in parameter
+   * and read returned data
+   */
+  public askDataPF() {
     this.isDataLoading$.next(true)
     this.showSnackbar('Requesting API...')
 
-    this._http.post<Pantagruel>(PANTAGRUEL_API_DC_PF_PATH, data).subscribe({
-      next: (data) => {
+    const DATA = this._pantagruelData.getValue()
+
+    this._http.post<Pantagruel>(PANTAGRUEL_API_DC_PF_PATH, DATA).subscribe({
+      next: (resultData) => {
         this.showSnackbar(
           'SUCCESS with API : EDITED data from ' +
-            data.date.day +
+            resultData.date.day +
             '/' +
-            data.date.month +
+            resultData.date.month +
             '/' +
-            data.date.year +
+            resultData.date.year +
             ' (DD/MM/YYYY) ' +
-            data.date.hour +
+            resultData.date.hour +
             ':00',
         )
 
-        const formattedPantagrualData = this._getFormattedPantagruelData(data)
+        const formattedPantagrualData = this._getFormattedPantagruelData(resultData)
         this._pantagruelData.next(formattedPantagrualData)
 
-        this.drawOnMap(this.selectedOptions)
-        this.lastResultData = structuredClone(formattedPantagrualData)
+        this.drawOnMap()
+        this._lastResultData = structuredClone(formattedPantagrualData)
 
         this.isDataLoading$.next(false)
       },
       error: (error) => {
-        this.handleError(error)
+        this._handleError(error)
       },
     })
   }
 
+  /**
+   * Reset Pantagruel data with original in case of error
+   * or cancelling edition
+   */
   public resetData() {
-    this._pantagruelData.next(this.originalData)
-    this.drawOnMap(this.selectedOptions)
+    this._pantagruelData.next(this._originalData)
+    this.drawOnMap()
 
     this.isDataLoading$.next(false)
   }
 
-  private handleError(error: any) {
-    console.warn('There was an ERROR with POST request', error)
+  //**
+
+  private _handleError(error: any) {
+    console.warn('There was an ERROR with HTTP request', error)
 
     if (error.status == 422) {
       this.showSnackbar('Error ' + error.status + ' : data not valid')
       this.resetData()
+
     } else if (error.status == 500) {
       this.showSnackbar(
         'Error ' + error.status + ' :  model has no results. LAST RESULT data are displayed',
       )
-      this._pantagruelData.next(this.lastResultData)
+      this._pantagruelData.next(this._lastResultData)
+
+      // Error 0 is when the API cannot be accessed
     } else if (error.status == 0) {
+      // if no data at all is stored, read the local default value
       if (this._pantagruelData.getValue() == null) {
         this.showSnackbar(
           'Error ' +
@@ -294,29 +307,31 @@ export class MapService {
           const formattedPantagrualData = this._getFormattedPantagruelData(data)
           this._pantagruelData.next(formattedPantagrualData)
 
-          this.originalData = structuredClone(formattedPantagrualData)
-          this.lastResultData = structuredClone(formattedPantagrualData)
+          this._originalData = structuredClone(formattedPantagrualData)
+          this._lastResultData = structuredClone(formattedPantagrualData)
 
-          this.drawOnMap(this.selectedOptions)
+          this.drawOnMap()
           this.isDataLoading$.next(false)
         })
 
         return
       } else {
+        //If there is some data stored, reset to the last result data set
         this.showSnackbar(
           'Error ' +
             error.status +
             ' :  the API could not be accessed. LAST LOADED data are displayed',
         )
-        this._pantagruelData.next(this.lastResultData)
+        this._pantagruelData.next(this._lastResultData)
       }
     } else {
-      this.showSnackbar('Error with data send: ' + error.statusText + ' (' + error.status + ')')
+      //ToDo: simulated this case: with url unkown
+      this.showSnackbar('Error with data : ' + error.statusText + ' (' + error.status + ')')
       this.isDataLoading$.next(false)
       return
     }
 
-    this.drawOnMap(this.selectedOptions)
+    this.drawOnMap()
     this.isDataLoading$.next(false)
   }
 
@@ -447,44 +462,5 @@ export class MapService {
     this._dataService.setConstOfDataSet(pantagruelData)
 
     return pantagruelData
-  }
-
-  public initOptions() {
-    let optionLs = localStorage.getItem('Display options')
-    if (optionLs) {
-      this.userOptions = JSON.parse(optionLs!)
-      this.selectedOptions = JSON.parse(optionLs!)
-    } else {
-      this.selectedOptions = Object.assign({}, this.DEFAULT_OPTIONS)
-    }
-  }
-
-  /**
-   * Prepare and display data on the map
-   */
-  public drawOnMap(option: MapOptions) {
-    const pantagruelData = this._pantagruelData.getValue()
-
-    this.map.closePopup()
-    this.clearMap()
-    if (option.showBranch)
-      this._branchService.drawBranch(
-        this.map,
-        pantagruelData,
-        option.showBranchColor,
-        option.showBranchWidth,
-      )
-    if (option.showTransformer)
-      this._branchService.drawTransformer(this.map, pantagruelData, option.showTransColor)
-    if (option.showLoad) this._busService.drawLoad(this.map, pantagruelData, option.showLoadSize)
-    if (option.showGen)
-      this._busService.drawGen(
-        this.map,
-        pantagruelData,
-        option.showGenIcon,
-        option.showGenSize,
-        option.showGenColor,
-      )
-    this._busService.drawBus(this.map, pantagruelData)
   }
 }

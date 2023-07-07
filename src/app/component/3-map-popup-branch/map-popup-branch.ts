@@ -4,18 +4,20 @@ import { MatCardModule } from '@angular/material/card'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatTabsModule } from '@angular/material/tabs'
-import { Branch } from '../core/models/branch.model'
-import { ContainerService } from '../core/services/container.service'
+import { Branch } from '../../core/models/branch.model'
+import {EditsService} from "../../core/services/edits.service";
 
 @Component({
-  selector: 'app-branch-info',
-  templateUrl: './branch-info.component.html',
-  styleUrls: ['./branch-info.component.scss'],
+  selector: 'app-map-popup-branch',
+  templateUrl: './map-popup-branch.html',
+  styleUrls: ['./map-popup-branch.component.scss'],
   standalone: true,
   imports: [MatTabsModule, NgIf, NgForOf, MatCardModule, MatIconModule, MatSlideToggleModule],
 })
-export class BranchInfoComponent {
-  constructor(public containerService: ContainerService) {}
+export class MapPopupBranch {
+  constructor(public editsService: EditsService) {}
   @Input() branchesFT!: Branch[]
   @Input() branchesTF!: Branch[]
+
+
 }

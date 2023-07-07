@@ -18,4 +18,5 @@ export interface Pantagruel {
   multiinfrastructure: boolean
   load: {[key: string]: Load }
   date: {day: number, month: number, year: number, hour: number}
+  minMax: {}
 }

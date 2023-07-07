@@ -7,8 +7,8 @@
           <button
             class="mat-icon-button"
             aria-label="Edit"
-            [hidden]="this.containerService.editMode || this.containerService.mapService.scenarioMode"
-            (click)="this.containerService.handleEditMode()"
+            [hidden]="this.editsService.editMode || this.editsService.mapService.scenarioMode"
+            (click)="this.editsService.handleEditMode()"
           >
             <i class="material-icons">edit</i>
           </button>
@@ -33,7 +33,7 @@
                     [load]="load"
                     [bus]="bus"
                     class="tabInput"
-                    [contentEditable]="this.containerService.editMode"
+                    [contentEditable]="this.editsService.editMode"
                   >
                     {{ load.consumeMW }}
                   </div>
@@ -55,7 +55,7 @@
                   genContentCheck
                   [gen]="gen"
                   class="tabInput"
-                  [contentEditable]="this.containerService.editMode"
+                  [contentEditable]="this.editsService.editMode"
                 >
                   {{ gen.produceMW }}
                 </div>
@@ -92,10 +92,10 @@
                 {{ trans.f_bus }} → {{ trans.t_bus }} ({{ trans.index }})
                 <mat-slide-toggle
                   class="toggle-title"
-                  [hidden]="!this.containerService.editMode"
+                  [hidden]="!this.editsService.editMode"
                   [checked]="trans.br_status == 1"
                   color="primary"
-                  (change)="this.containerService.toggleBranch(trans, $event.source.checked)"
+                  (change)="this.editsService.toggleBranch(trans, $event.source.checked)"
                 >
                 </mat-slide-toggle>
                 <br />

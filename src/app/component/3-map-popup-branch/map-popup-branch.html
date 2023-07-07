@@ -5,8 +5,8 @@
         <mat-card-title>
           {{ branchesFT[0].fromBus.name }} → {{ branchesFT[0].toBus.name }} ({{ branchesFT[0].fromBus.country }})
           <button class="mat-icon-button" aria-label="Edit"
-                  [hidden]="this.containerService.editMode || this.containerService.mapService.scenarioMode"
-                  (click)="this.containerService.handleEditMode()">
+                  [hidden]="this.editsService.editMode || this.editsService.mapService.scenarioMode"
+                  (click)="this.editsService.handleEditMode()">
             <i class="material-icons">edit</i>
           </button>
         </mat-card-title>
@@ -20,9 +20,9 @@
             <th>Branch index</th>
             <th>
               {{ branch.index }}
-              <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
+              <mat-slide-toggle class="toggle-title" [hidden]="!this.editsService.editMode"
                                 [checked]="branch.br_status==1" color="primary"
-                                (change)="this.containerService.toggleBranch(branch, $event.source.checked)">
+                                (change)="this.editsService.toggleBranch(branch, $event.source.checked)">
               </mat-slide-toggle>
             </th>
           </tr>
@@ -56,9 +56,9 @@
             <tr>
               <th>Branch index</th>
               <th>{{ branch.index }}
-                <mat-slide-toggle class="toggle-title" [hidden]="!this.containerService.editMode"
+                <mat-slide-toggle class="toggle-title" [hidden]="!this.editsService.editMode"
                                   [checked]="branch.br_status==1" color="primary"
-                                  (change)="this.containerService.toggleBranch(branch, $event.source.checked)">
+                                  (change)="this.editsService.toggleBranch(branch, $event.source.checked)">
                 </mat-slide-toggle>
               </th>
             </tr>

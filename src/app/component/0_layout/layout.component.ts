@@ -12,24 +12,25 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
-import { PANTAGRUEL_DATA} from '../core/core.const'
-import { Pantagruel } from '../core/models/pantagruel'
-import { ContainerService } from '../core/services/container.service'
-import { DataService } from '../core/services/data.service'
-import { MapService } from '../core/services/map.service'
-import { DrawerEditsComponent } from '../drawer-edits/drawer-edits.component'
-import { DrawerOptionsComponent } from '../drawer-options/drawer-options.component'
-import { MapComponent } from '../map/map.component'
+import { PANTAGRUEL_DATA} from '../../core/core.const'
+import { Pantagruel } from '../../core/models/pantagruel'
+import { DataService } from '../../core/services/data.service'
+import { MapService } from '../../core/services/map.service'
+import { MapComponent } from '../1_map/map.component'
 import { getDownloadURL, ref as refStorage, uploadString } from "firebase/storage"
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ref as refDb, set, get, child} from "firebase/database";
+import {FirebaseService} from "../../core/services/firebase.service";
+import {SidenavOptionsComponent} from "../2-sidenav-options/sidenav-options.component";
+import {SidenavEditsComponent} from "../2-sidenav-edits/sidenav-edits.component";
+import {EditsService} from "../../core/services/edits.service";
 
 @Component({
-  selector: 'app-container',
-  templateUrl: './container.component.html',
-  styleUrls: ['./container.component.scss'],
+  selector: 'app-layout',
+  templateUrl: './layout.component.html',
+  styleUrls: ['./layout.component.scss'],
   standalone: true,
   imports: [
     NgIf,
@@ -45,32 +46,33 @@ import { ref as refDb, set, get, child} from "firebase/database";
     MatNativeDateModule,
     MatProgressSpinnerModule,
     MapComponent,
-    DrawerOptionsComponent,
+    SidenavEditsComponent,
+    SidenavOptionsComponent,
     MatSelectModule,
     NgStyle,
-    DrawerEditsComponent,
   ],
 })
-export class ContainerComponent implements OnInit {
-  @ViewChild('drawer', { static: false }) drawer!: MatSidenav
+export class LayoutComponent implements OnInit {
+  @ViewChild('sidenav', { static: false }) sidenav!: MatSidenav
   public minDate: Date
   public maxDate: Date
   public defaultDate!: FormControl
-  private _dateInput!: Date
   public timeInput!: number
-  public jsonFileName!: string
   public title!: string
+  private _dateInput!: Date
+  private _jsonFileName!: string
 
   constructor(
-    public containerService: ContainerService,
+    public editsService: EditsService,
     public mapService: MapService,
-    private _dataService: DataService,
+    public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    public dialog: MatDialog,
-    private datePipe: DatePipe,
-    public _router: Router,
     @Inject(Window) private _window: Window,
-    private clipboard: Clipboard
+    private _dataService: DataService,
+    private _dialog: MatDialog,
+    private _datePipe: DatePipe,
+    private _router: Router,
+    private _clipboard: Clipboard
     ) {
     this.minDate = new Date(2015, 0, 1)
     this.maxDate = new Date(2023, 1, 28)
@@ -78,26 +80,24 @@ export class ContainerComponent implements OnInit {
     this._router.events.subscribe((routerData) => {
       if (routerData instanceof ResolveEnd) {
 
-        this.mapService.initOptions()
-        console.log(this.mapService.selectedOptions.zoom)
+        this.mapService.initOptionsFromLS()
         if (routerData.url === "/") {
 
           this.mapService.initMap()
           this.mapService.getData()
         } else {
-          this.jsonFileName = routerData.url.substring(11)
+          this._jsonFileName = routerData.url.substring(11)
           let fileName = routerData.url.slice(11, -5)
           this.title = routerData.url.slice(29, -5).replace(/-/g, ' ')
-          const fileRef = "scenarios/"+this.jsonFileName
-          const dataRef = refStorage(this.mapService.firebaseStorage, fileRef);
+          const FILE_REF = "scenarios/"+this._jsonFileName
+          const DATA_REF = refStorage(this.firebaseService.firebaseStorage, FILE_REF);
           this.mapService.scenarioMode = true
 
           // defined options with saved one
-          const path = "ScenarioOptions/"+fileName
-          get(child(refDb(this.mapService.firebaseRealtimeDB), path)).then((snapshot) => {
+          const PATH = "ScenarioOptions/"+fileName
+          get(child(refDb(this.firebaseService.firebaseRealtimeDB), PATH)).then((snapshot) => {
             if (snapshot.exists()) {
               this.mapService.selectedOptions = snapshot.val()
-              console.log(this.mapService.selectedOptions.zoom)
               this.mapService.initMap()
             } else {
               this.mapService.initMap()
@@ -112,7 +112,7 @@ export class ContainerComponent implements OnInit {
 
 
           // get saved data
-          getDownloadURL(dataRef)
+          getDownloadURL(DATA_REF)
             .then((FirebaseUrl) => {
               this.mapService.getData(FirebaseUrl)
             })
@@ -137,27 +137,27 @@ export class ContainerComponent implements OnInit {
     })
   }
 
-  isOpened(drawer: string) {
-    return this.containerService.drawerOpened == drawer
+  isOpened(sidenav: string) {
+    return this.editsService.sidenavOpened == sidenav
   }
 
-  toggleOptionsDrawer() {
-    if (this.containerService.drawerOpened == 'options') {
-      this.containerService.drawerOpened = 'none'
-      this.drawer.close()
+  toggleOptionsSidenav() {
+    if (this.editsService.sidenavOpened == 'options') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
     } else {
-      this.containerService.drawerOpened = 'options'
-      this.drawer.open()
+      this.editsService.sidenavOpened = 'options'
+      this.sidenav.open()
     }
   }
 
-  toggleEditsDrawer() {
-    if (this.containerService.drawerOpened == 'edits') {
-      this.containerService.drawerOpened = 'none'
-      this.drawer.close()
+  toggleEditsSidenav() {
+    if (this.editsService.sidenavOpened == 'edits') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
     } else {
-      this.containerService.drawerOpened = 'edits'
-      this.drawer.open()
+      this.editsService.sidenavOpened = 'edits'
+      this.sidenav.open()
     }
   }
 
@@ -181,24 +181,24 @@ export class ContainerComponent implements OnInit {
     const MONTH = this._dateInput.getMonth() + 1
     const DAY = this._dateInput.getDate()
     const HOUR: number = this.timeInput
-    const dateTime = {
+    const DATE_TIME = {
       year: YEAR,
       month: MONTH,
       day: DAY,
       hour: HOUR,
     }
 
-    this.mapService.askDataDateTime(dateTime)
+    this.mapService.askDataDateTime(DATE_TIME)
 
     console.log(
       'POST API data : ' +
-        dateTime.day +
+      DATE_TIME.day +
         '/' +
-        dateTime.month +
+      DATE_TIME.month +
         '/' +
-        dateTime.year +
+      DATE_TIME.year +
         ' ' +
-        dateTime.hour +
+      DATE_TIME.hour +
         ':00',
     )
   }
@@ -208,28 +208,28 @@ export class ContainerComponent implements OnInit {
   }
 
   share(){
-    const dialogRef = this.dialog.open(DialogFilename, {
-      data: {fileName: this.jsonFileName},
+    const DIALOG_REF = this._dialog.open(DialogFilename, {
+      data: {fileName: this._jsonFileName},
     });
 
     //ToDo: dont save/close if name empty
-    dialogRef.afterClosed().subscribe(result => {
+    DIALOG_REF.afterClosed().subscribe(result => {
       //Filename
-      this.jsonFileName = result;
-      const nowDate = new Date()
-      const nowStr = this.datePipe.transform(nowDate, "yyyy-MM-dd-h-mm-ss")
+      this._jsonFileName = result;
+      const NOW_DATE = new Date()
+      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
       let fileName = result.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
-      fileName = nowStr+fileName
-      let jsonFileName = fileName+".json"
+      fileName = NOW_STR+fileName
+      const jsonFileName = fileName+".json"
 
       //Option to Firebase
       let optionsToSaved = this.mapService.selectedOptions
       optionsToSaved.center = this.mapService.map.getCenter()
       optionsToSaved.zoom = this.mapService.map.getZoom()
-      set(refDb(this.mapService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
+      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
 
       //Json to Firebase
-      let dataRef = refStorage(this.mapService.firebaseStorage, "scenarios/"+jsonFileName);
+      let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+jsonFileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
@@ -239,7 +239,7 @@ export class ContainerComponent implements OnInit {
         } else{
           hostname = 'https://'+hostname+"/?scenario="+jsonFileName
         }
-        this.clipboard.copy(hostname)
+        this._clipboard.copy(hostname)
         this.mapService.showSnackbar("Link copied to clipboard!")
       });
     });

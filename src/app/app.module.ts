@@ -6,9 +6,9 @@ import { BrowserModule } from '@angular/platform-browser'
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations'
 import { BehaviorSubject } from 'rxjs'
 import { AppComponent } from './app.component'
-import { BranchInfoComponent } from './branch-info/branch-info.component'
-import { BusInfoComponent } from './bus-info/bus-info.component'
-import { ContainerComponent } from './container/container.component'
+import { MapPopupBranch } from './component/3-map-popup-branch/map-popup-branch'
+import { MapPopupBusComponent } from './component/3-map-popup-bus/map-popup-bus.component'
+import { LayoutComponent } from './component/0_layout/layout.component'
 import { PANTAGRUEL_DATA } from './core/core.const'
 import {MatFormFieldModule} from "@angular/material/form-field"
 import {MatDialogModule} from "@angular/material/dialog";
@@ -22,7 +22,7 @@ import {DatePipe} from "@angular/common";
     routingModule,
     HttpClientModule,
     BrowserAnimationsModule,
-    ContainerComponent,
+    LayoutComponent,
     MatSnackBarModule,
     MatFormFieldModule,
     MatDialogModule
@@ -37,15 +37,15 @@ import {DatePipe} from "@angular/common";
 })
 export class AppModule {
   constructor(injector: Injector) {
-    const BUS_INFO_ELEMENT = createCustomElement(BusInfoComponent, {
+    const BUS_INFO_ELEMENT = createCustomElement(MapPopupBusComponent, {
       injector,
     })
-    customElements.define('businfo-element', BUS_INFO_ELEMENT)
+    customElements.define('popup-bus-element', BUS_INFO_ELEMENT)
 
-    const BRANCH_INFO_ELEMENT = createCustomElement(BranchInfoComponent, {
+    const BRANCH_INFO_ELEMENT = createCustomElement(MapPopupBranch, {
       injector,
     })
-    customElements.define('branchinfo-element', BRANCH_INFO_ELEMENT)
+    customElements.define('popup-branch-element', BRANCH_INFO_ELEMENT)
   }
 
 }

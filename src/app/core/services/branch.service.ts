@@ -2,11 +2,14 @@ import { Injectable } from '@angular/core'
 import { NgElement, WithProperties } from '@angular/elements'
 import * as L from 'leaflet'
 import 'leaflet-polylinedecorator'
-import { BranchInfoComponent } from '../../branch-info/branch-info.component'
+import { MapPopupBranch } from '../../component/3-map-popup-branch/map-popup-branch'
 import { DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR } from '../core.const'
 import { Branch } from '../models/branch.model'
 import { Pantagruel } from '../models/pantagruel'
 
+/**
+ * Draw branches and transformers
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -20,7 +23,7 @@ export class BranchService {
    * @param showColor boolean to show color of branch (actual load)
    * @param showWidth boolean to show proportional width (thermal rate)
    */
-  drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean) {
+  public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean) {
     let branches = L.layerGroup()
 
     // Draw all the branches
@@ -85,15 +88,15 @@ export class BranchService {
    * @private
    */
   private _createPopupWithTab(data: any, branch: Branch) {
-    const branchInfoEl: NgElement & WithProperties<BranchInfoComponent> = document.createElement(
-      'branchinfo-element',
+    const PopupBranchEl: NgElement & WithProperties<MapPopupBranch> = document.createElement(
+      'popup-bus-element',
     ) as any
     // Listen to the close event
-    branchInfoEl.addEventListener('closed', () => document.body.removeChild(branchInfoEl))
+    PopupBranchEl.addEventListener('closed', () => document.body.removeChild(PopupBranchEl))
 
-    branchInfoEl.branchesFT = []
-    branchInfoEl.branchesTF = []
-    branchInfoEl.branchesFT.push(branch)
+    PopupBranchEl.branchesFT = []
+    PopupBranchEl.branchesTF = []
+    PopupBranchEl.branchesFT.push(branch)
     // search branch with same coords
     Object.keys(data.branch).forEach((br) => {
       if (
@@ -101,18 +104,18 @@ export class BranchService {
         data.branch[br].t_bus == branch.t_bus &&
         data.branch[br].index !== branch.index
       ) {
-        branchInfoEl.branchesFT.push(data.branch[br])
+        PopupBranchEl.branchesFT.push(data.branch[br])
       }
     })
     // search branch with same coords but in opposite (no case for now)
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].f_bus == branch.t_bus && data.branch[br].t_bus == branch.f_bus) {
         console.log(data.branch[br].index + ' is opposite of ' + branch.index)
-        branchInfoEl.branchesTF.push(data.branch[br])
+        PopupBranchEl.branchesTF.push(data.branch[br])
       }
     })
-    document.body.appendChild(branchInfoEl)
-    return branchInfoEl
+    document.body.appendChild(PopupBranchEl)
+    return PopupBranchEl
   }
 
   /**
@@ -121,7 +124,7 @@ export class BranchService {
    * @param data Pantagruel reprocessed data
    * @param showColor boolean to construct with color (actual load)
    */
-  drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
+  public drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
     map.createPane('transfoMarker')
 
     Object.keys(data.branch).forEach((b) => {

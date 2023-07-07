@@ -1,6 +1,8 @@
 import { InjectionToken } from '@angular/core'
 import { BehaviorSubject } from 'rxjs'
 import { Pantagruel } from './models/pantagruel'
+import {MapOptions} from "./models/options.model";
+import {LatLng} from "leaflet";
 
 const PANTAGRUEL_API = 'http://127.0.0.1:8080/'
 export const PANTAGRUEL_API_DEFAULT_PATH = PANTAGRUEL_API + 'networks/pantagruel'
@@ -20,4 +22,20 @@ export const DEFAULT_COLOR_BUS = '#757575'
 
 export const PANTAGRUEL_DATA = new InjectionToken<BehaviorSubject<Pantagruel>>(
   'pantagruel.data.token',
+)
+
+export const DEFAULT_OPTIONS: MapOptions = new MapOptions(
+  false,
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  false,
+  true,
+  false,
+  false,
+  6,
+  new LatLng(48, 10),
 )
