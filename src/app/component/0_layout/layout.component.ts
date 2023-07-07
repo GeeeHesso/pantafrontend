@@ -242,35 +242,39 @@ export class DialogFilename {
   }
 
   public exportImage(): void {
-//ToDo: https://leafletjs.com/plugins.html#printexport
+    if (this.data.fileName !== "") {
+    //ToDo: https://leafletjs.com/plugins.html#printexport
+    }
   }
 
   public createLink():void {
-    const NOW_DATE = new Date()
-    const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
-    let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
-    fileName = NOW_STR+fileName
-    this._jsonFileName = fileName+".json"
+    if (this.data.fileName !== ""){
+      const NOW_DATE = new Date()
+      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
+      let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
+      fileName = NOW_STR+fileName
+      this._jsonFileName = fileName+".json"
 
-    //Option to Firebase
-    let optionsToSaved = this.mapService.selectedOptions
-    optionsToSaved.center = this.mapService.map.getCenter()
-    optionsToSaved.zoom = this.mapService.map.getZoom()
-    set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
+      //Option to Firebase
+      let optionsToSaved = this.mapService.selectedOptions
+      optionsToSaved.center = this.mapService.map.getCenter()
+      optionsToSaved.zoom = this.mapService.map.getZoom()
+      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
 
-    //Json to Firebase
-    let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
-    const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
+      //Json to Firebase
+      let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
+      const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
-    uploadString(dataRef, PantagruelSTR).then((snapshot) => {
-      this.dialogContent = 'link'
-      this._link = this._window.location.hostname
-      if (this._link  === 'localhost'){
-        this._link  = 'http://localhost:4200/?scenario='+this._jsonFileName
-      } else{
-        this._link  = 'https://'+this._link +"/?scenario="+this._jsonFileName
-      }
-    });
+      uploadString(dataRef, PantagruelSTR).then((snapshot) => {
+        this.dialogContent = 'link'
+        this._link = this._window.location.hostname
+        if (this._link  === 'localhost'){
+          this._link  = 'http://localhost:4200/?scenario='+this._jsonFileName
+        } else{
+          this._link  = 'https://'+this._link +"/?scenario="+this._jsonFileName
+        }
+      });
+    }
   }
 
   public copyToClipboard(): void{
