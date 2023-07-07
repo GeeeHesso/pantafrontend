@@ -10,7 +10,7 @@ import {EditsService} from "../../core/services/edits.service";
 @Component({
   selector: 'app-map-popup-branch',
   templateUrl: './map-popup-branch.html',
-  styleUrls: ['./map-popup-branch.component.scss'],
+  styleUrls: ['./map-popup-branch.scss'],
   standalone: true,
   imports: [MatTabsModule, NgIf, NgForOf, MatCardModule, MatIconModule, MatSlideToggleModule],
 })

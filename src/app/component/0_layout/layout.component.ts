@@ -237,11 +237,15 @@ export class DialogFilename {
     public firebaseService: FirebaseService,
   ) {}
 
-  onCancelClick(): void {
+  public onCancelClick(): void {
     this.dialogRef.close();
   }
 
-  createLink():void {
+  public exportImage(): void {
+//ToDo: https://leafletjs.com/plugins.html#printexport
+  }
+
+  public createLink():void {
     const NOW_DATE = new Date()
     const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
     let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
@@ -269,9 +273,8 @@ export class DialogFilename {
     });
   }
 
-  copyToClipboard(): void{
+  public copyToClipboard(): void{
     this._clipboard.copy(this._link )
     this.mapService.showSnackbar("Link copied to clipboard!")
-
   }
 }
