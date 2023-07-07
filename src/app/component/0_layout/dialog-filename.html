@@ -1,12 +1,25 @@
 <h1 mat-dialog-title>Save data set</h1>
 <div mat-dialog-content>
-  <mat-form-field>
-    <mat-label>Name</mat-label>
-    <input matInput [(ngModel)]="data.fileName">
-  </mat-form-field>
-  <div mat-dialog-actions>
-    <button mat-button (click)="onCancelClick()">Close</button>
-    <button mat-button [mat-dialog-close]="data.fileName">Create link</button>
+
+  <div *ngIf="this.dialogContent=='menu'">
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput [(ngModel)]="data.fileName">
+    </mat-form-field>
+    <div mat-dialog-actions align="end">
+      <button mat-button (click)="onCancelClick()">Close</button>
+      <button mat-button (click)="createLink()">Create link</button>
+    </div>
   </div>
+
+  <div *ngIf="this.dialogContent=='link'">
+    <a href="{{this._link}}" target="_blank">{{this._link}}</a>
+    <div mat-dialog-actions align="end">
+      <button mat-button (click)="onCancelClick()">Close</button>
+      <button mat-button (click)="copyToClipboard()">Copy link</button>
+    </div>
+  </div>
+
+
 </div>
 

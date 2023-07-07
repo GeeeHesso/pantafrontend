@@ -67,12 +67,9 @@ export class LayoutComponent implements OnInit {
     public mapService: MapService,
     public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    @Inject(Window) private _window: Window,
     private _dataService: DataService,
     private _dialog: MatDialog,
-    private _datePipe: DatePipe,
     private _router: Router,
-    private _clipboard: Clipboard
     ) {
     this.minDate = new Date(2015, 0, 1)
     this.maxDate = new Date(2023, 1, 28)
@@ -208,62 +205,73 @@ export class LayoutComponent implements OnInit {
   }
 
   share(){
-    const DIALOG_REF = this._dialog.open(DialogFilename, {
+    this._dialog.open(DialogFilename, {
       data: {fileName: this._jsonFileName},
-    });
-
-    //ToDo: dont save/close if name empty
-    DIALOG_REF.afterClosed().subscribe(result => {
-      //Filename
-      this._jsonFileName = result;
-      const NOW_DATE = new Date()
-      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
-      let fileName = result.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
-      fileName = NOW_STR+fileName
-      const jsonFileName = fileName+".json"
-
-      //Option to Firebase
-      let optionsToSaved = this.mapService.selectedOptions
-      optionsToSaved.center = this.mapService.map.getCenter()
-      optionsToSaved.zoom = this.mapService.map.getZoom()
-      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
-
-      //Json to Firebase
-      let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+jsonFileName);
-      const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
-
-      uploadString(dataRef, PantagruelSTR).then((snapshot) => {
-        let hostname = this._window.location.hostname
-        if (hostname === 'localhost'){
-          hostname = 'http://localhost:4200/?scenario='+jsonFileName
-        } else{
-          hostname = 'https://'+hostname+"/?scenario="+jsonFileName
-        }
-        this._clipboard.copy(hostname)
-        this.mapService.showSnackbar("Link copied to clipboard!")
-      });
     });
   }
 }
 
 export interface DialogData {
   fileName: string;
-  options: any ;
 }
 
 @Component({
   selector: 'dialog-filename',
   templateUrl: 'dialog-filename.html',
   standalone: true,
-  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule],
+  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf],
 })
 export class DialogFilename {
+  public dialogContent: string = "menu"
+  private _jsonFileName!: string
+  public _link!: string
+
   constructor(
     public dialogRef: MatDialogRef<DialogFilename>,
+    @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
+    @Inject(Window) private _window: Window,
+    private _clipboard: Clipboard,
+    private _datePipe: DatePipe,
+    public mapService: MapService,
+    public firebaseService: FirebaseService,
   ) {}
 
   onCancelClick(): void {
     this.dialogRef.close();
+  }
+
+  createLink():void {
+    const NOW_DATE = new Date()
+    const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
+    let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
+    fileName = NOW_STR+fileName
+    this._jsonFileName = fileName+".json"
+
+    //Option to Firebase
+    let optionsToSaved = this.mapService.selectedOptions
+    optionsToSaved.center = this.mapService.map.getCenter()
+    optionsToSaved.zoom = this.mapService.map.getZoom()
+    set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
+
+    //Json to Firebase
+    let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
+    const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
+
+    uploadString(dataRef, PantagruelSTR).then((snapshot) => {
+      this.dialogContent = 'link'
+      this._link = this._window.location.hostname
+      if (this._link  === 'localhost'){
+        this._link  = 'http://localhost:4200/?scenario='+this._jsonFileName
+      } else{
+        this._link  = 'https://'+this._link +"/?scenario="+this._jsonFileName
+      }
+    });
+  }
+
+  copyToClipboard(): void{
+    this._clipboard.copy(this._link )
+    this.mapService.showSnackbar("Link copied to clipboard!")
+
   }
 }
