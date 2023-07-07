@@ -19,6 +19,7 @@ import { BusService } from './bus.service'
 import { DataService } from './data.service'
 import {initializeApp} from "firebase/app";
 import {getStorage} from "firebase/storage";
+import { getDatabase} from "firebase/database";
 
 @Injectable({
   providedIn: 'root',
@@ -65,6 +66,7 @@ export class MapService {
   private _firebaseConfig = {
     apiKey: "AIzaSyCYwVC7cB92X0IcMWVM7TPM05A2734v9Qc",
     authDomain: "pantagruel-f2f05.firebaseapp.com",
+    databaseURL: "https://pantagruel-f2f05-default-rtdb.europe-west1.firebasedatabase.app",
     projectId: "pantagruel-f2f05",
     storageBucket: "pantagruel-f2f05.appspot.com",
     messagingSenderId: "150972358346",
@@ -72,6 +74,7 @@ export class MapService {
   };
   private readonly _firebaseApp : any
   public readonly firebaseStorage : any
+  public readonly firebaseRealtimeDB : any
 
   constructor(
     private _dataService: DataService,
@@ -82,14 +85,14 @@ export class MapService {
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
   ) {
     this._firebaseApp = initializeApp(this._firebaseConfig);
-    this.firebaseStorage = getStorage(this._firebaseApp);
+    this.firebaseStorage = getStorage(this._firebaseApp)
+    this.firebaseRealtimeDB  = getDatabase(this._firebaseApp)
   }
 
   /**
    * Initialise the map
    */
   public initMap(): void {
-    this._initOptions()
     this.map = L.map('map', {
       center: this.selectedOptions.center,
       zoom: this.selectedOptions.zoom,
@@ -446,7 +449,7 @@ export class MapService {
     return pantagruelData
   }
 
-  private _initOptions() {
+  public initOptions() {
     let optionLs = localStorage.getItem('Display options')
     if (optionLs) {
       this.userOptions = JSON.parse(optionLs!)

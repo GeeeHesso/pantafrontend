@@ -5,8 +5,8 @@
     <input matInput [(ngModel)]="data.fileName">
   </mat-form-field>
   <div mat-dialog-actions>
-    <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-button [mat-dialog-close]="data.fileName">Ok</button>
+    <button mat-button (click)="onCancelClick()">Close</button>
+    <button mat-button [mat-dialog-close]="data.fileName">Create link</button>
   </div>
 </div>
 

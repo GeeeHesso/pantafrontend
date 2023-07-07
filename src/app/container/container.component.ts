@@ -20,10 +20,11 @@ import { MapService } from '../core/services/map.service'
 import { DrawerEditsComponent } from '../drawer-edits/drawer-edits.component'
 import { DrawerOptionsComponent } from '../drawer-options/drawer-options.component'
 import { MapComponent } from '../map/map.component'
-import { getDownloadURL, ref, uploadString } from "firebase/storage"
+import { getDownloadURL, ref as refStorage, uploadString } from "firebase/storage"
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
+import { ref as refDb, set, get, child} from "firebase/database";
 
 @Component({
   selector: 'app-container',
@@ -57,7 +58,7 @@ export class ContainerComponent implements OnInit {
   public defaultDate!: FormControl
   private _dateInput!: Date
   public timeInput!: number
-  public fileName!: string
+  public jsonFileName!: string
   public title!: string
 
   constructor(
@@ -76,16 +77,41 @@ export class ContainerComponent implements OnInit {
 
     this._router.events.subscribe((routerData) => {
       if (routerData instanceof ResolveEnd) {
-        this.mapService.initMap()
 
+        this.mapService.initOptions()
+        console.log(this.mapService.selectedOptions.zoom)
         if (routerData.url === "/") {
+
+          this.mapService.initMap()
           this.mapService.getData()
         } else {
-          this.fileName = routerData.url.substring(11)
+          this.jsonFileName = routerData.url.substring(11)
+          let fileName = routerData.url.slice(11, -5)
           this.title = routerData.url.slice(29, -5).replace(/-/g, ' ')
-          const fileRef = "scenarios/"+this.fileName
-          const dataRef = ref(this.mapService.firebaseStorage, fileRef);
+          const fileRef = "scenarios/"+this.jsonFileName
+          const dataRef = refStorage(this.mapService.firebaseStorage, fileRef);
           this.mapService.scenarioMode = true
+
+          // defined options with saved one
+          const path = "ScenarioOptions/"+fileName
+          get(child(refDb(this.mapService.firebaseRealtimeDB), path)).then((snapshot) => {
+            if (snapshot.exists()) {
+              this.mapService.selectedOptions = snapshot.val()
+              console.log(this.mapService.selectedOptions.zoom)
+              this.mapService.initMap()
+            } else {
+              this.mapService.initMap()
+              console.log("Options of this scenarios not available");
+            }
+          }).catch((error) => {
+            this.mapService.initMap()
+            console.error(error);
+            console.log("Options of this scenarios not available");
+          });
+
+
+
+          // get saved data
           getDownloadURL(dataRef)
             .then((FirebaseUrl) => {
               this.mapService.getData(FirebaseUrl)
@@ -181,27 +207,37 @@ export class ContainerComponent implements OnInit {
     this._router.navigate(['']).then(r => window.location.reload())
   }
 
-  save(){
+  share(){
     const dialogRef = this.dialog.open(DialogFilename, {
-      data: {fileName: this.fileName},
+      data: {fileName: this.jsonFileName},
     });
 
     //ToDo: dont save/close if name empty
     dialogRef.afterClosed().subscribe(result => {
-      this.fileName = result;
+      //Filename
+      this.jsonFileName = result;
       const nowDate = new Date()
       const nowStr = this.datePipe.transform(nowDate, "yyyy-MM-dd-h-mm-ss")
       let fileName = result.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
-      fileName = nowStr+fileName+".json"
-      let dataRef = ref(this.mapService.firebaseStorage, "scenarios/"+fileName);
+      fileName = nowStr+fileName
+      let jsonFileName = fileName+".json"
+
+      //Option to Firebase
+      let optionsToSaved = this.mapService.selectedOptions
+      optionsToSaved.center = this.mapService.map.getCenter()
+      optionsToSaved.zoom = this.mapService.map.getZoom()
+      set(refDb(this.mapService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
+
+      //Json to Firebase
+      let dataRef = refStorage(this.mapService.firebaseStorage, "scenarios/"+jsonFileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
         let hostname = this._window.location.hostname
         if (hostname === 'localhost'){
-          hostname = 'http://localhost:4200/?scenario='+fileName
+          hostname = 'http://localhost:4200/?scenario='+jsonFileName
         } else{
-          hostname = 'https://'+hostname+"/?scenario="+fileName
+          hostname = 'https://'+hostname+"/?scenario="+jsonFileName
         }
         this.clipboard.copy(hostname)
         this.mapService.showSnackbar("Link copied to clipboard!")
@@ -227,7 +263,7 @@ export class DialogFilename {
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
   ) {}
 
-  onNoClick(): void {
+  onCancelClick(): void {
     this.dialogRef.close();
   }
 }

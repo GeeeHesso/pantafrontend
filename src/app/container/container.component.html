@@ -68,15 +68,15 @@
     <mat-icon>edit_location</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Save"
-          [hidden]="this.mapService.scenarioMode" (click)="save()">
-    <mat-icon>save</mat-icon>
+          [hidden]="this.mapService.scenarioMode" (click)="share()">
+    <mat-icon>share</mat-icon>
   </button>
   <button mat-icon-button class="icon" aria-label="Cancel"
           [hidden]="!this.mapService.scenarioMode" (click)="this.leaveScenarioMode()">
     <mat-icon>cancel</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Options" (click)="toggleOptionsDrawer()">
-    <mat-icon>compare</mat-icon>
+  <button mat-icon-button class="icon" aria-label="Settings" (click)="toggleOptionsDrawer()">
+    <mat-icon>settings</mat-icon>
   </button>
 </mat-toolbar>
 
