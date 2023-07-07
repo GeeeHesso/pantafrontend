@@ -4,7 +4,7 @@ import { Pantagruel } from './models/pantagruel'
 import {MapOptions} from "./models/options.model";
 import {LatLng} from "leaflet";
 
-const PANTAGRUEL_API = 'http://127.0.0.1:8080/'
+const PANTAGRUEL_API = 'https://pantagruelapi.p645.hevs.ch/'
 export const PANTAGRUEL_API_DEFAULT_PATH = PANTAGRUEL_API + 'networks/pantagruel'
 export const PANTAGRUEL_API_AVAILABLE_DATES = PANTAGRUEL_API + 'entsoe/available_dates'
 export const PANTAGRUEL_API_DATETIME_PATH = PANTAGRUEL_API + 'panta/dc_opf_entsoe'
