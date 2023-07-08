@@ -89,7 +89,7 @@ export class BranchService {
    */
   private _createPopupWithTab(data: any, branch: Branch) {
     const PopupBranchEl: NgElement & WithProperties<MapPopupBranch> = document.createElement(
-      'popup-bus-element',
+      'popup-branch-element',
     ) as any
     // Listen to the close event
     PopupBranchEl.addEventListener('closed', () => document.body.removeChild(PopupBranchEl))
