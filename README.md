@@ -27,6 +27,6 @@ To get more help on the Angular CLI use `ng help` or go check out the [Angular C
 
 ### ToDo
 * [ ] tsconfig path
-* [ ] refactor directive: ContentEditableCheckDirective and ContainerService 
-* [ ] refactor service
+* [ ] understand :host
 * [ ] refactor call of button by HTML tag
+* [ ] refactor css

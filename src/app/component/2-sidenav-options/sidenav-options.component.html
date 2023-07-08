@@ -1,17 +1,21 @@
 <div id="options">
 
   <mat-toolbar>
-    <button mat-raised-button (click)="defaultOptions()">
+    <button mat-raised-button aria-label="Undo" title="Show default map"
+            (click)="defaultOptions()">
       <mat-icon>undo</mat-icon>
       Default
     </button>
-    <button *ngIf="this.mapService.userOptions" mat-mini-fab color="primary" (click)="reloadOptions()">
+    <button *ngIf="this.mapService.userOptions" aria-label="Refresh" title="Reload your display preference"
+            mat-mini-fab color="primary" (click)="reloadOptions()">
       <mat-icon>refresh</mat-icon>
     </button>
-    <button mat-mini-fab color="primary" (click)="saveOptions()">
+    <button aria-label="Save" title="Save selected options as your preference"
+      mat-mini-fab color="primary" (click)="saveOptions()">
       <mat-icon>save</mat-icon>
     </button>
-    <button mat-raised-button color="primary" (click)="apply(mapService.selectedOptions)">
+    <button aria-label="Check" title="Apply selection options"
+      mat-raised-button color="primary" (click)="apply(mapService.selectedOptions)">
       <mat-icon>check</mat-icon>
       Apply
     </button>

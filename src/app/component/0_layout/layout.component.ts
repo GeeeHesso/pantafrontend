@@ -18,14 +18,17 @@ import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
 import { getDownloadURL, ref as refStorage, uploadString } from "firebase/storage"
+import { ref as refDb, set, get, child} from "firebase/database";
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
-import { ref as refDb, set, get, child} from "firebase/database";
 import {FirebaseService} from "../../core/services/firebase.service";
 import {SidenavOptionsComponent} from "../2-sidenav-options/sidenav-options.component";
 import {SidenavEditsComponent} from "../2-sidenav-edits/sidenav-edits.component";
 import {EditsService} from "../../core/services/edits.service";
+import domToImage from 'dom-to-image';
+import { saveAs } from 'file-saver';
+import {MatRadioModule} from "@angular/material/radio";
 
 @Component({
   selector: 'app-layout',
@@ -70,7 +73,7 @@ export class LayoutComponent implements OnInit {
     private _dataService: DataService,
     private _dialog: MatDialog,
     private _router: Router,
-    ) {
+  ) {
     this.minDate = new Date(2015, 0, 1)
     this.maxDate = new Date(2023, 1, 28)
 
@@ -190,13 +193,13 @@ export class LayoutComponent implements OnInit {
     console.log(
       'POST API data : ' +
       DATE_TIME.day +
-        '/' +
+      '/' +
       DATE_TIME.month +
-        '/' +
+      '/' +
       DATE_TIME.year +
-        ' ' +
+      ' ' +
       DATE_TIME.hour +
-        ':00',
+      ':00',
     )
   }
 
@@ -204,30 +207,92 @@ export class LayoutComponent implements OnInit {
     this._router.navigate(['']).then(r => window.location.reload())
   }
 
+  public async exportImage() {
+    this._dialog.open(DialogImage, {
+      data: {fileType: 'JPG'},
+    });
+  }
+
   share(){
-    this._dialog.open(DialogFilename, {
+    this._dialog.open(DialogLink, {
       data: {fileName: this._jsonFileName},
     });
   }
 }
 
+@Component({
+  selector: 'dialog-image',
+  templateUrl: 'dialog-image.html',
+  styles: ['mat-spinner { margin: auto; }'],
+  standalone: true,
+  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf, MatRadioModule, MatProgressSpinnerModule, AsyncPipe],
+})
+export class DialogImage {
+  public isImageLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false)
+
+  constructor(
+    public dialogRef: MatDialogRef<DialogImage>,
+    @Inject(MAT_DIALOG_DATA) public data: DialogData,
+  ) {}
+
+  public onCancelClick(): void {
+    this.dialogRef.close();
+  }
+
+  public async createImage() {
+    this.isImageLoading$.next(true)
+    await new Promise(f => setTimeout(f, 100));
+
+
+    const leafletMapPane = document.getElementsByClassName('leaflet-map-pane') as HTMLCollectionOf<Element>
+    const map = leafletMapPane[0]
+    const mapforSize = document.getElementById('map') as HTMLElement
+
+    const width = mapforSize.clientWidth;
+    const height = mapforSize.clientHeight;
+
+    if (this.data.fileType == "SVG") {
+      domToImage.toSvg(map, {width, height})
+        .then((dataUrl) => {
+          saveAs(dataUrl, 'map.svg')
+          this.isImageLoading$.next(false)
+          this.dialogRef.close()
+        });
+    } else if (this.data.fileType == "PNG") {
+      domToImage.toPng(map, {width, height})
+        .then((dataUrl) => {
+          saveAs(dataUrl, 'map.png');
+          this.isImageLoading$.next(false)
+          this.dialogRef.close()
+        });
+    } else {
+      domToImage.toJpeg(map, {width, height})
+        .then((dataUrl) => {
+          saveAs(dataUrl, 'map.jpg');
+          this.isImageLoading$.next(false)
+          this.dialogRef.close()
+        });
+    }
+  }
+}
+
 export interface DialogData {
   fileName: string;
+  fileType: string;
 }
 
 @Component({
-  selector: 'dialog-filename',
-  templateUrl: 'dialog-filename.html',
+  selector: 'dialog-link',
+  templateUrl: 'dialog-link.html',
   standalone: true,
   imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf],
 })
-export class DialogFilename {
-  public dialogContent: string = "menu"
+export class DialogLink {
   private _jsonFileName!: string
-  public _link!: string
+  public link: string = ""
 
   constructor(
-    public dialogRef: MatDialogRef<DialogFilename>,
+    public dialogRef: MatDialogRef<DialogLink>,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
     @Inject(MAT_DIALOG_DATA) public data: DialogData,
     @Inject(Window) private _window: Window,
@@ -239,12 +304,6 @@ export class DialogFilename {
 
   public onCancelClick(): void {
     this.dialogRef.close();
-  }
-
-  public exportImage(): void {
-    if (this.data.fileName !== "") {
-    //ToDo: https://leafletjs.com/plugins.html#printexport
-    }
   }
 
   public createLink():void {
@@ -259,26 +318,27 @@ export class DialogFilename {
       let optionsToSaved = this.mapService.selectedOptions
       optionsToSaved.center = this.mapService.map.getCenter()
       optionsToSaved.zoom = this.mapService.map.getZoom()
-      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options saved"));
+      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options send to firebase"));
 
       //Json to Firebase
       let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
-        this.dialogContent = 'link'
-        this._link = this._window.location.hostname
-        if (this._link  === 'localhost'){
-          this._link  = 'http://localhost:4200/?scenario='+this._jsonFileName
+        this.link = this._window.location.hostname
+        if (this.link  === 'localhost'){
+          this.link  = 'http://localhost:4200/?scenario='+this._jsonFileName
         } else{
-          this._link  = 'https://'+this._link +"/?scenario="+this._jsonFileName
+          this.link  = 'https://'+this.link +"/?scenario="+this._jsonFileName
         }
       });
+    }else {
+      console.log("empty filename")
     }
   }
 
   public copyToClipboard(): void{
-    this._clipboard.copy(this._link )
+    this._clipboard.copy(this.link )
     this.mapService.showSnackbar("Link copied to clipboard!")
   }
 }

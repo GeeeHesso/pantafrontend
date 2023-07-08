@@ -67,15 +67,20 @@
   >
     <mat-icon>edit_location</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Save"
+  <button mat-icon-button class="icon" aria-label="Download" title="Download image"
+          (click)="exportImage()">
+    <mat-icon>download</mat-icon>
+  </button>
+  <button mat-icon-button class="icon" aria-label="Share" title="Create a shareable link"
           [hidden]="this.mapService.scenarioMode" (click)="share()">
     <mat-icon>share</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Cancel"
+  <button mat-icon-button class="icon" aria-label="Cancel" title="Close this scenario"
           [hidden]="!this.mapService.scenarioMode" (click)="this.leaveScenarioMode()">
     <mat-icon>cancel</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Settings" (click)="toggleOptionsSidenav()">
+  <button mat-icon-button class="icon" aria-label="Settings" title="Toggle settings pane"
+          (click)="toggleOptionsSidenav()">
     <mat-icon>settings</mat-icon>
   </button>
 </mat-toolbar>
