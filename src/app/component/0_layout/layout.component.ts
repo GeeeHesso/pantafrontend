@@ -30,6 +30,10 @@ import domToImage from 'dom-to-image';
 import { saveAs } from 'file-saver';
 import {MatRadioModule} from "@angular/material/radio";
 
+/**
+ * Main layout contains toolbar
+ * calls side panels, map, dialog window
+ */
 @Component({
   selector: 'app-layout',
   templateUrl: './layout.component.html',
@@ -66,8 +70,8 @@ export class LayoutComponent implements OnInit {
   private _jsonFileName!: string
 
   constructor(
-    public editsService: EditsService,
     public mapService: MapService,
+    public editsService: EditsService,
     public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
     private _dataService: DataService,
@@ -204,7 +208,7 @@ export class LayoutComponent implements OnInit {
   }
 
   leaveScenarioMode(){
-    this._router.navigate(['']).then(r => window.location.reload())
+    this._router.navigate(['']).then(() => window.location.reload())
   }
 
   public async exportImage() {
@@ -318,13 +322,16 @@ export class DialogLink {
       let optionsToSaved = this.mapService.selectedOptions
       optionsToSaved.center = this.mapService.map.getCenter()
       optionsToSaved.zoom = this.mapService.map.getZoom()
-      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved ).then(r => console.log("Options send to firebase"));
+      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved )
+        .then(r => console.log("Options send to firebase"));
+      //ToDo handle error with firebase realtime database
 
       //Json to Firebase
       let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
       const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
+        //ToDo handle error with firebase storage
         this.link = this._window.location.hostname
         if (this.link  === 'localhost'){
           this.link  = 'http://localhost:4200/?scenario='+this._jsonFileName
@@ -333,6 +340,7 @@ export class DialogLink {
         }
       });
     }else {
+      //ToDo required information
       console.log("empty filename")
     }
   }

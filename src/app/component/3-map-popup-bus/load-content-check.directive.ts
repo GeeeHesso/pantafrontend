@@ -3,6 +3,11 @@ import { Bus } from '../../core/models/bus.model'
 import { Load } from '../../core/models/load.model'
 import { ContentCheckBase } from './content-check.base.directive'
 
+/**
+ * Check consumeMW value of a gen (max 1000 for now),
+ * calculate pd,
+ * and save values
+ */
 @Directive({
   standalone: true,
   selector: '[loadContentCheck]',

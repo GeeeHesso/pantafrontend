@@ -9,6 +9,9 @@ import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import {DEFAULT_OPTIONS} from "../../core/core.const";
 
+/**
+ * Side panel contents legend and display options
+ */
 @Component({
   selector: 'app-sidenav-options',
   templateUrl: './sidenav-options.component.html',

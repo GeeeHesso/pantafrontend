@@ -6,6 +6,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { EditsService } from "../../core/services/edits.service";
 
+/**
+ * Side panel contents element for edition mode
+ */
 @Component({
   selector: 'app-sidenav-edits',
   templateUrl: './sidenav-edits.component.html',

@@ -4,6 +4,11 @@ import { PANTAGRUEL_DATA } from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
 import { EditsService } from "../../core/services/edits.service";
 
+/**
+ * Parent directive of GenContentCheckDirective and LoadContentCheckDirective
+ * Use to authorise only number format with decimal
+ * and some other key (delete, arrow,...)
+ */
 @Directive()
 export class ContentCheckBase {
   protected _maxValue!: number
@@ -29,7 +34,7 @@ export class ContentCheckBase {
       e.code === 'ArrowRight' ||
       e.code === 'ArrowLeft'
     ) {
-      // allow delete
+      // allow delete and arrows
     } else if ((e.code === 'Period' || e.code === 'NumpadDecimal') && !valueStr.includes('.')) {
       // allow one decimal
     } else if (isNaN(key) || e.key === null || e.key === ' ') {

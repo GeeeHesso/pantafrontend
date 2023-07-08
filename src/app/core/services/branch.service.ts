@@ -24,7 +24,7 @@ export class BranchService {
    * @param showWidth boolean to show proportional width (thermal rate)
    */
   public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean) {
-    let branches = L.layerGroup()
+    const branches = L.layerGroup()
 
     // Draw all the branches
     Object.keys(data.branch).forEach((b) => {

@@ -2,6 +2,11 @@ import { Directive, Input } from '@angular/core'
 import { Gen } from '../../core/models/gen.model'
 import { ContentCheckBase } from './content-check.base.directive'
 
+/**
+ * Check produceMW value of a gen according to its maximum,
+ * calculate pg
+ * and save values
+ */
 @Directive({
   standalone: true,
   selector: '[genContentCheck]',

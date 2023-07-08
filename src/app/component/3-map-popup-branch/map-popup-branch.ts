@@ -7,6 +7,10 @@ import { MatTabsModule } from '@angular/material/tabs'
 import { Branch } from '../../core/models/branch.model'
 import {EditsService} from "../../core/services/edits.service";
 
+/**
+ * Popup that appears when you click on a line
+ * Lines are branches with two different coordinates
+ */
 @Component({
   selector: 'app-map-popup-branch',
   templateUrl: './map-popup-branch.html',
