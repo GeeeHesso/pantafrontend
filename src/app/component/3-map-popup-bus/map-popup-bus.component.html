@@ -89,7 +89,7 @@
                 </svg>
               </th>
               <td>
-                {{ trans.f_bus }} → {{ trans.t_bus }} ({{ trans.index }})
+                <b>{{ trans.index }}</b>
                 <mat-slide-toggle
                   class="toggle-title"
                   [hidden]="!this.editsService.editMode"
@@ -98,6 +98,8 @@
                   (change)="this.editsService.toggleBranch(trans, $event.source.checked)"
                 >
                 </mat-slide-toggle>
+                <br />
+                {{ trans.f_bus }} ({{ trans.fromBus.base_kv }}KV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}KV)
                 <br />
                 Load injected: {{ trans.loadInjected }} %
                 <br />
@@ -146,20 +148,23 @@
       </div>
     </mat-tab>
   </div>
-  <mat-tab label="Transfo">
-    <div *ngFor="let branch of transformers">
-      <b>BRANCH {{ branch.index }}</b
+  <mat-tab label="Transfo" *ngIf="transformers.length>0">
+    <div *ngFor="let trans of transformers">
+      <b>BRANCH {{ trans.index }}</b
       ><br />
-      br_r: {{ branch.br_r }}<br />
-      rate_a: {{ branch.rate_a }}<br />
-      pt: {{ branch.pt }}<br />
-      br_x: {{ branch.br_x }}<br />
-      angmin: {{ branch.angmin }}<br />
-      angmax: {{ branch.angmax }}<br />
-      transformer: {{ branch.transformer }}<br />
-      qt: {{ branch.qt }}<br />
-      tap: {{ branch.tap }}<br />
-      pf: {{ branch.pf }}
+      br_r: {{ trans.br_r }}<br />
+      rate_a: {{ trans.rate_a }}<br />
+      pt: {{ trans.pt }}<br />
+      br_x: {{ trans.br_x }}<br />
+      f_bus: {{ trans.f_bus }}<br>
+      br_status: {{ trans.br_status }}<br>
+      t_bus: {{ trans.t_bus }}<br>
+      angmin: {{ trans.angmin }}<br />
+      angmax: {{ trans.angmax }}<br />
+      transformer: {{ trans.transformer }}<br />
+      qt: {{ trans.qt }}<br />
+      tap: {{ trans.tap }}<br />
+      pf: {{ trans.pf }}
     </div>
   </mat-tab>
 </mat-tab-group>

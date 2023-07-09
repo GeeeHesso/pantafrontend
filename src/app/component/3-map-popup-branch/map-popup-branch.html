@@ -16,29 +16,37 @@
         <div *ngFor="let branch of branchesFT">
           <hr>
           <table>
-          <tr>
-            <th>Branch index</th>
-            <th>
-              {{ branch.index }}
-              <mat-slide-toggle class="toggle-title" [hidden]="!this.editsService.editMode"
-                                [checked]="branch.br_status==1" color="primary"
-                                (change)="this.editsService.toggleBranch(branch, $event.source.checked)">
-              </mat-slide-toggle>
-            </th>
-          </tr>
-          <tr>
-            <th>Load injected</th>
-            <td>{{ branch.loadInjected }} %</td>
-          </tr>
-          <tr>
-            <th>Total power</th>
-            <td>{{ branch.totalPowerMW }} / {{branch.thermalRatingMW}} MW </td>
-          </tr>
-          <tr>
-            <th>Losses</th>
-            <td>{{ branch.losses }} MW</td>
-          </tr>
-        </table>
+            <tr>
+              <th>Branch index</th>
+              <th>
+                {{ branch.index }}
+                <mat-slide-toggle class="toggle-title" [hidden]="!this.editsService.editMode"
+                                  [checked]="branch.br_status==1" color="primary"
+                                  (change)="this.editsService.toggleBranch(branch, $event.source.checked)">
+                </mat-slide-toggle>
+              </th>
+            </tr>
+            <tr>
+              <th>Load injected</th>
+              <td>{{ branch.loadInjected }} %</td>
+            </tr>
+            <tr>
+              <th>Total power</th>
+              <td>{{ branch.totalPowerMW }} / {{branch.thermalRatingMW}} MW </td>
+            </tr>
+            <tr>
+              <th>Losses</th>
+              <td>{{ branch.losses }} MW</td>
+            </tr>
+            <tr>
+              <th>From</th>
+              <td>{{ branch.fromBus.index }} ({{ branch.fromBus.base_kv }}KV)</td>
+            </tr>
+            <tr>
+              <th>To</th>
+              <td>{{ branch.toBus.index }} ({{ branch.toBus.base_kv }}KV)</td>
+            </tr>
+          </table>
         </div>
       </mat-card-content>
     </mat-card>
@@ -74,25 +82,36 @@
               <th>Losses</th>
               <td>{{ branch.losses }} MW</td>
             </tr>
+            <tr>
+              <th>From</th>
+              <td>{{ branch.fromBus.index }} ({{ branch.fromBus.base_kv }}KV)</td>
+            </tr>
+            <tr>
+              <th>To</th>
+              <td>{{ branch.toBus.index }} ({{ branch.toBus.base_kv }}KV)</td>
+            </tr>
           </table>
         </div>
       </mat-card-content>
     </mat-card>
   </mat-tab>
   <div *ngFor="let branch of branchesFT">
-  <mat-tab *ngIf="branch" label="{{ branch.index }}">
-    <div><b>BRANCH {{ branch.index }}</b><br>
-      br_r: {{ branch.br_r }}<br>
-      rate_a: {{ branch.rate_a }}<br>
-      pt: {{ branch.pt }}<br>
-      br_x: {{ branch.br_x }}<br>
-      angmin: {{ branch.angmin }}<br>
-      angmax: {{ branch.angmax }}<br>
-      transformer: {{ branch.transformer }}<br>
-      qt: {{ branch.qt }}<br>
-      tap: {{ branch.tap }}<br>
-      pf: {{ branch.pf }}</div>
-  </mat-tab>
+    <mat-tab *ngIf="branch" label="{{ branch.index }}">
+      <div><b>BRANCH {{ branch.index }}</b><br>
+        br_r: {{ branch.br_r }}<br>
+        rate_a: {{ branch.rate_a }}<br>
+        pt: {{ branch.pt }}<br>
+        br_x: {{ branch.br_x }}<br>
+        f_bus: {{ branch.f_bus }}<br>
+        br_status: {{ branch.br_status }}<br>
+        t_bus: {{ branch.t_bus }}<br>
+        angmin: {{ branch.angmin }}<br>
+        angmax: {{ branch.angmax }}<br>
+        transformer: {{ branch.transformer }}<br>
+        qt: {{ branch.qt }}<br>
+        tap: {{ branch.tap }}<br>
+        pf: {{ branch.pf }}</div>
+    </mat-tab>
   </div>
   <div *ngFor="let branch of branchesTF">
     <mat-tab *ngIf="branch" label="{{ branch.index }}">
@@ -101,6 +120,9 @@
         rate_a: {{ branch.rate_a }}<br>
         pt: {{ branch.pt }}<br>
         br_x: {{ branch.br_x }}<br>
+        f_bus: {{ branch.f_bus }}<br>
+        br_status: {{ branch.br_status }}<br>
+        t_bus: {{ branch.t_bus }}<br>
         angmin: {{ branch.angmin }}<br>
         angmax: {{ branch.angmax }}<br>
         transformer: {{ branch.transformer }}<br>
