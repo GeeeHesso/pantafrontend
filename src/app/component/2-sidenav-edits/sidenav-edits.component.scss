@@ -1,8 +1,4 @@
-#options{
-  font-family: Roboto, Helvetica, sans-serif;
-}
-
-mat-toolbar{
+mat-toolbar-row{
   display: flex;
   justify-content: space-between;
   position: sticky;
@@ -10,11 +6,8 @@ mat-toolbar{
   z-index: 2;
 }
 
-mat-slide-toggle{
-  display: block;
-}
 
-#editsBlock{
+#editsMessage{
   padding: 10px;
   width: 350px;
 }

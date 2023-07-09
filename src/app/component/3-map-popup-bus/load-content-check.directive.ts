@@ -29,23 +29,24 @@ export class LoadContentCheckDirective extends ContentCheckBase {
   }
 
   private _saveValue() {
+
     if (this.load.newConsumeMW > this._maxValue) {
       this.load.newConsumeMW = this._maxValue
     }
     if (this.load.newConsumeMW !== this.load.consumeMW) {
       this._editsService.editionMade = true
 
-      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
+      const pantagruel_data = this._pantagruelData.getValue()
 
-      Object.keys(PANTAGRUEL_DATA.load).forEach((l) => {
-        if (this.load.index == PANTAGRUEL_DATA.load[l].index) {
-          PANTAGRUEL_DATA.load[l].consumeMW = this.load.newConsumeMW
-          PANTAGRUEL_DATA.load[l].pd = this.load.newConsumeMW / PANTAGRUEL_DATA.baseMVA
+      Object.keys(pantagruel_data.load).forEach((l) => {
+        if (this.load.index == pantagruel_data.load[l].index) {
+          pantagruel_data.load[l].consumeMW = this.load.newConsumeMW
+          pantagruel_data.load[l].pd = this.load.newConsumeMW / pantagruel_data.baseMVA
           return
         }
       })
 
-      this._pantagruelData.next(PANTAGRUEL_DATA)
+      this._pantagruelData.next(pantagruel_data)
 
       this._editsService.handleSidenavInEditMode()
     }

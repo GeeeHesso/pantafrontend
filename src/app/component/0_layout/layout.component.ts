@@ -86,10 +86,10 @@ export class LayoutComponent implements OnInit {
 
         this.mapService.initOptionsFromLS()
         if (routerData.url === "/") {
-
           this.mapService.initMap()
           this.mapService.getData()
-        } else {
+
+        } else { // In case of scenario url
           this._jsonFileName = routerData.url.substring(11)
           let fileName = routerData.url.slice(11, -5)
           this.title = routerData.url.slice(29, -5).replace(/-/g, ' ')
@@ -112,8 +112,6 @@ export class LayoutComponent implements OnInit {
             console.error(error);
             console.log("Options of this scenarios not available");
           });
-
-
 
           // get saved data
           getDownloadURL(DATA_REF)

@@ -1,22 +1,33 @@
-<div id="options">
+<div id="edits">
   <mat-toolbar>
-    <button mat-raised-button aria-label="Cancel" (click)="this.editsService.cancelEdit()">
-      <mat-icon>cancel</mat-icon>
-      Cancel
-    </button>
-    <button
-      [hidden]="!this.editsService.editionMade"
-      mat-raised-button
-      color="primary"
-      aria-label="Send"
-      (click)="pd_dc_pf()"
-    >
-      <mat-icon>send</mat-icon>
-      Ask pf
-    </button>
+    <mat-toolbar-row *ngIf="editsService.editionMade">
+      <mat-radio-group
+                        aria-label="File type" [(ngModel)]="request">
+        <mat-radio-button value="pf/dc_pf">DC PF</mat-radio-button>
+        <mat-radio-button value="opf/dc_opf">DC OPF</mat-radio-button>
+        <mat-radio-button value="pf/ac_pf">AC PF</mat-radio-button>
+        <mat-radio-button value="opf/ac_opf">AC OPF</mat-radio-button>
+      </mat-radio-group>
+    </mat-toolbar-row>
+    <mat-toolbar-row>
+      <button mat-raised-button aria-label="Cancel" (click)="this.editsService.cancelEdit()">
+        <mat-icon>cancel</mat-icon>
+        Cancel
+      </button>
+      <button
+        [hidden]="!this.editsService.editionMade"
+        mat-raised-button
+        color="primary"
+        aria-label="Send"
+        (click)="sendButton()"
+      >
+        <mat-icon>send</mat-icon>
+        Calculate
+      </button>
+    </mat-toolbar-row>
   </mat-toolbar>
 
-  <div id="editsBlock">
+  <div id="editsMessage">
     <p *ngIf="editsService.editionMade">You made some change</p>
   </div>
 </div>

@@ -4,13 +4,12 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 import * as L from 'leaflet'
 import { BehaviorSubject } from 'rxjs'
 import {
-  DEFAULT_OPTIONS,
-  PANTAGRUEL_API_AVAILABLE_DATES,
-  PANTAGRUEL_API_DATETIME_PATH,
-  PANTAGRUEL_API_DC_PF_PATH,
-  PANTAGRUEL_API_DEFAULT_PATH,
+  DEFAULT_OPTIONS, URL_API_BASE,
+  URL_API_AVAILABLE_DATES,
+  URL_API_DC_OPF_ENTSOE,
+  URL_API_DEFAULT_NETWORK,
   PANTAGRUEL_DATA,
-  PANTAGRUEL_LOCAL_PATH,
+  URL_LOCAL_NETWORK,
 } from '../core.const'
 import { MapOptions } from '../models/options.model'
 import { Pantagruel } from '../models/pantagruel'
@@ -131,7 +130,7 @@ export class MapService {
   private _getAvailableDate() {
     this.isDataLoading$.next(true)
 
-    this._http.get<any>(PANTAGRUEL_API_AVAILABLE_DATES).subscribe({
+    this._http.get<any>(URL_API_AVAILABLE_DATES).subscribe({
       next: (data) => {
         this._entsoeAvailableDate = data
       },
@@ -148,14 +147,14 @@ export class MapService {
    * of by default ask the API for default data
    * @param url where retrieve json file
    */
-  public getData(url: string = PANTAGRUEL_API_DEFAULT_PATH) {
+  public getData(url: string = URL_API_DEFAULT_NETWORK) {
     this.isDataLoading$.next(true)
 
     this._http.get<Pantagruel>(url).subscribe({
       next: (data) => {
-        const formattedPantagrualData = this._getFormattedPantagruelData(data)
+        const formattedPantagruelData = this._getFormattedPantagruelData(data)
 
-        this._pantagruelData.next(formattedPantagrualData)
+        this._pantagruelData.next(formattedPantagruelData)
         this.drawOnMap()
         this.isDataLoading$.next(false)
 
@@ -163,17 +162,19 @@ export class MapService {
         if (this.scenarioMode){
           //If URL does not correspond to a file in Firebase, it redirects to /
           // and ask again getData
-          if (this.scenarioMode && url === PANTAGRUEL_API_DEFAULT_PATH){
+          if (this.scenarioMode && url === URL_API_DEFAULT_NETWORK){
             this.showSnackbar("This scenario doesn't exist")
             this.scenarioMode = false
           } else {
             this.showSnackbar("Work with data from scenario")
           }
-        }else{
-          // NORMAL mode ask API data
+        }else{// NORMAL mode ask API data
           this.showSnackbar("Work with API data (GET) from " + data.date.day + '/' + data.date.month + '/' + data.date.year + ' (DD/MM/YYYY) ' + data.date.hour + ':00')
-          this._originalData = structuredClone(formattedPantagrualData)
-          this._lastResultData = structuredClone(formattedPantagrualData)
+
+          // To handle cancel after edit
+          this._originalData = structuredClone(formattedPantagruelData)
+          // To handle if edited data cannot be resolved by the API
+          this._lastResultData = structuredClone(formattedPantagruelData)
         }
       },
       error: (error) => {
@@ -191,24 +192,23 @@ export class MapService {
    */
   public askDataDateTime(date: any) {
     this.isDataLoading$.next(true)
-    this.showSnackbar('Requesting API...')
+    this.showSnackbar('Requesting API (with date)...')
 
     const data = this._pantagruelData.getValue()
     data.date = date // Change the only value that is important for the API
 
-    this._http.post<Pantagruel>(PANTAGRUEL_API_DATETIME_PATH, data).subscribe({
-      next: (data: Pantagruel) => {
-        const formattedPantagrualData = this._getFormattedPantagruelData(data)
-        this._pantagruelData.next(formattedPantagrualData)
+    this._http.post<Pantagruel>(URL_API_DC_OPF_ENTSOE, data).subscribe({
+      next: (resultData: Pantagruel) => {
+        const formattedPantagruelData = this._getFormattedPantagruelData(resultData)
+        this._pantagruelData.next(formattedPantagruelData)
 
         this.drawOnMap()
         this.isDataLoading$.next(false)
 
-
         // To handle cancel after edit
-        this._originalData = structuredClone(formattedPantagrualData)
+        this._originalData = structuredClone(formattedPantagruelData)
         // To handle if edited data cannot be resolved by the API
-        this._lastResultData = structuredClone(formattedPantagrualData)
+        this._lastResultData = structuredClone(formattedPantagruelData)
 
         this.showSnackbar(
           'SUCCESS with API : data from ' +
@@ -233,25 +233,25 @@ export class MapService {
    * Pass the edited data to the API url in parameter
    * and read returned data
    */
-  public askDataPF() {
+  public askData(url:string) {
+
     this.isDataLoading$.next(true)
-    this.showSnackbar('Requesting API...')
+    this.showSnackbar('Requesting API '+ url)
 
-    const DATA = this._pantagruelData.getValue()
+    const data = this._pantagruelData.getValue()
 
-    this._http.post<Pantagruel>(PANTAGRUEL_API_DC_PF_PATH, DATA).subscribe({
-      next: (resultData) => {
-        this.showSnackbar(
-          'SUCCESS with API : EDITED data from ' +
-            resultData.date.day +
-            '/' +
-            resultData.date.month +
-            '/' +
-            resultData.date.year +
-            ' (DD/MM/YYYY) ' +
-            resultData.date.hour +
-            ':00',
-        )
+    this._http.post<Pantagruel>(URL_API_BASE+url, data).subscribe({
+      next: (resultData) => {        this.showSnackbar(
+        'SUCCESS with API : EDITED data from ' +
+        resultData.date.day +
+        '/' +
+        resultData.date.month +
+        '/' +
+        resultData.date.year +
+        ' (DD/MM/YYYY) ' +
+        resultData.date.hour +
+        ':00',
+      )
 
         const formattedPantagrualData = this._getFormattedPantagruelData(resultData)
         this._pantagruelData.next(formattedPantagrualData)
@@ -272,14 +272,16 @@ export class MapService {
    * or cancelling edition
    */
   public resetData() {
-    this._pantagruelData.next(this._originalData)
+    this._pantagruelData.next(structuredClone(this._originalData))
+    this._lastResultData = structuredClone(this._originalData)
     this.drawOnMap()
-
     this.isDataLoading$.next(false)
   }
 
-  //**
-
+  /**
+   * Handle error when loading data from the API
+   * @param error
+   */
   private _handleError(error: any) {
     console.warn('There was an ERROR with HTTP request', error)
 
@@ -288,10 +290,10 @@ export class MapService {
       this.resetData()
 
     } else if (error.status == 500) {
-      this.showSnackbar(
-        'Error ' + error.status + ' :  model has no results. LAST RESULT data are displayed',
-      )
-      this._pantagruelData.next(this._lastResultData)
+        this.showSnackbar(
+          'Error ' + error.status + ' :  model has no results. LAST LOADED data are displayed',
+        )
+        this._pantagruelData.next(this._lastResultData)
 
       // Error 0 is when the API cannot be accessed
     } else if (error.status == 0) {
@@ -303,12 +305,12 @@ export class MapService {
             ' :  the API could not be accessed. The LOCAL data are displayed',
         )
 
-        this._http.get<Pantagruel>(PANTAGRUEL_LOCAL_PATH).subscribe((data) => {
-          const formattedPantagrualData = this._getFormattedPantagruelData(data)
-          this._pantagruelData.next(formattedPantagrualData)
+        this._http.get<Pantagruel>(URL_LOCAL_NETWORK).subscribe((data) => {
+          const formattedPantagruelData = this._getFormattedPantagruelData(data)
+          this._pantagruelData.next(formattedPantagruelData)
 
-          this._originalData = structuredClone(formattedPantagrualData)
-          this._lastResultData = structuredClone(formattedPantagrualData)
+          this._originalData = structuredClone(formattedPantagruelData)
+          this._lastResultData = structuredClone(formattedPantagruelData)
 
           this.drawOnMap()
           this.isDataLoading$.next(false)
@@ -317,16 +319,17 @@ export class MapService {
         return
       } else {
         //If there is some data stored, reset to the last result data set
-        this.showSnackbar(
-          'Error ' +
+          this.showSnackbar(
+            'Error ' +
             error.status +
             ' :  the API could not be accessed. LAST LOADED data are displayed',
-        )
-        this._pantagruelData.next(this._lastResultData)
+          )
+          this._pantagruelData.next(this._lastResultData)
       }
     } else {
-      //ToDo: simulated this case: with url unkown
+      //ToDo: simulated this case
       this.showSnackbar('Error with data : ' + error.statusText + ' (' + error.status + ')')
+      this._pantagruelData.next(this._lastResultData)
       this.isDataLoading$.next(false)
       return
     }
