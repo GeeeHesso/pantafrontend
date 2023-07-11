@@ -1,0 +1,135 @@
+import {Inject, Injectable} from '@angular/core'
+import { BehaviorSubject } from 'rxjs'
+import { Branch } from '../models/branch.model'
+import { Bus } from '../models/bus.model'
+import { Gen } from '../models/gen.model'
+import { Pantagruel } from '../models/pantagruel'
+import {PANTAGRUEL_DATA} from "../core.const";
+
+/**
+ * Data Service is called by map Service
+ * to calculate min and max of the current data set
+ * and construct a date with value of current data set
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class DataService {
+  public BUS_MAX_POP!: number
+  public BUS_MIN_POP!: number
+  public GEN_MAX_MAX_PROD!: number // the higher value of field max prod of gen
+  public GEN_MIN_MAX_PROD!: number // the lowest value of field max prod of gen
+  public BRANCH_MIN_P_MW!: number
+  public BRANCH_MAX_P_MW!: number
+  public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
+
+  constructor(
+    @Inject(PANTAGRUEL_DATA) protected _pantagruelData: BehaviorSubject<Pantagruel>
+  ) {}
+
+  /**
+   * Calculate the constante of a Pantagruel data set
+   * @param data Pantagruel received file
+   */
+  public setConstOfDataSet(data: Pantagruel) {
+    let dateTime = new Date(data.date.year, data.date.month - 1, data.date.day, data.date.hour)
+    this.currentDateTime$.next(dateTime)
+    this.BUS_MAX_POP = this._setBusMaxPopulation(data.bus)
+    this.BUS_MIN_POP = this._setBusMinPopulation(data.bus)
+    this.GEN_MAX_MAX_PROD = this._setGenMaxOfMaxProduction(data.gen)
+    this.GEN_MIN_MAX_PROD = this._setGenMinOfMaxProduction(data.gen)
+    this.BRANCH_MAX_P_MW = this._setBranchMaxPf(data.branch)
+    this.BRANCH_MIN_P_MW = this._setBranchMinPf(data.branch)
+  }
+
+
+  /**
+   * Find the max population value of buses
+   * @param buses
+   * @private
+   */
+  private _setBusMaxPopulation(buses: { [key: string]: Bus }) {
+    let max: number = 0
+    Object.keys(buses).forEach((b) => {
+      if (max < buses[b].population) {
+        max = buses[b].population
+      }
+    })
+    return Math.round(max)
+  }
+
+  /**
+   * Find the min population value of buses
+   * @param buses
+   * @private
+   */
+  private _setBusMinPopulation(buses: { [key: string]: Bus }): number {
+    let min: number = this.BUS_MAX_POP
+    Object.keys(buses).forEach((b) => {
+      if (min > buses[b].population) {
+        min = buses[b].population
+      }
+    })
+    return Math.round(min)
+  }
+
+  /**
+   * Find the highest value among the maximum production of the generators
+   * @param gens
+   * @private
+   */
+  private _setGenMaxOfMaxProduction(gens: { [key: string]: Gen }): number{
+    let max: number = 0
+    Object.keys(gens).forEach((b) => {
+      if (max < gens[b].maxMW) {
+        max = gens[b].maxMW
+      }
+    })
+    return max
+  }
+
+  /**
+   * Find the smallest value among the maximum production of the generators
+   * @param gens
+   * @private
+   */
+  private _setGenMinOfMaxProduction(gens: { [key: string]: Gen }): number {
+    let min: number = this.GEN_MAX_MAX_PROD
+    Object.keys(gens).forEach((b) => {
+      if (min > gens[b].maxMW) {
+        min = gens[b].maxMW
+      }
+    })
+    return min
+  }
+
+  /**
+   * Find the highest value among the thermal limits of the lines
+   * @param branches
+   * @private
+   */
+  private _setBranchMaxPf(branches: { [key: string]: Branch }): number {
+    let max: number = 0
+    Object.keys(branches).forEach((b) => {
+      if (max < branches[b].thermalRatingMW) {
+        max = branches[b].thermalRatingMW
+      }
+    })
+    return Math.round(max)
+  }
+
+  /**
+   * Find the smallest value among the thermal limits of the lines
+   * @param branches
+   * @private
+   */
+  private _setBranchMinPf(branches: { [key: string]: Branch }): number {
+    let min: number = this.BRANCH_MAX_P_MW
+    Object.keys(branches).forEach((b) => {
+      if (min > branches[b].thermalRatingMW) {
+        min = branches[b].thermalRatingMW
+      }
+    })
+    return Math.round(min)
+  }
+}

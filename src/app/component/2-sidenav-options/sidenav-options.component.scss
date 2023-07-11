@@ -1,0 +1,28 @@
+#options{
+  font-family: Roboto, Helvetica, sans-serif;
+}
+
+mat-toolbar{
+  display: flex;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+legend{
+  font-weight: bold;
+}
+#optionsBlock{
+  padding: 10px;
+  width: 350px;
+}
+
+mat-slide-toggle{
+  display: block;
+}
+
+.transformer {
+  width: 10px;
+  padding-left: 10px;
+}
