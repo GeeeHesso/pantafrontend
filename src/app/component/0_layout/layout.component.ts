@@ -97,26 +97,25 @@ export class LayoutComponent implements OnInit {
           const DATA_REF = refStorage(this.firebaseService.firebaseStorage, FILE_REF);
           this.mapService.scenarioMode = true
 
-          // defined options with saved one
-          const PATH = "ScenarioOptions/"+fileName
-          get(child(refDb(this.firebaseService.firebaseRealtimeDB), PATH)).then((snapshot) => {
-            if (snapshot.exists()) {
-              this.mapService.selectedOptions = snapshot.val()
-              this.mapService.initMap()
-            } else {
-              this.mapService.initMap()
-              console.log("Options of this scenarios not available");
-            }
-          }).catch((error) => {
-            this.mapService.initMap()
-            console.error(error);
-            console.log("Options of this scenarios not available");
-          });
-
-          // get saved data
           getDownloadURL(DATA_REF)
             .then((FirebaseUrl) => {
               this.mapService.getData(FirebaseUrl)
+
+              // Define options with saved one
+              const PATH = "ScenarioOptions/"+fileName
+              get(child(refDb(this.firebaseService.firebaseRealtimeDB), PATH)).then((snapshot) => {
+                if (snapshot.exists()) {
+                  this.mapService.selectedOptions = snapshot.val()
+                  this.mapService.initMap()
+                } else {
+                  this.mapService.initMap()
+                  console.log("Options of this scenarios not available");
+                }
+              }).catch((error) => {
+                this.mapService.initMap()
+                console.error(error);
+                console.log("Options of this scenarios not available");
+              });
             })
             .catch((error) => {
               //ToDo: display error message

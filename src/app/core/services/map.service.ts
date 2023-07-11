@@ -177,6 +177,7 @@ export class MapService {
           this._lastResultData = structuredClone(formattedPantagruelData)
         }
       },
+      //TODO: if get saved data failed go back to main in scenario mode
       error: (error) => {
         this._handleError(error)
       },
