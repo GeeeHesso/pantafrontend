@@ -92,7 +92,7 @@ export class LayoutComponent implements OnInit {
         } else { // In case of scenario url
           this._jsonFileName = routerData.url.substring(11)
           let fileName = routerData.url.slice(11, -5)
-          this.title = routerData.url.slice(29, -5).replace(/-/g, ' ')
+          this.title = routerData.url.slice(30, -5).replace(/-/g, ' ')
           const FILE_REF = "scenarios/"+this._jsonFileName
           const DATA_REF = refStorage(this.firebaseService.firebaseStorage, FILE_REF);
           this.mapService.scenarioMode = true
@@ -311,7 +311,7 @@ export class DialogLink {
   public createLink():void {
     if (this.data.fileName !== ""){
       const NOW_DATE = new Date()
-      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-h-mm-ss")
+      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-hh-mm-ss")
       let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
       fileName = NOW_STR+fileName
       this._jsonFileName = fileName+".json"
