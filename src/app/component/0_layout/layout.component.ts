@@ -26,9 +26,10 @@ import {FirebaseService} from "../../core/services/firebase.service";
 import {SidenavOptionsComponent} from "../2-sidenav-options/sidenav-options.component";
 import {SidenavEditsComponent} from "../2-sidenav-edits/sidenav-edits.component";
 import {EditsService} from "../../core/services/edits.service";
-import domToImage from 'dom-to-image';
-import { saveAs } from 'file-saver';
+// @ts-ignore
+import domToImageMore from 'dom-to-image-more';
 import {MatRadioModule} from "@angular/material/radio";
+
 
 /**
  * Main layout contains toolbar
@@ -253,32 +254,32 @@ export class DialogImage {
     const height = mapforSize.clientHeight;
 
     if (this.data.fileType == "SVG") {
-      domToImage.toSvg(map, {width, height})
-        .then((dataUrl) => {
-          console.log(dataUrl)
-          saveAs(dataUrl, 'map.svg')
+      domToImageMore.toSvg(map, {width, height})
+        .then((dataUrl: string) => {
+          var link = document.createElement('a');
+          link.download = 'map.svg';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
     } else if (this.data.fileType == "PNG") {
-      domToImage.toBlob(map, {width, height})
-        .then((dataUrl) => {
-          console.log(dataUrl)
-          saveAs(dataUrl, 'map.png')
-          let fileURL = URL.createObjectURL(dataUrl);
-          window.open(fileURL);
+      domToImageMore.toPng(map, {width, height})
+        .then((dataUrl: string) => {
+          var link = document.createElement('a');
+          link.download = 'map.png';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
     } else {
-      domToImage.toJpeg(map, {width, height})
-        .then((dataUrl) => {
-          console.log(dataUrl)
-          //saveAs(dataUrl, 'map.jpg');
+      domToImageMore.toJpeg(map, {width, height})
+        .then((dataUrl: string) => {
           var link = document.createElement('a');
-          link.download = 'map.jpg'
-          link.href = dataUrl
-          link.click()
+          link.download = 'map.jpg';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
