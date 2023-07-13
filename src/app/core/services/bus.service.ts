@@ -75,13 +75,14 @@ export class BusService {
    * @param showSize boolean to define a proportional size or not (population)
    */
   public drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
+    const zoom = map.getZoom()
     Object.keys(data.load).forEach((l) => {
       //Position
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {
         radius: showSize
-          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP) + 3
-          : DEFAULT_SIZE_LOAD,
+          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP) + zoom/2
+          : DEFAULT_SIZE_LOAD + zoom,
         pane: 'shadowPane',
       })
 
@@ -117,12 +118,13 @@ export class BusService {
    * @param showColor boolean to construct icon with different color (category)
    */
   public drawGen(map: L.Map, data: any, showIcon: boolean, showSize: boolean, showColor: boolean): void {
+    const zoom = map.getZoom()
     Object.keys(data.gen).forEach((g) => {
       if (showSize) {
         this._sizeGen =
-          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + 7
+          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom/1.2
       } else {
-        this._sizeGen = DEFAULT_SIZE_GEN
+        this._sizeGen = DEFAULT_SIZE_GEN + zoom/1.2
       }
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
