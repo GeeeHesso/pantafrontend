@@ -35,7 +35,6 @@ export class EditsService {
   public handleSidenavInEditMode() {
     this.sidenavOpened = 'editsmade'
     const editsSidenav: HTMLElement = document.getElementById('btnEditsSidenav') as HTMLElement
-
     editsSidenav.click()
   }
 

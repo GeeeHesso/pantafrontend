@@ -67,6 +67,9 @@ export class MapService {
       minZoom: 4,
       maxZoom: 13,
     })
+    this.map.on('zoomend', () => {
+      this.drawOnMap()
+    });
     const TILES = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     })

@@ -46,6 +46,7 @@ export class GenContentCheckDirective extends ContentCheckBase {
       })
 
       this._pantagruelData.next(PANTAGRUEL_DATA)
+      this._editsService.mapService.drawOnMap()
 
       this._editsService.handleSidenavInEditMode()
     }

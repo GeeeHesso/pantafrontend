@@ -20,9 +20,9 @@ export const URL_API_DC_OPF_ENTSOE = URL_API_BASE + 'panta/dc_opf_entsoe'
 export const URL_API_AC_OPF_ENTSOE = URL_API_BASE + 'panta/ac_opf_entsoe'
 
 export const INACTIVE_COLOR = '#ffffff'
-export const DEFAULT_SIZE_GEN = 3
+export const DEFAULT_SIZE_GEN = 5
 export const DEFAULT_COLOR_GEN = '#000000'
-export const DEFAULT_SIZE_LOAD = 1
+export const DEFAULT_SIZE_LOAD = 2.5
 export const DEFAULT_WIDTH_BRANCH = 1
 export const DEFAULT_COLOR_BRANCH = '#B5B5B5'
 export const DEFAULT_COLOR_BUS = '#757575'

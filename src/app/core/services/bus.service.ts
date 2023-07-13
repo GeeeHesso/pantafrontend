@@ -24,6 +24,7 @@ import { DataService } from './data.service'
 export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN
   private _colorGen = DEFAULT_COLOR_GEN
+  private _zoomFactor = 0.6
 
   constructor(private _dataService: DataService) {}
 
@@ -81,8 +82,8 @@ export class BusService {
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {
         radius: showSize
-          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP) + zoom/2
-          : DEFAULT_SIZE_LOAD + zoom,
+          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP)/2 + zoom*this._zoomFactor
+          : DEFAULT_SIZE_LOAD + zoom*this._zoomFactor,
         pane: 'shadowPane',
       })
 
@@ -122,9 +123,9 @@ export class BusService {
     Object.keys(data.gen).forEach((g) => {
       if (showSize) {
         this._sizeGen =
-          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom/1.2
+          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom*this._zoomFactor
       } else {
-        this._sizeGen = DEFAULT_SIZE_GEN + zoom/1.2
+        this._sizeGen = DEFAULT_SIZE_GEN + zoom*this._zoomFactor
       }
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
@@ -207,12 +208,18 @@ export class BusService {
    * @private
    */
   private _getSizeProportionalMax(val: number, maxValue: number): number {
-    let radius = (val / maxValue) * 10 // increase difference
-    if (radius < 0.01) {
+    let size = (val / maxValue) * 100
+    if (size < 1) {
+      //console.log("<1: "+ size)
       // set a min
-      radius = 0.01
+      size = 1
+    } else if (size > 10) {
+      //console.log(">10: "+ size)
+      size = 10
+    } else {
+      //console.log(size)
     }
-    return radius + 3 // increase global size
+    return size
   }
 
   /**

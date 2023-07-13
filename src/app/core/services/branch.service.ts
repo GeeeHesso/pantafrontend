@@ -151,8 +151,8 @@ export class BranchService {
           : '#000000'
 
         const svgHtml = this._transformer(color, strokeColor)
-        const width = zoom/6*11
-        const height = zoom/6*25
+        const width = zoom/8*11
+        const height = zoom/8*25
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
@@ -299,12 +299,15 @@ export class BranchService {
     let width = rate_a / 6 // increase difference
     if (width < 0.5) {
       // set a min
+      console.log("<0.5: "+width)
       width = 0.5
-    }
-    if (width > 3) {
+    }else if (width > 2.5) {
       // set a max
-      width = 3
+      console.log(">2.5: "+width)
+      width = 2.5
+    } else {
+      console.log(width)
     }
-    return width // increase global size
+    return width
   }
 }
