@@ -85,7 +85,7 @@ export class LayoutComponent implements OnInit {
       if (routerData instanceof ResolveEnd) {
 
         this.mapService.initOptionsFromLS()
-        if (routerData.url === "/") {
+        if (!routerData.url.includes("?scenarios=")) {
           this.mapService.initMap()
           this.mapService.getData()
 
@@ -308,7 +308,7 @@ export class DialogLink {
   }
 
   public createLink():void {
-    if (this.data.fileName !== ""){
+    if (this.data.fileName !== "" && this.data.fileName !== null && this.data.fileName !== undefined){
       const NOW_DATE = new Date()
       const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-hh-mm-ss")
       let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
@@ -329,12 +329,7 @@ export class DialogLink {
 
       uploadString(dataRef, PantagruelSTR).then((snapshot) => {
         //ToDo handle error with firebase storage
-        this.link = this._window.location.hostname
-        if (this.link  === 'localhost'){
-          this.link  = 'http://localhost:4200/?scenario='+this._jsonFileName
-        } else{
-          this.link  = 'https://'+this.link +"/?scenario="+this._jsonFileName
-        }
+        this.link  = this._window.location.origin+this._window.location.pathname +"?scenario="+this._jsonFileName
       });
     }else {
       //ToDo required information
