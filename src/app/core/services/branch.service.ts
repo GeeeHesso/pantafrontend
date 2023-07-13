@@ -24,6 +24,7 @@ export class BranchService {
    * @param showWidth boolean to show proportional width (thermal rate)
    */
   public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean) {
+    const zoom = map.getZoom()
     const branches = L.layerGroup()
 
     // Draw all the branches
@@ -38,7 +39,7 @@ export class BranchService {
 
       // Style of branch
       let branch = new L.Polyline(pointList, {
-        weight: weight,
+        weight: weight + zoom/3,
         color: color,
       })
 
@@ -64,7 +65,7 @@ export class BranchService {
         const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
 
         const dashedBranch = new L.Polyline(pointList, {
-          weight: weight,
+          weight: weight + zoom/3,
           color: 'black',
           dashArray: '5, 10',
         })
@@ -125,6 +126,7 @@ export class BranchService {
    * @param showColor boolean to construct with color (actual load)
    */
   public drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
+    const zoom = map.getZoom()
     map.createPane('transfoMarker')
 
     Object.keys(data.branch).forEach((b) => {
@@ -149,11 +151,15 @@ export class BranchService {
           : '#000000'
 
         const svgHtml = this._transformer(color, strokeColor)
+        const width = zoom/6*11
+        const height = zoom/6*25
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
-          iconAnchor: [6, 13.75],
+          //iconAnchor: [6, 13.75],
+          iconAnchor: [width/2, height/2],
           popupAnchor: [0, 0],
+          iconSize: [width, height],
         })
         map.getPane('transfoMarker')!.style.zIndex = String(400 + data.branch[b].loadInjected)
         //  WARNING lat long reverse
@@ -290,14 +296,14 @@ export class BranchService {
    * @private
    */
   private _getWidth(rate_a: number): number {
-    let width = rate_a / 4 // increase difference
-    if (width < 3) {
+    let width = rate_a / 6 // increase difference
+    if (width < 0.5) {
       // set a min
-      width = 3
+      width = 0.5
     }
-    if (width > 7) {
+    if (width > 3) {
       // set a max
-      width = 7
+      width = 3
     }
     return width // increase global size
   }
