@@ -274,7 +274,11 @@ export class DialogImage {
       domToImage.toJpeg(map, {width, height})
         .then((dataUrl) => {
           console.log(dataUrl)
-          saveAs(dataUrl, 'map.jpg');
+          //saveAs(dataUrl, 'map.jpg');
+          var link = document.createElement('a');
+          link.download = 'map.jpg'
+          link.href = dataUrl
+          link.click()
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
