@@ -299,14 +299,14 @@ export class BranchService {
     let width = rate_a / 6 // increase difference
     if (width < 0.5) {
       // set a min
-      console.log("<0.5: "+width)
+      //console.log("<0.5: "+width)
       width = 0.5
     }else if (width > 2.5) {
       // set a max
-      console.log(">2.5: "+width)
+      //console.log(">2.5: "+width)
       width = 2.5
     } else {
-      console.log(width)
+      //console.log(width)
     }
     return width
   }

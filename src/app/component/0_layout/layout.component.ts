@@ -255,20 +255,25 @@ export class DialogImage {
     if (this.data.fileType == "SVG") {
       domToImage.toSvg(map, {width, height})
         .then((dataUrl) => {
+          console.log(dataUrl)
           saveAs(dataUrl, 'map.svg')
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
     } else if (this.data.fileType == "PNG") {
-      domToImage.toPng(map, {width, height})
+      domToImage.toBlob(map, {width, height})
         .then((dataUrl) => {
-          saveAs(dataUrl, 'map.png');
+          console.log(dataUrl)
+          saveAs(dataUrl, 'map.png')
+          let fileURL = URL.createObjectURL(dataUrl);
+          window.open(fileURL);
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
     } else {
       domToImage.toJpeg(map, {width, height})
         .then((dataUrl) => {
+          console.log(dataUrl)
           saveAs(dataUrl, 'map.jpg');
           this.isImageLoading$.next(false)
           this.dialogRef.close()
