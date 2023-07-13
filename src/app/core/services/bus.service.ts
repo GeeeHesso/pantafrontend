@@ -122,9 +122,9 @@ export class BusService {
     Object.keys(data.gen).forEach((g) => {
       if (showSize) {
         this._sizeGen =
-          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom
+          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom/1.2
       } else {
-        this._sizeGen = DEFAULT_SIZE_GEN + zoom
+        this._sizeGen = DEFAULT_SIZE_GEN + zoom/1.2
       }
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
