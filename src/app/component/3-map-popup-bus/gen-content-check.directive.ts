@@ -35,8 +35,13 @@ export class GenContentCheckDirective extends ContentCheckBase {
     if (this._gen.newProduceMW !== this._gen.produceMW) {
       this._editsService.editionMade = true
 
-      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
+      // Balance between production and consumption
+      const difference = this._gen.produceMW - this._gen.newProduceMW
+      const newTotal = this._editsService.mapService.dataService.editedTotalProd$.getValue() - difference
+      this._editsService.mapService.dataService.editedTotalProd$.next(newTotal)
 
+      // Edit the displayed value
+      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
       Object.keys(PANTAGRUEL_DATA.gen).forEach((g) => {
         if (this._gen.index == PANTAGRUEL_DATA.gen[g].index) {
           PANTAGRUEL_DATA.gen[g].produceMW = this._gen.newProduceMW
@@ -44,7 +49,6 @@ export class GenContentCheckDirective extends ContentCheckBase {
           return
         }
       })
-
       this._pantagruelData.next(PANTAGRUEL_DATA)
       this._editsService.mapService.drawOnMap()
 

@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MapOptions } from '../../core/models/options.model'
-import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import {DEFAULT_OPTIONS} from "../../core/core.const";
 
@@ -20,7 +19,7 @@ import {DEFAULT_OPTIONS} from "../../core/core.const";
   imports: [MatSlideToggleModule, NgIf, MatIconModule, MatButtonModule, MatToolbarModule],
 })
 export class SidenavOptionsComponent {
-  constructor(public dataService: DataService, public mapService: MapService) {}
+  constructor(public mapService: MapService) {}
 
   /**
    * Apply display options

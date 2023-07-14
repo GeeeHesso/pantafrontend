@@ -5,6 +5,7 @@ import { Bus } from '../models/bus.model'
 import { Gen } from '../models/gen.model'
 import { Pantagruel } from '../models/pantagruel'
 import {PANTAGRUEL_DATA} from "../core.const";
+import {Load} from "../models/load.model";
 
 /**
  * Data Service is called by map Service
@@ -21,6 +22,10 @@ export class DataService {
   public GEN_MIN_MAX_PROD!: number // the lowest value of field max prod of gen
   public BRANCH_MIN_P_MW!: number
   public BRANCH_MAX_P_MW!: number
+  public TOTAL_PROD!: number
+  public TOTAL_CONS!: number
+  public editedTotalProd$: BehaviorSubject<number> = new BehaviorSubject(0)
+  public editedTotalCons$: BehaviorSubject<number> = new BehaviorSubject(0)
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
 
   constructor(
@@ -40,8 +45,27 @@ export class DataService {
     this.GEN_MIN_MAX_PROD = this._setGenMinOfMaxProduction(data.gen)
     this.BRANCH_MAX_P_MW = this._setBranchMaxPf(data.branch)
     this.BRANCH_MIN_P_MW = this._setBranchMinPf(data.branch)
+    this.TOTAL_PROD = this._getTotalProduction(data.gen)
+    this.TOTAL_CONS = this._getTotalConsumption(data.load)
+    this.editedTotalProd$.next(this.TOTAL_PROD)
+    this.editedTotalCons$.next(this.TOTAL_CONS)
   }
 
+  private _getTotalProduction(gens: { [key: string]: Gen }){
+    let total: number = 0
+    Object.keys(gens).forEach((b) => {
+        total = total + gens[b].produceMW
+    })
+    return Math.round(total)
+  }
+
+  private _getTotalConsumption(loads: { [key: string]: Load }){
+    let total: number = 0
+    Object.keys(loads).forEach((l) => {
+      total = total + loads[l].consumeMW
+    })
+    return Math.round(total)
+  }
 
   /**
    * Find the max population value of buses

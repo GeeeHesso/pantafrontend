@@ -14,7 +14,6 @@ import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
 import { PANTAGRUEL_DATA} from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
-import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
 import { getDownloadURL, ref as refStorage, uploadString } from "firebase/storage"
@@ -75,7 +74,6 @@ export class LayoutComponent implements OnInit {
     public editsService: EditsService,
     public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    private _dataService: DataService,
     private _dialog: MatDialog,
     private _router: Router,
   ) {
@@ -131,7 +129,7 @@ export class LayoutComponent implements OnInit {
     /**
      * Date and time input field change with the value given by the json file
      */
-    this._dataService.currentDateTime$.subscribe((date: Date) => {
+    this.mapService.dataService.currentDateTime$.subscribe((date: Date) => {
       this.defaultDate = new FormControl(date)
       let hour = date.getHours()
       this._dateInput = date

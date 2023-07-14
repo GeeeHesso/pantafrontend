@@ -36,7 +36,7 @@ export class MapService {
   private _originalData!: Pantagruel
   private _lastResultData!: Pantagruel
   constructor(
-    private _dataService: DataService,
+    public dataService: DataService,
     private _busService: BusService,
     private _branchService: BranchService,
     private _snackBar: MatSnackBar,
@@ -82,7 +82,7 @@ export class MapService {
   public drawOnMap(option: MapOptions = this.selectedOptions) {
     const PANTAGRUEL_DATA = this._pantagruelData.getValue()
 
-    this.map.closePopup()
+    //this.map.closePopup()
     this.clearMap()
     if (option.showBranch)
       this._branchService.drawBranch(
@@ -466,8 +466,10 @@ export class MapService {
       pantagruelData.branch[br].fromBus = pantagruelData.bus[pantagruelData.branch[br].f_bus]
       pantagruelData.branch[br].toBus = pantagruelData.bus[pantagruelData.branch[br].t_bus]
     })
-    this._dataService.setConstOfDataSet(pantagruelData)
+    this.dataService.setConstOfDataSet(pantagruelData)
 
     return pantagruelData
   }
+
+
 }

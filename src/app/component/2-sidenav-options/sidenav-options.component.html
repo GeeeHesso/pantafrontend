@@ -69,8 +69,8 @@
                           mapService.selectedOptions.showGenSize = $event.source.checked">
             <b>Maximum of production</b></mat-slide-toggle>
         </legend>
-          From {{this.dataService.GEN_MIN_MAX_PROD}} MW
-          to {{this.dataService.GEN_MAX_MAX_PROD}} MW
+          From {{this.mapService.dataService.GEN_MIN_MAX_PROD}} MW
+          to {{this.mapService.dataService.GEN_MAX_MAX_PROD}} MW
           <svg style="padding-right: 10px" width="4px" height="4px">
             <rect width="4px" height="4px" fill="#000000"></rect>
           </svg>
@@ -178,8 +178,8 @@
                           mapService.selectedOptions.showBranchWidth = $event.source.checked">
             <b>Thermal rating</b></mat-slide-toggle>
         </legend>
-        From {{this.dataService.BRANCH_MIN_P_MW}} MW
-        to {{this.dataService.BRANCH_MAX_P_MW}} MW
+        From {{this.mapService.dataService.BRANCH_MIN_P_MW}} MW
+        to {{this.mapService.dataService.BRANCH_MAX_P_MW}} MW
         <svg style="padding-right: 5px" width="20px" height="2px">
           <rect width="20px" height="2px" fill="#000000"></rect>
         </svg>
@@ -295,8 +295,8 @@
                             (change)="mapService.selectedOptions.showLoadSize = $event.source.checked">
             <b>Population</b></mat-slide-toggle>
         </legend>
-        From {{this.dataService.BUS_MIN_POP}}
-        to {{this.dataService.BUS_MAX_POP}}
+        From {{this.mapService.dataService.BUS_MIN_POP}}
+        to {{this.mapService.dataService.BUS_MAX_POP}}
         <svg style="padding-right: 3px" width="14px" height="14px">
           <circle cx="7px" cy="7px" r="6px"
                   stroke="black" stroke-width="0.5"

@@ -36,8 +36,13 @@ export class LoadContentCheckDirective extends ContentCheckBase {
     if (this.load.newConsumeMW !== this.load.consumeMW) {
       this._editsService.editionMade = true
 
-      const pantagruel_data = this._pantagruelData.getValue()
+      // Balance between production and consumption
+      const difference = this.load.consumeMW - this.load.newConsumeMW
+      const newTotal = this._editsService.mapService.dataService.editedTotalCons$.getValue() - difference
+      this._editsService.mapService.dataService.editedTotalCons$.next(newTotal)
 
+      // Edit the displayed value
+      const pantagruel_data = this._pantagruelData.getValue()
       Object.keys(pantagruel_data.load).forEach((l) => {
         if (this.load.index == pantagruel_data.load[l].index) {
           pantagruel_data.load[l].consumeMW = this.load.newConsumeMW
@@ -45,7 +50,6 @@ export class LoadContentCheckDirective extends ContentCheckBase {
           return
         }
       })
-
       this._pantagruelData.next(pantagruel_data)
       this._editsService.mapService.drawOnMap()
 

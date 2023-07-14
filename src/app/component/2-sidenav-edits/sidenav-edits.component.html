@@ -29,5 +29,12 @@
 
   <div id="editsMessage">
     <p *ngIf="editsService.editionMade">You made some change</p>
+    <p *ngIf="editedTotalCons !== editedTotalProd">The balance is not respected</p>
+    <p *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production from {{editedTotalCons-editedTotalProd}}MW</p>
+    <p *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption from {{editedTotalProd-editedTotalCons}}MW</p>
+    <p>Initial total of production : {{editsService.mapService.dataService.TOTAL_PROD}}MW</p>
+    <p>Initial total of consumption : {{editsService.mapService.dataService.TOTAL_CONS}}MW</p>
+    <p>New total of production : {{this.editedTotalProd}}MW</p>
+    <p>New total of consumption : {{this.editedTotalCons}}MW</p>
   </div>
 </div>
