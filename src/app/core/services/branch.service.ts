@@ -22,8 +22,9 @@ export class BranchService {
    * @param data Pantagruel reprocessed data
    * @param showColor boolean to show color of branch (actual load)
    * @param showWidth boolean to show proportional width (thermal rate)
+   * @param showArrow boolean to show arrow when zoom is fairly high
    */
-  public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean): void {
+  public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean, showArrow: boolean): void {
     const zoom = map.getZoom()
     const branches = L.layerGroup()
 
@@ -43,6 +44,18 @@ export class BranchService {
         weight: weight + zoom/3,
         color: color,
       })
+
+
+      if (zoom > 8 && showArrow){
+       const arrowHead = L.polylineDecorator(branch, {
+          patterns: [
+            {offset: '50%', repeat: 0, symbol: L.Symbol.arrowHead({pixelSize: (weight+zoom), polygon: true, pathOptions:
+                  {stroke: true, color: color}})}
+          ]})
+        arrowHead.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
+        branches.addLayer(arrowHead)
+      }
+
       // Link popup to the line
       branch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
 
@@ -51,6 +64,7 @@ export class BranchService {
         const latlng = map.mouseEventToLatLng(e.originalEvent)
         map.panTo(latlng)
       })
+
 
       // Add branch to the layer
       branches.addLayer(branch)
@@ -204,8 +218,8 @@ export class BranchService {
         ) {
           console.warn(
             'The branch ' +
-              data.branch[b].index +
-              ' cannot be display. The FROM coordinates are the same as the TO coordinates',
+            data.branch[b].index +
+            ' cannot be display. The FROM coordinates are the same as the TO coordinates',
           )
         }
       }

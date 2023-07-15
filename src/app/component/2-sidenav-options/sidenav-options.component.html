@@ -201,6 +201,25 @@
           <rect width="20px" height="10px" fill="#000000"></rect>
         </svg>
       </fieldset>
+      <fieldset>
+        <legend>
+          <mat-slide-toggle [checked]="
+        mapService.selectedOptions.showBranchArrow"
+                            (change)="
+                          mapService.selectedOptions.showBranchArrow = $event.source.checked">
+            <b>Direction</b> </mat-slide-toggle>
+        </legend>
+        <svg width="50" height="20">
+          <defs>
+            <marker id="arrow" viewBox="0 -5 10 10" refX="5" refY="0" markerWidth="4" markerHeight="4" orient="auto">
+              <path d="M0,-5L10,0L0,5" ></path>
+            </marker>
+          </defs>
+          <line x1="0" y1="10" x2="25" y2="10" stroke="black" stroke-width="4" marker-end="url(#arrow)"></line>
+          <line x1="25" y1="10" x2="50" y2="10" stroke="black" stroke-width="4" ></line>
+        </svg>
+        only appears at high zoom
+      </fieldset>
     </div>
 
     <mat-slide-toggle [checked]="

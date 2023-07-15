@@ -90,6 +90,7 @@ export class MapService {
         PANTAGRUEL_DATA,
         option.showBranchColor,
         option.showBranchWidth,
+        option.showBranchArrow
       )
     if (option.showTransformer)
       this._branchService.drawTransformer(this.map, PANTAGRUEL_DATA, option.showTransColor)

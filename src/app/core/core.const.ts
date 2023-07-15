@@ -40,6 +40,7 @@ export const DEFAULT_OPTIONS: MapOptions = new MapOptions(
   true,
   false,
   false,
+  false,
   true,
   false,
   false,
