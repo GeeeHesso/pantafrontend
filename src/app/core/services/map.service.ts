@@ -295,7 +295,7 @@ export class MapService {
 
     } else if (error.status == 500) {
         this.showSnackbar(
-          'Error : ' + error.error +'. LAST LOADED data are displayed',
+          'Error : ' + error.error +' LAST LOADED data are displayed',
         )
         this._pantagruelData.next(this._lastResultData)
 

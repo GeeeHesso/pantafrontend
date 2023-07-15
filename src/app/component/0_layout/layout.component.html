@@ -85,7 +85,7 @@
   </button>
 </mat-toolbar>
 
-<mat-sidenav-container class="container" autosize>
+<mat-sidenav-container>
   <mat-sidenav #sidenav class="sidenav" mode="side" position="end">
     <app-sidenav-options *ngIf="isOpened('options')"></app-sidenav-options>
     <app-sidenav-edits *ngIf="isOpened('edits') || isOpened('editionmade')"></app-sidenav-edits>

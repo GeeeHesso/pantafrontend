@@ -1,40 +1,117 @@
 <div id="edits">
   <mat-toolbar>
-    <mat-toolbar-row *ngIf="editsService.editionMade">
-      <mat-radio-group
-                        aria-label="File type" [(ngModel)]="request">
-        <mat-radio-button value="pf/dc_pf">DC PF</mat-radio-button>
-        <mat-radio-button value="opf/dc_opf">DC OPF</mat-radio-button>
-        <mat-radio-button value="pf/ac_pf">AC PF</mat-radio-button>
-        <mat-radio-button value="opf/ac_opf">AC OPF</mat-radio-button>
-      </mat-radio-group>
-    </mat-toolbar-row>
     <mat-toolbar-row>
-      <button mat-raised-button aria-label="Cancel" (click)="this.editsService.cancelEdit()">
-        <mat-icon>cancel</mat-icon>
-        Cancel
-      </button>
-      <button
-        [hidden]="!this.editsService.editionMade"
-        mat-raised-button
-        color="primary"
-        aria-label="Send"
-        (click)="sendButton()"
-      >
-        <mat-icon>send</mat-icon>
-        Calculate
-      </button>
+      <mat-card >
+        <mat-card-header *ngIf="!this.editsService.editionMade">
+          <mat-card-title>
+            No change
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-header *ngIf="editedTotalCons !== editedTotalProd">
+          <mat-card-title>
+            <mat-icon>warning</mat-icon>
+            The balance is not respected !
+          </mat-card-title>
+          <mat-card-subtitle >
+            <span *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production from {{editedTotalCons-editedTotalProd}}MW</span>
+            <span *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption from {{editedTotalProd-editedTotalCons}}MW</span>
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <!--label id="radio-group-current">Current</label-->
+          <mat-radio-group   aria-labelledby="radio-group-current"
+                             aria-label="File type" [(ngModel)]="current">
+            <mat-radio-button value="dc">Direct current</mat-radio-button>
+            <mat-radio-button value="ac">Alternative current </mat-radio-button>
+          </mat-radio-group>
+          <br>
+          <!--label id="radio-group-pf">Power flow</label-->
+          <mat-radio-group   aria-labelledby="radio-group-pf"
+                             aria-label="File type" [(ngModel)]="flow">
+            <mat-radio-button value="pf">Simple power flow</mat-radio-button>
+            <mat-radio-button value="opf">Optimal power flow</mat-radio-button>
+          </mat-radio-group>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <button mat-raised-button aria-label="Cancel" (click)="this.editsService.cancelEdit()">
+            <mat-icon>cancel</mat-icon>
+            Cancel
+          </button>
+          <button [disabled]="!this.editsService.editionMade"
+            mat-raised-button
+            color="primary"
+            aria-label="Send"
+            (click)="sendButton()"
+          >
+            <mat-icon>send</mat-icon>
+            Calculate
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
     </mat-toolbar-row>
   </mat-toolbar>
 
-  <div id="editsMessage">
+
+
+  <!--mat-card class="editList">
+    <mat-card-header>
+      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
+      <mat-card-title>Bentwisch (DE)</mat-card-title>
+      <mat-card-subtitle>Load 2292</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Load change from 0 to 100 MW</p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button>Delete</button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="editList">
+    <mat-card-header>
+      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
+      <mat-card-title>Bentwisch (DE)</mat-card-title>
+      <mat-card-subtitle>Load 2292</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Load change from 0 to 100 MW</p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button>Delete</button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="editList">
+    <mat-card-header>
+      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
+      <mat-card-title>Bentwisch (DE)</mat-card-title>
+      <mat-card-subtitle>Load 2292</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Load change from 0 to 100 MW</p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button>Delete</button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card class="editList">
+    <mat-card-header>
+      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
+      <mat-card-title>Bentwisch (DE)</mat-card-title>
+      <mat-card-subtitle>Load 2292</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p>Load change from 0 to 100 MW</p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-button>Delete</button>
+    </mat-card-actions>
+  </mat-card-->
+
+  <!--div id="editsMessage">
     <p *ngIf="editsService.editionMade">You made some change</p>
-    <p *ngIf="editedTotalCons !== editedTotalProd">The balance is not respected</p>
-    <p *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production from {{editedTotalCons-editedTotalProd}}MW</p>
-    <p *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption from {{editedTotalProd-editedTotalCons}}MW</p>
-    <p>Initial total of production : {{editsService.mapService.dataService.TOTAL_PROD}}MW</p>
-    <p>Initial total of consumption : {{editsService.mapService.dataService.TOTAL_CONS}}MW</p>
-    <p>New total of production : {{this.editedTotalProd}}MW</p>
-    <p>New total of consumption : {{this.editedTotalCons}}MW</p>
-  </div>
+  </div-->
+
 </div>

@@ -8,6 +8,7 @@ import { EditsService } from "../../core/services/edits.service";
 import {MatRadioModule} from "@angular/material/radio";
 import {MAT_DIALOG_DATA} from "@angular/material/dialog";
 import {FormsModule} from "@angular/forms";
+import {MatCardModule} from "@angular/material/card";
 
 /**
  * Side panel contents element for edition mode
@@ -17,13 +18,14 @@ import {FormsModule} from "@angular/forms";
   templateUrl: './sidenav-edits.component.html',
   styleUrls: ['./sidenav-edits.component.scss'],
   standalone: true,
-  imports: [MatSlideToggleModule, NgIf, MatIconModule, MatButtonModule, MatToolbarModule, MatRadioModule, FormsModule],
+  imports: [MatSlideToggleModule, NgIf, MatIconModule, MatButtonModule, MatToolbarModule, MatRadioModule, FormsModule, MatCardModule],
 })
 export class SidenavEditsComponent implements OnInit{
-  public editedTotalProd!:number
-  public editedTotalCons!:number
+  public editedTotalProd:number = 0
+  public editedTotalCons:number = 0
   constructor(public editsService: EditsService) {}
-  @Inject(MAT_DIALOG_DATA) public request: string='pf/dc_pf'
+  @Inject(MAT_DIALOG_DATA) public current: string='dc'
+  @Inject(MAT_DIALOG_DATA) public flow: string='pf'
 
   ngOnInit() {
     this.editsService.mapService.dataService.editedTotalProd$.subscribe((val: number) => {
@@ -35,7 +37,8 @@ export class SidenavEditsComponent implements OnInit{
   }
 
   public sendButton(): void {
-    this.editsService.mapService.askData(this.request)
+    const request = this.flow+"/"+this.current+"_"+this.flow
+    this.editsService.mapService.askData(request)
     this.editsService.mapService.map.closePopup()
   }
 }
