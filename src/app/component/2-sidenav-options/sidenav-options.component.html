@@ -2,7 +2,7 @@
 
   <mat-toolbar>
     <button mat-raised-button aria-label="Undo" title="Show default map"
-            (click)="defaultOptions()">
+            (click)="resetOptions()">
       <mat-icon>undo</mat-icon>
       Default
     </button>
@@ -15,7 +15,7 @@
       <mat-icon>save</mat-icon>
     </button>
     <button aria-label="Check" title="Apply selection options"
-      mat-raised-button color="primary" (click)="apply(mapService.selectedOptions)">
+      mat-raised-button color="primary" (click)="applyOptions(mapService.selectedOptions)">
       <mat-icon>check</mat-icon>
       Apply
     </button>
@@ -151,6 +151,11 @@
                           mapService.selectedOptions.showBranchColor = $event.source.checked">
             <b>Load</b> (power/thermal rating)</mat-slide-toggle>
         </legend>
+        Inactive :
+        <svg width="10px" height="10px">
+          <rect width="10px" height="10px" fill="#ffffff" stroke="#000000"></rect>
+        </svg>
+        <br>
         From 0 to 100 %
         <svg width="150px" height="10px">
           <defs>
@@ -165,9 +170,9 @@
           <rect width="150px" height="10px" fill="url(#grad1)"></rect>
         </svg>
         <br>
-        Inactive :
-        <svg width="10px" height="10px">
-          <rect width="10px" height="10px" fill="#ffffff" stroke="#000000"></rect>
+        More than 100 %
+        <svg width="150px" height="10px">
+          <line x1="0" y1="3" x2="150" y2="3" stroke="black" stroke-width="10" stroke-dasharray="10" />
         </svg>
       </fieldset>
       <fieldset>
@@ -211,6 +216,16 @@
                             (change)="mapService.selectedOptions.showTransColor = $event.source.checked">
             <b>Load</b> (power/thermal rating)</mat-slide-toggle>
         </legend>
+        Inactive :
+        <svg class="transformer" viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
+          <ellipse cx="11" cy="20" rx="10" ry="10"
+                   style="stroke: #000000; stroke-width: 2px; fill: white; fill-opacity: 0.5"></ellipse>
+          <ellipse cx="11" cy="30" rx="10" ry="10"
+                   style="stroke:  #000000; stroke-width: 2px; fill: white; fill-opacity: 0.5"></ellipse>
+          <rect x="10" y="40" width="2" height="10" style="fill:  #000000;"></rect>
+        </svg>
+        <br>
         From 0 to 100%
         <svg class="transformer" viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
           <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
@@ -253,14 +268,14 @@
           <rect x="10" y="40" width="2" height="10" style="fill:  #000000;"></rect>
         </svg>
         <br>
-        Inactive :
+        More than 100%
         <svg class="transformer" viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="0" width="2" height="10" style="fill:  #000000;"></rect>
+          <rect x="10" y="0" width="2" height="10" style="fill: rgb(255,0,0);"></rect>
           <ellipse cx="11" cy="20" rx="10" ry="10"
-                   style="stroke: #000000; stroke-width: 2px; fill: white; fill-opacity: 0.5"></ellipse>
+                   style="stroke: rgb(255,0,0); stroke-width: 2px; fill: rgb(255,0,0); fill-opacity: 0.5"></ellipse>
           <ellipse cx="11" cy="30" rx="10" ry="10"
-                   style="stroke:  #000000; stroke-width: 2px; fill: white; fill-opacity: 0.5"></ellipse>
-          <rect x="10" y="40" width="2" height="10" style="fill:  #000000;"></rect>
+                   style="stroke:  rgb(255,0,0); stroke-width: 2px; fill: rgb(255,0,0); fill-opacity: 0.5"></ellipse>
+          <rect x="10" y="40" width="2" height="10" style="fill: rgb(255,0,0);"></rect>
         </svg>
       </fieldset>
     </div>

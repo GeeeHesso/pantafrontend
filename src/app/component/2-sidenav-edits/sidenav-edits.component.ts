@@ -34,7 +34,7 @@ export class SidenavEditsComponent implements OnInit{
     })
   }
 
-  public sendButton() {
+  public sendButton(): void {
     this.editsService.mapService.askData(this.request)
     this.editsService.mapService.map.closePopup()
   }

@@ -17,7 +17,7 @@ export class EditsService {
    * Cancel edition:
    * boolean value change, map is reset and panel close
    */
-  public cancelEdit() {
+  public cancelEdit(): void  {
     this.editMode = false
     this.editionMade = false
 
@@ -27,19 +27,19 @@ export class EditsService {
     editsSidenav.click()
   }
 
-  public handleEditMode() {
-    this.editMode = !this.editMode
+  public handleEditMode(): void  {
+    this.editMode = true
     this.handleSidenavInEditMode()
   }
 
-  public handleSidenavInEditMode() {
+  public handleSidenavInEditMode(): void  {
     this.sidenavOpened = 'editsmade'
     const editsSidenav: HTMLElement = document.getElementById('btnEditsSidenav') as HTMLElement
     editsSidenav.click()
   }
 
-  public toggleBranch(branch: Branch, e: boolean) {
-    let branchStatus = e ? 1 : 0
+  public toggleBranch(branch: Branch, e: boolean): void {
+    const branchStatus = e ? 1 : 0
     if (branchStatus != branch.br_status) {
       this.handleSidenavInEditMode()
       this.editionMade = true

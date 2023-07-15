@@ -18,7 +18,7 @@ export class LoadContentCheckDirective extends ContentCheckBase {
 
   protected override _maxValue = 1000
 
-  protected override _checkValue(value: number) {
+  protected override _checkValue(value: number): void {
     if (this.load != undefined) {
       this.load.newConsumeMW = value
       if (this.load.newConsumeMW > this._maxValue) {
@@ -28,7 +28,7 @@ export class LoadContentCheckDirective extends ContentCheckBase {
     }
   }
 
-  private _saveValue() {
+  private _saveValue(): void {
 
     if (this.load.newConsumeMW > this._maxValue) {
       this.load.newConsumeMW = this._maxValue

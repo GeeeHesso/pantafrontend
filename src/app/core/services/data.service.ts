@@ -36,7 +36,7 @@ export class DataService {
    * Calculate the constante of a Pantagruel data set
    * @param data Pantagruel received file
    */
-  public setConstOfDataSet(data: Pantagruel) {
+  public setConstOfDataSet(data: Pantagruel): void {
     let dateTime = new Date(data.date.year, data.date.month - 1, data.date.day, data.date.hour)
     this.currentDateTime$.next(dateTime)
     this.BUS_MAX_POP = this._setBusMaxPopulation(data.bus)
@@ -51,7 +51,7 @@ export class DataService {
     this.editedTotalCons$.next(this.TOTAL_CONS)
   }
 
-  private _getTotalProduction(gens: { [key: string]: Gen }){
+  private _getTotalProduction(gens: { [key: string]: Gen }): number {
     let total: number = 0
     Object.keys(gens).forEach((b) => {
         total = total + gens[b].produceMW
@@ -59,7 +59,7 @@ export class DataService {
     return Math.round(total)
   }
 
-  private _getTotalConsumption(loads: { [key: string]: Load }){
+  private _getTotalConsumption(loads: { [key: string]: Load }): number {
     let total: number = 0
     Object.keys(loads).forEach((l) => {
       total = total + loads[l].consumeMW
@@ -72,7 +72,7 @@ export class DataService {
    * @param buses
    * @private
    */
-  private _setBusMaxPopulation(buses: { [key: string]: Bus }) {
+  private _setBusMaxPopulation(buses: { [key: string]: Bus }): number {
     let max: number = 0
     Object.keys(buses).forEach((b) => {
       if (max < buses[b].population) {

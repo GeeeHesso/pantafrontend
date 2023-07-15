@@ -18,7 +18,7 @@ export class GenContentCheckDirective extends ContentCheckBase {
     this._maxValue = value.maxMW
   }
 
-  protected override _checkValue(value: number) {
+  protected override _checkValue(value: number): void {
     if (this._gen != undefined) {
       this._gen.newProduceMW = value
       if (this._gen.newProduceMW > this._maxValue) {
@@ -28,7 +28,7 @@ export class GenContentCheckDirective extends ContentCheckBase {
     }
   }
 
-  private _saveValue() {
+  private _saveValue(): void {
     if (this._gen.newProduceMW > this._maxValue) {
       this._gen.newProduceMW = this._maxValue
     }
