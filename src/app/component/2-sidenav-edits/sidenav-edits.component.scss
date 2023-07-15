@@ -1,5 +1,6 @@
 
 :host{
+
   mat-toolbar{
     position: sticky;
     top: 0;
@@ -14,6 +15,15 @@
 
   .editList{
     margin: 10px;
+    font-family: Roboto, Helvetica, sans-serif;
+    p{
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+    mat-icon{
+      vertical-align: middle;
+      padding-right: 5px;
+    }
   }
 
   button{

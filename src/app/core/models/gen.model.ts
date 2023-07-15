@@ -21,7 +21,8 @@ export class Gen {
                public maxMW: number,
                public coord: number[],
                public categoryText: string,
-               public newProduceMW: number) {
+               public newProduceMW: number,
+               public originalProduceMW: number) {
 
   }
 }

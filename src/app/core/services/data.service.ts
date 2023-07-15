@@ -27,6 +27,7 @@ export class DataService {
   public editedTotalProd$: BehaviorSubject<number> = new BehaviorSubject(0)
   public editedTotalCons$: BehaviorSubject<number> = new BehaviorSubject(0)
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
+  public editedBus$: BehaviorSubject<Bus[]> = new BehaviorSubject<Bus[]>([])
 
   constructor(
     @Inject(PANTAGRUEL_DATA) protected _pantagruelData: BehaviorSubject<Pantagruel>
@@ -45,8 +46,17 @@ export class DataService {
     this.GEN_MIN_MAX_PROD = this._setGenMinOfMaxProduction(data.gen)
     this.BRANCH_MAX_P_MW = this._setBranchMaxPf(data.branch)
     this.BRANCH_MIN_P_MW = this._setBranchMinPf(data.branch)
+    this.setTotalProdCons(data)
+  }
+
+  private setTotalProdCons(data: Pantagruel): void {
     this.TOTAL_PROD = this._getTotalProduction(data.gen)
     this.TOTAL_CONS = this._getTotalConsumption(data.load)
+    this.editedTotalProd$.next(this.TOTAL_PROD)
+    this.editedTotalCons$.next(this.TOTAL_CONS)
+  }
+
+  public resetTotal(){
     this.editedTotalProd$.next(this.TOTAL_PROD)
     this.editedTotalCons$.next(this.TOTAL_CONS)
   }
@@ -155,5 +165,42 @@ export class DataService {
       }
     })
     return Math.round(min)
+  }
+
+
+  public isSameAsOriginal(indexBus: number){
+    const editedBus = this.editedBus$.getValue()
+    let isSameAsOriginal = true
+
+    const transformers: Branch[] = []
+    const data = this._pantagruelData.getValue()
+    Object.keys(data.branch).forEach((br) => {
+      if (data.branch[br].transformer) {
+        if (indexBus == data.branch[br].f_bus || indexBus == data.branch[br].t_bus) {
+          transformers.push(data.branch[br])
+        }
+      }
+    })
+
+    editedBus.forEach((b)=>{
+      if (b.index == indexBus){
+        b.gens.forEach((g)=>{
+          if (g.originalProduceMW != g.newProduceMW){
+            isSameAsOriginal = false
+          }
+        })
+        b.loads.forEach((l)=>{
+          if (l.originalConsumeMW != l.newConsumeMW){
+            isSameAsOriginal = false
+          }
+        })
+        transformers.forEach((t)=>{
+          if (t.originalStatus != t.br_status){
+            isSameAsOriginal = false
+          }
+        })
+      }
+    })
+    return isSameAsOriginal
   }
 }

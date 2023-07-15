@@ -53,6 +53,32 @@ export class LoadContentCheckDirective extends ContentCheckBase {
       this._pantagruelData.next(pantagruel_data)
       this._editsService.mapService.drawOnMap()
 
+      // Edit side panel with all modification
+      console.log(this.load.originalConsumeMW +" --> "+ this.load.consumeMW)
+      if (this.load.consumeMW !== this.load.originalConsumeMW) {
+        const editedBus = this._editsService.mapService.dataService.editedBus$.getValue();
+        let alreadyEdited = false
+        editedBus.forEach((b)=>{
+          if (b.index == this.load.load_bus){
+            alreadyEdited = true
+          }
+        })
+        if (!alreadyEdited){
+          editedBus.push(this.bus)
+          this._editsService.mapService.dataService.editedBus$.next(editedBus)
+        }
+      }else {
+        if (this._editsService.mapService.dataService.isSameAsOriginal(this.load.load_bus)){
+          const editedBus = this._editsService.mapService.dataService.editedBus$.getValue()
+          editedBus.forEach((b,i)=>{
+            if (b.index == this.load.load_bus){
+              editedBus.splice(i,1)
+            }
+          })
+          this._editsService.mapService.dataService.editedBus$.next(editedBus)
+        }
+      }
+
       this._editsService.handleSidenavInEditMode()
     }
   }

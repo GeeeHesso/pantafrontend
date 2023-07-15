@@ -175,9 +175,9 @@ export class BusService {
     // Listen to the close event
     popupBusEl.addEventListener('closed', () => document.body.removeChild(popupBusEl))
 
+    //ToDo: can be change with BusPoint model
     popupBusEl.buses = []
     popupBusEl.transformers = []
-
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].transformer) {
         if (bus.index == data.branch[br].f_bus || bus.index == data.branch[br].t_bus) {

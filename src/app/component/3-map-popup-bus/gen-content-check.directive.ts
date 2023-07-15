@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core'
 import { Gen } from '../../core/models/gen.model'
 import { ContentCheckBase } from './content-check.base.directive'
+import {Bus} from "../../core/models/bus.model";
 
 /**
  * Check produceMW value of a gen according to its maximum,
@@ -13,6 +14,7 @@ import { ContentCheckBase } from './content-check.base.directive'
 })
 export class GenContentCheckDirective extends ContentCheckBase {
   private _gen!: Gen
+  @Input('bus') bus!: Bus
   @Input('gen') set gen(value: Gen) {
     this._gen = value
     this._maxValue = value.maxMW
@@ -40,6 +42,31 @@ export class GenContentCheckDirective extends ContentCheckBase {
       const newTotal = this._editsService.mapService.dataService.editedTotalProd$.getValue() - difference
       this._editsService.mapService.dataService.editedTotalProd$.next(newTotal)
 
+      if (this._gen.newProduceMW !== this._gen.originalProduceMW) {
+        const editedBus = this._editsService.mapService.dataService.editedBus$.getValue()
+        let alreadyEdited = false
+        editedBus.forEach((b)=>{
+          if (b.index == this._gen.gen_bus){
+            alreadyEdited = true
+            this._editsService.mapService.dataService.editedBus$.next(editedBus)
+          }
+        })
+        if (!alreadyEdited){
+          editedBus.push(this.bus)
+          this._editsService.mapService.dataService.editedBus$.next(editedBus)
+        }
+      } else {
+        if (this._editsService.mapService.dataService.isSameAsOriginal(this._gen.gen_bus)){
+          const editedBus = this._editsService.mapService.dataService.editedBus$.getValue()
+          editedBus.forEach((b,i)=>{
+            if (b.index == this._gen.gen_bus){
+              editedBus.splice(i,1)
+            }
+          })
+          this._editsService.mapService.dataService.editedBus$.next(editedBus)
+        }
+      }
+
       // Edit the displayed value
       const PANTAGRUEL_DATA = this._pantagruelData.getValue()
       Object.keys(PANTAGRUEL_DATA.gen).forEach((g) => {
@@ -55,4 +82,6 @@ export class GenContentCheckDirective extends ContentCheckBase {
       this._editsService.handleSidenavInEditMode()
     }
   }
+
+
 }

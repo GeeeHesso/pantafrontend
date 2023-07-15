@@ -38,10 +38,10 @@
             Cancel
           </button>
           <button [disabled]="!this.editsService.editionMade"
-            mat-raised-button
-            color="primary"
-            aria-label="Send"
-            (click)="sendButton()"
+                  mat-raised-button
+                  color="primary"
+                  aria-label="Send"
+                  (click)="sendButton()"
           >
             <mat-icon>send</mat-icon>
             Calculate
@@ -52,7 +52,65 @@
     </mat-toolbar-row>
   </mat-toolbar>
 
-
+  <span *ngFor="let busPoint of this.editedBusPoint">
+    <mat-card class="editList">
+      <mat-card-header>
+        <mat-card-title>
+          {{busPoint.bus.name}} {{busPoint.bus.country}} ({{busPoint.bus.index}})
+        </mat-card-title>
+        <mat-card-subtitle></mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+          <span *ngFor="let load of busPoint.bus.loads">
+          <span *ngIf="load.newConsumeMW!==load.originalConsumeMW">
+            <p>
+              <mat-icon>blur_circular</mat-icon>
+              <b>{{ busPoint.bus.base_kv }} kV ({{ load.index }})</b> <br>
+              Generation modified from {{load.originalConsumeMW}} to {{load.newConsumeMW}} MW
+            </p>
+          </span>
+        </span>
+        <span *ngFor="let gen of busPoint.bus.gens">
+          <span *ngIf="gen.newProduceMW!==gen.originalProduceMW">
+            <p>
+              <mat-icon>square</mat-icon>
+              <b>{{gen.categoryText}} - {{ gen.type }} ({{gen.index}})</b> <br>
+              Generation modified from {{gen.originalProduceMW}} to {{gen.newProduceMW}} MW<br>
+            </p>
+          </span>
+        </span>
+                <span *ngFor="let trans of busPoint.transfo">
+          <span *ngIf="trans.originalStatus!==trans.br_status">
+            <p>
+                <svg height="24px" width="29px" viewBox="0 0 11 25" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5.5" y="0" width="1" height="5" style="fill: #000000"></rect>
+                  <ellipse
+                    cx="6"
+                    cy="10"
+                    rx="5"
+                    ry="5"
+                    style="stroke: #000000; stroke-width: 1px; fill-opacity: 0"
+                  ></ellipse>
+                  <ellipse
+                    cx="6"
+                    cy="15"
+                    rx="5"
+                    ry="5"
+                    style="stroke: #000000; stroke-width: 1px; fill-opacity: 0"
+                  ></ellipse>
+                  <rect x="5.5" y="20" width="1" height="5" style="fill: #000000"></rect>
+                </svg>
+              <b>                {{ trans.f_bus }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}kV)</b> <br>
+              The transformer has been {{trans.originalStatus ? "deactivated": "activated"}}
+            </p>
+          </span>
+        </span>
+      </mat-card-content>
+      <!--mat-card-actions align="end">
+        <button mat-button>Delete</button>
+      </mat-card-actions-->
+    </mat-card>
+  </span>
 
   <!--mat-card class="editList">
     <mat-card-header>

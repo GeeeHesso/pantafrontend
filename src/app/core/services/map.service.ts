@@ -264,6 +264,9 @@ export class MapService {
         this.drawOnMap()
         this._lastResultData = structuredClone(formattedPantagrualData)
 
+        // Reset value in side panel Edits
+        this.dataService.editedBus$.next([])
+
         this.isDataLoading$.next(false)
       },
       error: (error) => {
@@ -360,6 +363,8 @@ export class MapService {
         Math.round((pantagruelData.gen[g].pg * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
       pantagruelData.gen[g].newProduceMW =
         Math.round((pantagruelData.gen[g].pg * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
+      pantagruelData.gen[g].originalProduceMW =
+        Math.round((pantagruelData.gen[g].pg * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
       pantagruelData.gen[g].maxMW =
         Math.round((pantagruelData.gen[g].pmax * pantagruelData.baseMVA + Number.EPSILON) * 100) /
         100
@@ -413,8 +418,11 @@ export class MapService {
         pantagruelData.bus[pantagruelData.load[l].load_bus].population,
       )
       pantagruelData.load[l].consumeMW =
-        Math.round((pantagruelData.load[l].pd * pantagruelData.baseMVA + Number.EPSILON) * 100) /
-        100
+        Math.round((pantagruelData.load[l].pd * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
+      pantagruelData.load[l].newConsumeMW =
+        Math.round((pantagruelData.load[l].pd * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
+      pantagruelData.load[l].originalConsumeMW =
+        Math.round((pantagruelData.load[l].pd * pantagruelData.baseMVA + Number.EPSILON) * 100) / 100
     })
 
     Object.keys(pantagruelData.bus).forEach((b) => {
@@ -433,6 +441,7 @@ export class MapService {
     })
 
     Object.keys(pantagruelData.branch).forEach((br) => {
+      pantagruelData.branch[br].originalStatus = pantagruelData.branch[br].br_status
       pantagruelData.branch[br].loadInjected = Math.round(
         (Math.abs(pantagruelData.branch[br].pf) / pantagruelData.branch[br].rate_a +
           Number.EPSILON) *
