@@ -6,6 +6,11 @@
     top: 0;
     z-index: 2;
     max-width: 380px;
+
+    button{
+      margin-left: 10px;
+    }
+
   }
 
   mat-toolbar-row{
@@ -31,11 +36,19 @@
       //background-color: whitesmoke;
       cursor: pointer;
     }
+    .mat-icon-button > .material-icons{
+      font-size: 15px;
+    }
+    .mat-icon-button{
+      border:none;
+      background: white;
+      vertical-align: middle;
+    }
+    .mat-icon-button:hover{
+      color: red;
+    }
   }
 
-  button{
-    margin-left: 10px;
-  }
 
 }
 

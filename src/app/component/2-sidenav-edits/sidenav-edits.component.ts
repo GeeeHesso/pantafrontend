@@ -15,6 +15,7 @@ import { BehaviorSubject } from "rxjs";
 import { Pantagruel } from "../../core/models/pantagruel";
 import { BusPoint } from "../../core/models/busPoint.model";
 import { Branch } from "../../core/models/branch.model";
+import {Load} from "../../core/models/load.model";
 
 /**
  * Side panel contents element for edition mode
@@ -89,6 +90,11 @@ export class SidenavEditsComponent implements OnInit{
   public goToLine(line: Branch): void{
     const marker = this.editsService.mapService.branchService.branchMarker[line.index]
     marker.fireEvent('click');
+  }
+
+  public cancelEditLoad(load: Load, bus: Bus): void{
+    load.newConsumeMW = load.originalConsumeMW
+    this.editsService.saveLoad(load, bus)
   }
 
 }

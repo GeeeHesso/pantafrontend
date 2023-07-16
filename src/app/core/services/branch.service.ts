@@ -207,8 +207,8 @@ export class BranchService {
           [data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]],
           {
             icon: svgIcon,
-            //icon are ordered by the load injected, -600 is for being under bus icon (linked popup)
-            zIndexOffset : data.branch[b].loadInjected - 600
+            //icon are ordered by the load injected, -1000 is for being under bus icon (linked popup)
+            zIndexOffset : data.branch[b].loadInjected - 1000
           },
         )
 
