@@ -6,6 +6,7 @@ import {PANTAGRUEL_DATA} from "../core.const";
 import {BehaviorSubject} from "rxjs";
 import {Pantagruel} from "../models/pantagruel";
 import {Bus} from "../models/bus.model";
+import {Gen} from "../models/gen.model";
 
 /**
  * Manage the edits sidenav and the edition of branches/transformateur
@@ -106,6 +107,64 @@ export class EditsService {
       }
     }
 
+  }
+
+  public saveGen(gen: Gen, bus: Bus): void {
+    if (gen.newProduceMW > gen.maxMW) {
+      gen.newProduceMW = gen.maxMW
+    }
+    if (gen.newProduceMW !== gen.produceMW) {
+      this.editionMade = true
+
+      // Balance between production and consumption
+      console.log(gen.newProduceMW +" --> "+ gen.produceMW)
+      const difference = gen.produceMW - gen.newProduceMW
+      console.log(gen.produceMW +" - " + gen.newProduceMW + " = "+ difference)
+      console.log("rounded difference: "+ Math.round(difference*100)/100)
+      const newTotal = this.mapService.dataService.editedTotalProd$.getValue() - Math.round(difference*100)/100
+      console.log( this.mapService.dataService.editedTotalProd$.getValue() +" - " +  Math.round(difference*100)/100 + "= "+newTotal)
+      console.log("rounded new total prod: "+ Math.round(newTotal*100)/100)
+      this.mapService.dataService.editedTotalProd$.next(Math.round(newTotal*100)/100)
+
+      if (gen.newProduceMW !== gen.originalProduceMW) {
+        const editedBus = this.mapService.dataService.editedBus$.getValue()
+        let alreadyEdited = false
+        editedBus.forEach((b)=>{
+          if (b.index == gen.gen_bus){
+            alreadyEdited = true
+            this.mapService.dataService.editedBus$.next(editedBus)
+          }
+        })
+        if (!alreadyEdited){
+          editedBus.push(bus)
+          this.mapService.dataService.editedBus$.next(editedBus)
+        }
+      } else {
+        if (this.mapService.dataService.isSameAsOriginal(gen.gen_bus)){
+          const editedBus = this.mapService.dataService.editedBus$.getValue()
+          editedBus.forEach((b,i)=>{
+            if (b.index == gen.gen_bus){
+              editedBus.splice(i,1)
+            }
+          })
+          this.mapService.dataService.editedBus$.next(editedBus)
+        }
+      }
+
+      // Edit the displayed value
+      const data = this._pantagruelData.getValue()
+      Object.keys(data.gen).forEach((g) => {
+        if (gen.index == data.gen[g].index) {
+          data.gen[g].produceMW = gen.newProduceMW
+          data.gen[g].pg = gen.newProduceMW / data.baseMVA
+          return
+        }
+      })
+      this._pantagruelData.next(data)
+      this.mapService.drawOnMap()
+
+      this.handleSidenavInEditMode()
+    }
   }
 
   public saveLoad(load: Load, bus: Bus): void {

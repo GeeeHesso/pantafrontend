@@ -16,6 +16,7 @@ import { Pantagruel } from "../../core/models/pantagruel";
 import { BusPoint } from "../../core/models/busPoint.model";
 import { Branch } from "../../core/models/branch.model";
 import {Load} from "../../core/models/load.model";
+import {Gen} from "../../core/models/gen.model";
 
 /**
  * Side panel contents element for edition mode
@@ -97,4 +98,12 @@ export class SidenavEditsComponent implements OnInit{
     this.editsService.saveLoad(load, bus)
   }
 
+  public cancelEditGen(gen: Gen, bus: Bus): void{
+    gen.newProduceMW = gen.originalProduceMW
+    this.editsService.saveGen(gen, bus)
+  }
+
+  public cancelEditTrans(tran: Branch): void{
+    this.editsService.toggleBranch(tran, tran.originalStatus == 1)
+  }
 }
