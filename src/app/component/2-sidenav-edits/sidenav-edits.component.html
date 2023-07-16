@@ -145,7 +145,11 @@
               <svg height="24px" width="24px">
                 <line stroke="#000" stroke-width="3px" y1="4" x1="4"  y2="20" x2="20"/>
               </svg>
-              <b>{{ line.f_bus }} ({{ line.fromBus.base_kv }}kV) → {{ line.t_bus }} ({{ line.toBus.base_kv }}kV)</b> <br>
+              <b>{{ line.f_bus }} ({{ line.fromBus.base_kv }}kV) → {{ line.t_bus }} ({{ line.toBus.base_kv }}kV)</b>
+              <button  class="mat-icon-button" aria-label="Cancel" (click)="cancelEditTrans(line)">
+                <i class="material-icons">cancel</i>
+              </button>
+              <br>
               Line {{ line.index }} has been {{line.originalStatus ? "disabled": "enabled"}}
             </p>
           </span>

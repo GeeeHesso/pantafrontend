@@ -171,18 +171,21 @@ export class DataService {
   }
 
 
-  public isSameAsOriginal(indexBus: number){
+  /**
+   * Return if false if one element attached to the given bus has been edited
+   * @param indexBus
+   */
+  public isSameAsOriginal(indexBus: number): boolean{
     const editedBus = this.editedBus$.getValue()
     let isSameAsOriginal = true
 
+    // Get all branch (line, transfo) connect to the bus
     const transformers: Branch[] = []
     const data = this._pantagruelData.getValue()
     Object.keys(data.branch).forEach((br) => {
-      if (data.branch[br].transformer) {
         if (indexBus == data.branch[br].f_bus || indexBus == data.branch[br].t_bus) {
           transformers.push(data.branch[br])
         }
-      }
     })
 
     editedBus.forEach((b)=>{

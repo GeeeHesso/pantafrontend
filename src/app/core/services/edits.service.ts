@@ -50,11 +50,13 @@ export class EditsService {
 
   public toggleBranch(branch: Branch, e: boolean): void {
     const branchStatus = e ? 1 : 0
+    // Handle edits panel
     if (branchStatus != branch.br_status) {
       this.handleSidenavInEditMode()
       this.editionMade = true
-
     }
+
+    //Change value
     if (branchStatus) {
       branch.br_status = 1
       branch.loadInjected = branch.oldLoadInjected
@@ -65,6 +67,7 @@ export class EditsService {
       branch.totalPowerMW = 0
     }
 
+    // Edit side panel with all modification
     if (branchStatus !== branch.originalStatus) {
       const editedBus = this.mapService.dataService.editedBus$.getValue();
       let fromAlreadyEdited = false
@@ -117,7 +120,7 @@ export class EditsService {
       this.editionMade = true
 
       // Balance between production and consumption
-      console.log(gen.newProduceMW +" --> "+ gen.produceMW)
+      console.log(gen.produceMW +" --> "+ gen.newProduceMW)
       const difference = gen.produceMW - gen.newProduceMW
       console.log(gen.produceMW +" - " + gen.newProduceMW + " = "+ difference)
       console.log("rounded difference: "+ Math.round(difference*100)/100)
@@ -126,6 +129,19 @@ export class EditsService {
       console.log("rounded new total prod: "+ Math.round(newTotal*100)/100)
       this.mapService.dataService.editedTotalProd$.next(Math.round(newTotal*100)/100)
 
+      // Edit the displayed value
+      const data = this._pantagruelData.getValue()
+      Object.keys(data.gen).forEach((g) => {
+        if (gen.index == data.gen[g].index) {
+          data.gen[g].produceMW = gen.newProduceMW
+          data.gen[g].pg = gen.newProduceMW / data.baseMVA
+          return
+        }
+      })
+      this._pantagruelData.next(data)
+      this.mapService.drawOnMap()
+
+      // Edit side panel with all modification
       if (gen.newProduceMW !== gen.originalProduceMW) {
         const editedBus = this.mapService.dataService.editedBus$.getValue()
         let alreadyEdited = false
@@ -151,18 +167,6 @@ export class EditsService {
         }
       }
 
-      // Edit the displayed value
-      const data = this._pantagruelData.getValue()
-      Object.keys(data.gen).forEach((g) => {
-        if (gen.index == data.gen[g].index) {
-          data.gen[g].produceMW = gen.newProduceMW
-          data.gen[g].pg = gen.newProduceMW / data.baseMVA
-          return
-        }
-      })
-      this._pantagruelData.next(data)
-      this.mapService.drawOnMap()
-
       this.handleSidenavInEditMode()
     }
   }
@@ -176,7 +180,7 @@ export class EditsService {
       this.editionMade = true
 
       // Balance between production and consumption
-      console.log(load.originalConsumeMW +" --> "+ load.consumeMW)
+      console.log(load.consumeMW +" --> "+ load.newConsumeMW)
       const difference = (load.consumeMW - load.newConsumeMW)
       console.log(load.consumeMW +" - " + load.newConsumeMW + " = "+ difference)
       console.log("rounded difference: "+ Math.round(difference*100)/100)
@@ -199,7 +203,7 @@ export class EditsService {
       this.mapService.drawOnMap()
 
       // Edit side panel with all modification
-      if (load.consumeMW !== load.originalConsumeMW) {
+      if (load.newConsumeMW !== load.originalConsumeMW) {
         const editedBus = this.mapService.dataService.editedBus$.getValue();
         let alreadyEdited = false
         editedBus.forEach((b)=>{
