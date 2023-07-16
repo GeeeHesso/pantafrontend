@@ -24,8 +24,10 @@ export class DataService {
   public BRANCH_MAX_P_MW!: number
   public TOTAL_PROD!: number
   public TOTAL_CONS!: number
+  public BASE_MVA!: number
   public editedTotalProd$: BehaviorSubject<number> = new BehaviorSubject(0)
   public editedTotalCons$: BehaviorSubject<number> = new BehaviorSubject(0)
+  public editedProdMinusEditedCons$: BehaviorSubject<number> = new BehaviorSubject(0)
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
   public editedBus$: BehaviorSubject<Bus[]> = new BehaviorSubject<Bus[]>([])
 
@@ -46,14 +48,15 @@ export class DataService {
     this.GEN_MIN_MAX_PROD = this._setGenMinOfMaxProduction(data.gen)
     this.BRANCH_MAX_P_MW = this._setBranchMaxPf(data.branch)
     this.BRANCH_MIN_P_MW = this._setBranchMinPf(data.branch)
+    this.BASE_MVA = data.baseMVA
     this.setTotalProdCons(data)
   }
 
   private setTotalProdCons(data: Pantagruel): void {
     this.TOTAL_PROD = this._getTotalProduction(data.gen)
     this.TOTAL_CONS = this._getTotalConsumption(data.load)
-    this.editedTotalProd$.next(this.TOTAL_PROD)
-    this.editedTotalCons$.next(this.TOTAL_CONS)
+    this.editedTotalProd$.next(Math.round((this.TOTAL_PROD+ Number.EPSILON) * 100) / 100)
+    this.editedTotalCons$.next(Math.round((this.TOTAL_CONS+ Number.EPSILON) * 100) / 100)
   }
 
   public resetTotal(){
@@ -64,17 +67,17 @@ export class DataService {
   private _getTotalProduction(gens: { [key: string]: Gen }): number {
     let total: number = 0
     Object.keys(gens).forEach((b) => {
-        total = total + gens[b].produceMW
+        total = total + gens[b].pg
     })
-    return total
+    return total * this.BASE_MVA
   }
 
   private _getTotalConsumption(loads: { [key: string]: Load }): number {
     let total: number = 0
     Object.keys(loads).forEach((l) => {
-      total = total + loads[l].consumeMW
+      total = total + loads[l].pd
     })
-    return total
+    return total * this.BASE_MVA
   }
 
   /**

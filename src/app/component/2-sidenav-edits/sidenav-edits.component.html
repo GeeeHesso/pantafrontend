@@ -2,10 +2,16 @@
   <mat-toolbar>
     <mat-toolbar-row>
       <mat-card >
-        <mat-card-header *ngIf="!this.editsService.editionMade">
-          <mat-card-title>
+        <mat-card-header >
+          <mat-card-title *ngIf="!this.editsService.editionMade">
             No change
           </mat-card-title>
+          <mat-card-subtitle >
+            Consumption: {{this.editsService.mapService.dataService.TOTAL_CONS}} <br>
+            Production: {{this.editsService.mapService.dataService.TOTAL_PROD}} <br>
+            Edited consumption: {{this.editsService.mapService.dataService.editedTotalCons$.getValue()}} <br>
+            Edited production: {{this.editsService.mapService.dataService.editedTotalProd$.getValue()}} <br>
+          </mat-card-subtitle>
         </mat-card-header>
         <mat-card-header *ngIf="editedTotalCons !== editedTotalProd">
           <mat-card-title>
@@ -13,14 +19,11 @@
             The balance is not respected !
           </mat-card-title>
           <mat-card-subtitle >
-            <b *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production <br> from {{editedTotalCons-editedTotalProd}}MW</b>
-            <b *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption <br> from {{editedTotalProd-editedTotalCons}}MW</b>
-            <br>
-            Consumption: {{this.editsService.mapService.dataService.TOTAL_CONS}} <br>
-            Production: {{this.editsService.mapService.dataService.TOTAL_PROD}} <br>
-            Edited consumption: {{this.editsService.mapService.dataService.editedTotalCons$.getValue()}} <br>
-            Edited production: {{this.editsService.mapService.dataService.editedTotalProd$.getValue()}} <br>
-            </mat-card-subtitle>
+            <b *ngIf="editedTotalCons > editedTotalProd">
+              Consumption is higher than production <br> from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
+            <b *ngIf="editedTotalCons < editedTotalProd">
+              Production is higher than consumption <br> from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
+          </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
           <!--label id="radio-group-current">Current</label-->

@@ -40,10 +40,15 @@ export class SidenavEditsComponent implements OnInit{
   ngOnInit() {
     const data = this._pantagruelData.getValue()
     this.editsService.mapService.dataService.editedTotalProd$.subscribe((val: number) => {
-      this.editedTotalProd = Math.round(val*100)/100
+      this.editedTotalProd = val
+      const differenceRounded =  Math.abs(Math.round((val-this.editsService.mapService.dataService.editedTotalProd$.getValue())*100)/100)
+      this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
+
     })
     this.editsService.mapService.dataService.editedTotalCons$.subscribe((val: number) => {
-      this.editedTotalCons = Math.round(val*100)/100
+      this.editedTotalCons = val
+      const differenceRounded =  Math.abs(Math.round((this.editsService.mapService.dataService.editedTotalProd$.getValue()-val)*100)/100)
+      this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
     })
 
     // Add all transformer at a bus coord at each modification of editedBus

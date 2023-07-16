@@ -46,7 +46,6 @@ export class EditsService {
       this.handleSidenavInEditMode()
       this.editionMade = true
 
-
     }
     if (branchStatus) {
       branch.br_status = 1

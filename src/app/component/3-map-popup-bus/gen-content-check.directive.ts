@@ -38,9 +38,14 @@ export class GenContentCheckDirective extends ContentCheckBase {
       this._editsService.editionMade = true
 
       // Balance between production and consumption
+      console.log(this._gen.newProduceMW +" --> "+ this._gen.produceMW)
       const difference = this._gen.produceMW - this._gen.newProduceMW
-      const newTotal = this._editsService.mapService.dataService.editedTotalProd$.getValue() - difference
-      this._editsService.mapService.dataService.editedTotalProd$.next(newTotal)
+      console.log(this._gen.produceMW +" - " + this._gen.newProduceMW + " = "+ difference)
+      console.log("rounded difference: "+ Math.round(difference*100)/100)
+      const newTotal = this._editsService.mapService.dataService.editedTotalProd$.getValue() - Math.round(difference*100)/100
+      console.log( this._editsService.mapService.dataService.editedTotalProd$.getValue() +" - " +  Math.round(difference*100)/100 + "= "+newTotal)
+      console.log("rounded new total prod: "+ Math.round(newTotal*100)/100)
+      this._editsService.mapService.dataService.editedTotalProd$.next(Math.round(newTotal*100)/100)
 
       if (this._gen.newProduceMW !== this._gen.originalProduceMW) {
         const editedBus = this._editsService.mapService.dataService.editedBus$.getValue()
@@ -68,15 +73,15 @@ export class GenContentCheckDirective extends ContentCheckBase {
       }
 
       // Edit the displayed value
-      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
-      Object.keys(PANTAGRUEL_DATA.gen).forEach((g) => {
-        if (this._gen.index == PANTAGRUEL_DATA.gen[g].index) {
-          PANTAGRUEL_DATA.gen[g].produceMW = this._gen.newProduceMW
-          PANTAGRUEL_DATA.gen[g].pg = this._gen.newProduceMW / PANTAGRUEL_DATA.baseMVA
+      const data = this._pantagruelData.getValue()
+      Object.keys(data.gen).forEach((g) => {
+        if (this._gen.index == data.gen[g].index) {
+          data.gen[g].produceMW = this._gen.newProduceMW
+          data.gen[g].pg = this._gen.newProduceMW / data.baseMVA
           return
         }
       })
-      this._pantagruelData.next(PANTAGRUEL_DATA)
+      this._pantagruelData.next(data)
       this._editsService.mapService.drawOnMap()
 
       this._editsService.handleSidenavInEditMode()

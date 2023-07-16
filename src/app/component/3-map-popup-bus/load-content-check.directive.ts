@@ -37,24 +37,29 @@ export class LoadContentCheckDirective extends ContentCheckBase {
       this._editsService.editionMade = true
 
       // Balance between production and consumption
-      const difference = this.load.consumeMW - this.load.newConsumeMW
-      const newTotal = this._editsService.mapService.dataService.editedTotalCons$.getValue() - difference
-      this._editsService.mapService.dataService.editedTotalCons$.next(newTotal)
+      console.log(this.load.originalConsumeMW +" --> "+ this.load.consumeMW)
+      const difference = (this.load.consumeMW - this.load.newConsumeMW)
+      console.log(this.load.consumeMW +" - " + this.load.newConsumeMW + " = "+ difference)
+      console.log("rounded difference: "+ Math.round(difference*100)/100)
+      const newTotal = this._editsService.mapService.dataService.editedTotalCons$.getValue() - Math.round(difference*100)/100
+      console.log( this._editsService.mapService.dataService.editedTotalCons$.getValue() +" - " +  Math.round(difference*100)/100 + "= "+newTotal)
+      console.log("rounded new total cons: "+ Math.round(newTotal*100)/100)
+      this._editsService.mapService.dataService.editedTotalCons$.next(Math.round(newTotal*100)/100)
+      console.log("------------------------------")
 
       // Edit the displayed value
-      const pantagruel_data = this._pantagruelData.getValue()
-      Object.keys(pantagruel_data.load).forEach((l) => {
-        if (this.load.index == pantagruel_data.load[l].index) {
-          pantagruel_data.load[l].consumeMW = this.load.newConsumeMW
-          pantagruel_data.load[l].pd = this.load.newConsumeMW / pantagruel_data.baseMVA
+      const data = this._pantagruelData.getValue()
+      Object.keys(data.load).forEach((l) => {
+        if (this.load.index == data.load[l].index) {
+          data.load[l].consumeMW = this.load.newConsumeMW
+          data.load[l].pd = this.load.newConsumeMW / data.baseMVA
           return
         }
       })
-      this._pantagruelData.next(pantagruel_data)
+      this._pantagruelData.next(data)
       this._editsService.mapService.drawOnMap()
 
       // Edit side panel with all modification
-      console.log(this.load.originalConsumeMW +" --> "+ this.load.consumeMW)
       if (this.load.consumeMW !== this.load.originalConsumeMW) {
         const editedBus = this._editsService.mapService.dataService.editedBus$.getValue();
         let alreadyEdited = false
