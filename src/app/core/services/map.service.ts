@@ -26,6 +26,7 @@ import { DataService } from './data.service'
 export class MapService {
   public map!: L.Map
   public scenarioMode: boolean = false
+  public devMode: boolean = false
 
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true)
 

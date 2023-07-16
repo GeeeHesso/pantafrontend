@@ -1,17 +1,11 @@
 <div id="edits">
   <mat-toolbar>
     <mat-toolbar-row>
-      <mat-card >
-        <mat-card-header >
-          <mat-card-title *ngIf="!this.editsService.editionMade">
+      <mat-card>
+        <mat-card-header *ngIf="!this.editsService.editionMade">
+          <mat-card-title>
             No change
           </mat-card-title>
-          <mat-card-subtitle >
-            Consumption: {{this.editsService.mapService.dataService.TOTAL_CONS}} <br>
-            Production: {{this.editsService.mapService.dataService.TOTAL_PROD}} <br>
-            Edited consumption: {{this.editsService.mapService.dataService.editedTotalCons$.getValue()}} <br>
-            Edited production: {{this.editsService.mapService.dataService.editedTotalProd$.getValue()}} <br>
-          </mat-card-subtitle>
         </mat-card-header>
         <mat-card-header *ngIf="editedTotalCons !== editedTotalProd">
           <mat-card-title>
@@ -20,9 +14,9 @@
           </mat-card-title>
           <mat-card-subtitle >
             <b *ngIf="editedTotalCons > editedTotalProd">
-              Consumption is higher than production <br> from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
+              Consumption is higher than production from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
             <b *ngIf="editedTotalCons < editedTotalProd">
-              Production is higher than consumption <br> from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
+              Production is higher than consumption from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
           </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
@@ -59,6 +53,23 @@
 
     </mat-toolbar-row>
   </mat-toolbar>
+
+  <mat-card class="editList" *ngIf="this.editsService.mapService.devMode">
+    <mat-card-header>
+      <mat-card-title>
+        Total value
+      </mat-card-title>
+      <mat-card-subtitle >
+        Shown only in dev and localhost
+      </mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      Consumption: {{this.editsService.mapService.dataService.TOTAL_CONS}} <br>
+      Production: {{this.editsService.mapService.dataService.TOTAL_PROD}} <br>
+      Edited consumption: {{this.editsService.mapService.dataService.editedTotalCons$.getValue()}} <br>
+      Edited production: {{this.editsService.mapService.dataService.editedTotalProd$.getValue()}} <br>
+    </mat-card-content>
+  </mat-card>
 
   <span *ngFor="let busPoint of this.editedBusPoint">
     <mat-card class="editList" >

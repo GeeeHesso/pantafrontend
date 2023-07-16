@@ -74,6 +74,7 @@ export class LayoutComponent implements OnInit {
     public editsService: EditsService,
     public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
+    @Inject(Window) private _window: Window,
     private _dialog: MatDialog,
     private _router: Router,
   ) {
@@ -84,6 +85,13 @@ export class LayoutComponent implements OnInit {
       if (routerData instanceof ResolveEnd) {
 
         this.mapService.initOptionsFromLS()
+
+
+        if (this._window.location.origin.includes("dev")
+          || this._window.location.origin.includes("localhost")) {
+          this.mapService.devMode = true
+        }
+
         if (!routerData.url.includes("?scenario=")) {
           this.mapService.initMap()
           this.mapService.getData()
