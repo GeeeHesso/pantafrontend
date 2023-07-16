@@ -4,6 +4,7 @@ import {Bus} from "./bus.model";
 export class BusPoint {
 
   constructor(public bus: Bus,
+              public lines: Branch[],
               public transfo: Branch[]) {
 
   }

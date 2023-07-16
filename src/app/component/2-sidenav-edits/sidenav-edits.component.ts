@@ -1,19 +1,20 @@
-import {AsyncPipe, NgForOf, NgIf} from '@angular/common'
-import {Component, Inject, OnInit} from '@angular/core'
+import { AsyncPipe, NgForOf, NgIf } from '@angular/common'
+import { Component, Inject, OnInit } from '@angular/core'
 import { MatButtonModule } from '@angular/material/button'
 import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { EditsService } from "../../core/services/edits.service";
-import {MatRadioModule} from "@angular/material/radio";
-import {MAT_DIALOG_DATA} from "@angular/material/dialog";
-import {FormsModule} from "@angular/forms";
-import {MatCardModule} from "@angular/material/card";
-import {Bus} from "../../core/models/bus.model";
-import {PANTAGRUEL_DATA} from "../../core/core.const";
-import {BehaviorSubject} from "rxjs";
-import {Pantagruel} from "../../core/models/pantagruel";
-import {BusPoint} from "../../core/models/busPoint.model";
+import { MatRadioModule } from "@angular/material/radio";
+import { MAT_DIALOG_DATA } from "@angular/material/dialog";
+import { FormsModule } from "@angular/forms";
+import { MatCardModule } from "@angular/material/card";
+import { Bus } from "../../core/models/bus.model";
+import { PANTAGRUEL_DATA } from "../../core/core.const";
+import { BehaviorSubject } from "rxjs";
+import { Pantagruel } from "../../core/models/pantagruel";
+import { BusPoint } from "../../core/models/busPoint.model";
+import { Branch } from "../../core/models/branch.model";
 
 /**
  * Side panel contents element for edition mode
@@ -39,10 +40,10 @@ export class SidenavEditsComponent implements OnInit{
   ngOnInit() {
     const data = this._pantagruelData.getValue()
     this.editsService.mapService.dataService.editedTotalProd$.subscribe((val: number) => {
-      this.editedTotalProd = Math.round(val)
+      this.editedTotalProd = Math.round(val*100)/100
     })
     this.editsService.mapService.dataService.editedTotalCons$.subscribe((val: number) => {
-      this.editedTotalCons = Math.round(val)
+      this.editedTotalCons = Math.round(val*100)/100
     })
 
     // Add all transformer at a bus coord at each modification of editedBus
@@ -52,11 +53,15 @@ export class SidenavEditsComponent implements OnInit{
       }
       this.editedBusPoint = []
       val.forEach((b) => {
-        const busPoint: BusPoint = {bus: b, transfo: []}
+        const busPoint: BusPoint = {bus: b, lines: [], transfo: []}
         Object.keys(data.branch).forEach((br) => {
           if (data.branch[br].transformer) {
             if (b.index == data.branch[br].f_bus || b.index == data.branch[br].t_bus) {
               busPoint.transfo.push(data.branch[br])
+            }
+          } else {
+            if (b.index == data.branch[br].f_bus || b.index == data.branch[br].t_bus) {
+              busPoint.lines.push(data.branch[br])
             }
           }
         })
@@ -70,4 +75,15 @@ export class SidenavEditsComponent implements OnInit{
     this.editsService.mapService.askData(request)
     this.editsService.mapService.map.closePopup()
   }
+
+  public goToBus(bus: Bus): void{
+    const marker = this.editsService.mapService.busService.busMarkers[bus.index]
+    marker.fireEvent('click');
+  }
+
+  public goToLine(line: Branch): void{
+    const marker = this.editsService.mapService.branchService.branchMarker[line.index]
+    marker.fireEvent('click');
+  }
+
 }

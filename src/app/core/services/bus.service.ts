@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { NgElement, WithProperties } from '@angular/elements'
 import * as L from 'leaflet'
-import { LatLngExpression } from 'leaflet'
+import {CircleMarker, LatLngExpression} from 'leaflet'
 import { MapPopupBusComponent } from '../../component/3-map-popup-bus/map-popup-bus.component'
 import {
   DEFAULT_COLOR_BUS,
@@ -25,6 +25,7 @@ export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN
   private _colorGen = DEFAULT_COLOR_GEN
   private _zoomFactor = 0.6 // Factor multiplying zoom value for relative size of gen and load
+  public busMarkers : CircleMarker[] = []
 
   constructor(private _dataService: DataService) {}
 
@@ -46,7 +47,7 @@ export class BusService {
         radius: 2,
         pane: 'markerPane', // explicit position,
         fillColor: color,
-        fillOpacity: 1,
+        fillOpacity: 0.5,
         // invisible stroke to easily click on it
         color: INACTIVE_COLOR,
         opacity: 0,
@@ -61,7 +62,7 @@ export class BusService {
       })
 
       // Add icon to the map
-      busIcon.addTo(map)
+      this.busMarkers[data.bus[b].index] = busIcon.addTo(map)
     })
   }
 
@@ -205,10 +206,10 @@ export class BusService {
    */
   private _getSizeProportionalMax(val: number, maxValue: number): number {
     let size = (val / maxValue) * 100
-    if (size < 1) {
+    if (size < 2) {
       //console.log("<1: "+ size)
       // set a min
-      size = 1
+      size = 2
     } else if (size > 10) {
       //console.log(">10: "+ size)
       size = 10

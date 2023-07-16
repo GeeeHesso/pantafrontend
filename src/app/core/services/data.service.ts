@@ -66,7 +66,7 @@ export class DataService {
     Object.keys(gens).forEach((b) => {
         total = total + gens[b].produceMW
     })
-    return Math.round(total)
+    return total
   }
 
   private _getTotalConsumption(loads: { [key: string]: Load }): number {
@@ -74,7 +74,7 @@ export class DataService {
     Object.keys(loads).forEach((l) => {
       total = total + loads[l].consumeMW
     })
-    return Math.round(total)
+    return total
   }
 
   /**

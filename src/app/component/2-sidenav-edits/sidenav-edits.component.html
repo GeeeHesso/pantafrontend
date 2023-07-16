@@ -13,9 +13,14 @@
             The balance is not respected !
           </mat-card-title>
           <mat-card-subtitle >
-            <span *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production from {{editedTotalCons-editedTotalProd}}MW</span>
-            <span *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption from {{editedTotalProd-editedTotalCons}}MW</span>
-          </mat-card-subtitle>
+            <b *ngIf="editedTotalCons > editedTotalProd">Consumption is higher than production <br> from {{editedTotalCons-editedTotalProd}}MW</b>
+            <b *ngIf="editedTotalCons < editedTotalProd">Production is higher than consumption <br> from {{editedTotalProd-editedTotalCons}}MW</b>
+            <br>
+            Consumption: {{this.editsService.mapService.dataService.TOTAL_CONS}} <br>
+            Production: {{this.editsService.mapService.dataService.TOTAL_PROD}} <br>
+            Edited consumption: {{this.editsService.mapService.dataService.editedTotalCons$.getValue()}} <br>
+            Edited production: {{this.editsService.mapService.dataService.editedTotalProd$.getValue()}} <br>
+            </mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
           <!--label id="radio-group-current">Current</label-->
@@ -53,55 +58,66 @@
   </mat-toolbar>
 
   <span *ngFor="let busPoint of this.editedBusPoint">
-    <mat-card class="editList">
-      <mat-card-header>
+    <mat-card class="editList" >
+      <mat-card-header (click)="goToBus(busPoint.bus)">
         <mat-card-title>
           {{busPoint.bus.name}} {{busPoint.bus.country}} ({{busPoint.bus.index}})
         </mat-card-title>
         <mat-card-subtitle></mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
-          <span *ngFor="let load of busPoint.bus.loads">
+          <span *ngFor="let load of busPoint.bus.loads" (click)="goToBus(busPoint.bus)">
           <span *ngIf="load.newConsumeMW!==load.originalConsumeMW">
             <p>
               <mat-icon>blur_circular</mat-icon>
-              <b>{{ busPoint.bus.base_kv }} kV ({{ load.index }})</b> <br>
-              Generation modified from {{load.originalConsumeMW}} to {{load.newConsumeMW}} MW
+              <b>{{ busPoint.bus.base_kv }} kV</b> (load {{ load.index }})<br>
+              Consumption modified from {{load.originalConsumeMW}} to {{load.newConsumeMW}} MW
             </p>
           </span>
         </span>
-        <span *ngFor="let gen of busPoint.bus.gens">
+        <span *ngFor="let gen of busPoint.bus.gens" (click)="goToBus(busPoint.bus)">
           <span *ngIf="gen.newProduceMW!==gen.originalProduceMW">
             <p>
-              <mat-icon>square</mat-icon>
-              <b>{{gen.categoryText}} - {{ gen.type }} ({{gen.index}})</b> <br>
-              Generation modified from {{gen.originalProduceMW}} to {{gen.newProduceMW}} MW<br>
+              <mat-icon>check_box_outline_blank</mat-icon>
+              <b>{{gen.categoryText}} - {{ gen.type }}</b> (gen {{gen.index}}) <br>
+              Production modified from {{gen.originalProduceMW}} to {{gen.newProduceMW}} MW<br>
             </p>
           </span>
         </span>
-                <span *ngFor="let trans of busPoint.transfo">
+        <span *ngFor="let trans of busPoint.transfo" (click)="goToBus(busPoint.bus)">
           <span *ngIf="trans.originalStatus!==trans.br_status">
             <p>
-                <svg height="24px" width="29px" viewBox="0 0 11 25" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="5.5" y="0" width="1" height="5" style="fill: #000000"></rect>
+                <svg height="24px" width="24px" viewBox="0 0 11 25" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="5.5" y="0" width="2" height="5" style="fill: #000000"></rect>
                   <ellipse
                     cx="6"
                     cy="10"
                     rx="5"
                     ry="5"
-                    style="stroke: #000000; stroke-width: 1px; fill-opacity: 0"
+                    style="stroke: #000000; stroke-width: 2px; fill-opacity: 0"
                   ></ellipse>
                   <ellipse
                     cx="6"
                     cy="15"
                     rx="5"
                     ry="5"
-                    style="stroke: #000000; stroke-width: 1px; fill-opacity: 0"
+                    style="stroke: #000000; stroke-width: 2px; fill-opacity: 0"
                   ></ellipse>
-                  <rect x="5.5" y="20" width="1" height="5" style="fill: #000000"></rect>
+                  <rect x="5.5" y="20" width="2" height="5" style="fill: #000000"></rect>
                 </svg>
-              <b>                {{ trans.f_bus }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}kV)</b> <br>
-              The transformer has been {{trans.originalStatus ? "deactivated": "activated"}}
+              <b>{{ trans.f_bus }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}kV)</b> <br>
+              Transformer {{ trans.index }} has been {{trans.originalStatus ? "disabled": "enabled"}}
+            </p>
+          </span>
+        </span>
+        <span *ngFor="let line of busPoint.lines">
+          <span *ngIf="line.originalStatus!==line.br_status" (click)="goToLine(line)">
+            <p>
+              <svg height="24px" width="24px">
+                <line stroke="#000" stroke-width="3px" y1="4" x1="4"  y2="20" x2="20"/>
+              </svg>
+              <b>{{ line.f_bus }} ({{ line.fromBus.base_kv }}kV) → {{ line.t_bus }} ({{ line.toBus.base_kv }}kV)</b> <br>
+              Line {{ line.index }} has been {{line.originalStatus ? "disabled": "enabled"}}
             </p>
           </span>
         </span>

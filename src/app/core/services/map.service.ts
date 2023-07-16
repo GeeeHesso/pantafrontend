@@ -37,8 +37,8 @@ export class MapService {
   private _lastResultData!: Pantagruel
   constructor(
     public dataService: DataService,
-    private _busService: BusService,
-    private _branchService: BranchService,
+    public busService: BusService,
+    public branchService: BranchService,
     private _snackBar: MatSnackBar,
     private _http: HttpClient,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
@@ -70,10 +70,10 @@ export class MapService {
     this.map.on('zoomend', () => {
       this.drawOnMap()
     });
-    const TILES = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     })
-    TILES.addTo(this.map)
+    tiles.addTo(this.map)
   }
 
   /**
@@ -85,7 +85,7 @@ export class MapService {
     //this.map.closePopup()
     this.clearMap()
     if (option.showBranch)
-      this._branchService.drawBranch(
+      this.branchService.drawBranch(
         this.map,
         PANTAGRUEL_DATA,
         option.showBranchColor,
@@ -93,17 +93,17 @@ export class MapService {
         option.showBranchArrow
       )
     if (option.showTransformer)
-      this._branchService.drawTransformer(this.map, PANTAGRUEL_DATA, option.showTransColor)
-    if (option.showLoad) this._busService.drawLoad(this.map, PANTAGRUEL_DATA, option.showLoadSize)
+      this.branchService.drawTransformer(this.map, PANTAGRUEL_DATA, option.showTransColor)
+    if (option.showLoad) this.busService.drawLoad(this.map, PANTAGRUEL_DATA, option.showLoadSize)
     if (option.showGen)
-      this._busService.drawGen(
+      this.busService.drawGen(
         this.map,
         PANTAGRUEL_DATA,
         option.showGenIcon,
         option.showGenSize,
         option.showGenColor,
       )
-    this._busService.drawBus(this.map, PANTAGRUEL_DATA)
+    this.busService.drawBus(this.map, PANTAGRUEL_DATA)
   }
 
   /**

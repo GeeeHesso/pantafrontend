@@ -6,6 +6,7 @@ import { MapPopupBranch } from '../../component/3-map-popup-branch/map-popup-bra
 import { DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR } from '../core.const'
 import { Branch } from '../models/branch.model'
 import { Pantagruel } from '../models/pantagruel'
+import { Polyline } from "leaflet";
 
 /**
  * Draw branches and transformers
@@ -14,6 +15,8 @@ import { Pantagruel } from '../models/pantagruel'
   providedIn: 'root',
 })
 export class BranchService {
+  public branchMarker : Polyline[] = []
+
   constructor() {}
 
   /**
@@ -26,7 +29,7 @@ export class BranchService {
    */
   public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean, showArrow: boolean): void {
     const zoom = map.getZoom()
-    const branches = L.layerGroup()
+    //const branches = L.layerGroup()
 
     // Draw all the branches
     Object.keys(data.branch).forEach((b) => {
@@ -53,7 +56,8 @@ export class BranchService {
                   {stroke: true, color: color}})}
           ]})
         arrowHead.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
-        branches.addLayer(arrowHead)
+        //branches.addLayer(arrowHead)
+        arrowHead.addTo(map)
       }
 
       // Link popup to the line
@@ -65,9 +69,8 @@ export class BranchService {
         map.panTo(latlng)
       })
 
-
       // Add branch to the layer
-      branches.addLayer(branch)
+      this.branchMarker[data.branch[b].index] = branch.addTo(map)
     })
 
     if (showColor){
@@ -100,13 +103,14 @@ export class BranchService {
           })
 
           // Add branch to the layer
-          branches.addLayer(dashedBranch)
+          //branches.addLayer(dashedBranch)
+          dashedBranch.addTo(map)
         }
       })
     }
 
     // Add layer to the map
-    map.addLayer(branches)
+    //map.addLayer(branches)
   }
 
   /**

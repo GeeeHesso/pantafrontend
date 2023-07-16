@@ -13,6 +13,11 @@
     padding: 0
   }
 
+  mat-icon, svg{
+    vertical-align: middle;
+    padding-right: 8px;
+  }
+
   .editList{
     margin: 10px;
     font-family: Roboto, Helvetica, sans-serif;
@@ -20,9 +25,10 @@
       margin-top: 10px;
       margin-bottom: 0;
     }
-    mat-icon{
-      vertical-align: middle;
-      padding-right: 5px;
+    p:hover{
+      color: #673ab7;
+      //background-color: whitesmoke;
+      cursor: pointer;
     }
   }
 
