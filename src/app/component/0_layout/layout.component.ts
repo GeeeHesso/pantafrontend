@@ -18,7 +18,7 @@ import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
 import { getDownloadURL, ref as refStorage, uploadString} from "firebase/storage"
 import { ref as refDb, set, get, child} from "firebase/database";
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import { MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
 import {FirebaseService} from "../../core/services/firebase.service";
@@ -28,6 +28,9 @@ import {EditsService} from "../../core/services/edits.service";
 // @ts-ignore
 import domToImageMore from 'dom-to-image-more';
 import {MatRadioModule} from "@angular/material/radio";
+import {COUNTRY} from "../../../assets/data/country";
+import {MatTableModule} from "@angular/material/table";
+import {Country} from "../../core/models/country.model";
 
 
 /**
@@ -85,7 +88,6 @@ export class LayoutComponent implements OnInit {
       if (routerData instanceof ResolveEnd) {
 
         this.mapService.initOptionsFromLS()
-
 
         if (this._window.location.origin.includes("dev")
           || this._window.location.origin.includes("localhost")) {
@@ -222,6 +224,11 @@ export class LayoutComponent implements OnInit {
       data: {fileName: this._jsonFileName},
     });
   }
+
+  loadByCountry(): void {
+    this._dialog.open(DialogCountry);
+  }
+
 }
 
 @Component({
@@ -233,11 +240,13 @@ export class LayoutComponent implements OnInit {
 })
 export class DialogImage {
   public isImageLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false)
+  public fileType: string
 
   constructor(
-    public dialogRef: MatDialogRef<DialogImage>,
-    @Inject(MAT_DIALOG_DATA) public data: DialogData,
-  ) {}
+    public dialogRef: MatDialogRef<DialogImage>
+  ) {
+    this.fileType = "JPG"
+  }
 
   public onCancelClick(): void {
     this.dialogRef.close();
@@ -256,7 +265,7 @@ export class DialogImage {
     const width = mapforSize.clientWidth;
     const height = mapforSize.clientHeight;
 
-    if (this.data.fileType == "SVG") {
+    if (this.fileType == "SVG") {
       domToImageMore.toSvg(map, {width, height})
         .then((dataUrl: string) => {
           var link = document.createElement('a');
@@ -266,7 +275,7 @@ export class DialogImage {
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
-    } else if (this.data.fileType == "PNG") {
+    } else if (this.fileType == "PNG") {
       domToImageMore.toPng(map, {width, height})
         .then((dataUrl: string) => {
           var link = document.createElement('a');
@@ -290,9 +299,6 @@ export class DialogImage {
   }
 }
 
-export interface DialogData {
-  fileType: string
-}
 
 @Component({
   selector: 'dialog-link',
@@ -308,7 +314,6 @@ export class DialogLink {
   constructor(
     public dialogRef: MatDialogRef<DialogLink>,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    @Inject(MAT_DIALOG_DATA) public data: DialogData,
     @Inject(Window) private _window: Window,
     private _clipboard: Clipboard,
     private _datePipe: DatePipe,
@@ -325,7 +330,7 @@ export class DialogLink {
       return 'Error during sending data. Try again later.';
     }*/
 
-    return this.fileName.hasError('required') ? 'You must enter a value' : '';
+    return this.fileName.hasError('required') ? 'You must enter a name' : '';
   }
 
   public createLink(): void {
@@ -367,5 +372,49 @@ export class DialogLink {
   public copyToClipboard(): void{
     this._clipboard.copy(this.link)
     this.mapService.showSnackbar("Link copied to clipboard!")
+  }
+}
+
+@Component({
+  selector: 'dialog-country',
+  templateUrl: 'dialog-country.html',
+  styles: [
+    '.mdc-dialog-content {padding: 0}',
+    'table { width: 100%; }',
+    '.mdc-data-table__cell {text-align: center; justify-content: center; padding-top: 2px; padding-bottom: 2px}',
+    '.mdc-data-table__header-row, .mdc-data-table__row  {height: auto;}',
+  ],
+  standalone: true,
+  imports: [MatDialogModule, MatTableModule, MatButtonModule, FormsModule],
+})
+export class DialogCountry {
+  public displayedColumns: string[] = ['name', 'pd']
+  public countryList = []
+
+  constructor(public dialCogRef: MatDialogRef<DialogCountry>,
+              @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
+  ) {
+    for (const country in COUNTRY.country) {
+      if (COUNTRY.country.hasOwnProperty(country)) {
+        const obj ={
+          name : country,
+          // @ts-ignore
+          pd : COUNTRY.country[country].pd
+        }
+        // @ts-ignore
+        this.countryList.push(obj);
+      }
+    }
+  }
+
+  public sendCountry(countryList: any[]):void{
+    let pantagruel = this._pantagruelData.getValue()
+    pantagruel.country = {}
+    for (const c in countryList){
+      let country: Country = {pd: Number(countryList[c].pd)}
+      let countryName: string = countryList[c].name
+      pantagruel.country[countryName] = country
+    }
+    console.log(pantagruel.country)
   }
 }

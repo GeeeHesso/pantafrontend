@@ -1,7 +1,7 @@
 <h1 mat-dialog-title>Download</h1>
 <div mat-dialog-content>
   <div>
-    <mat-radio-group aria-label="File type" [(ngModel)]="data.fileType">
+    <mat-radio-group aria-label="File type" [(ngModel)]="fileType">
       <mat-radio-button value="JPG">JPG</mat-radio-button>
       <mat-radio-button value="PNG">PNG</mat-radio-button>
       <mat-radio-button value="SVG">SVG</mat-radio-button>
@@ -15,6 +15,5 @@
       <button mat-button (click)="createImage()">Save</button>
     </div>
   </div>
-
 </div>
 

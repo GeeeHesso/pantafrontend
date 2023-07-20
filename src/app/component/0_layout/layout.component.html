@@ -53,8 +53,19 @@
     aria-label="Send"
     [hidden]="this.editsService.editMode || this.mapService.scenarioMode"
     (click)="changeDateTime()"
+    title="Request load data by date and time"
   >
     <mat-icon>send</mat-icon>
+  </button>
+  or
+  <button
+    mat-icon-button
+    class="icon"
+    aria-label="Send"
+    (click)="loadByCountry()"
+    title="Change load data by country"
+  >
+    <mat-icon>view_list</mat-icon>
   </button>
   <span class="spacer"></span>
   <button
