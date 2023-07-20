@@ -216,6 +216,7 @@ export class DataService {
   }
 
   private _setCountries(data: Pantagruel) {
+    this.COUNTRIES = []
     Object.keys(data.load).forEach((l) => {
       Object.keys(data.bus).forEach((b)=>{
         if (data.bus[b].index == data.load[l].load_bus){
@@ -232,7 +233,7 @@ export class DataService {
       })
     })
     this.COUNTRIES.forEach((c) => {
-      c.pd = Math.round(c.pd * this.BASE_MVA/100)*100
+      c.pd = Math.round(c.pd * this.BASE_MVA)
     })
   }
 }
