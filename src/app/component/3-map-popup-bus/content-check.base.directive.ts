@@ -21,7 +21,7 @@ export class ContentCheckBase {
 
   @HostListener('keydown', ['$event']) onKeydown(e: KeyboardEvent) {
     const valueStr = this._elRef.nativeElement.innerText
-    const key = Number(e.key)
+    let key = Number(e.key)
 
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {
       const value = Number(valueStr)
@@ -42,7 +42,7 @@ export class ContentCheckBase {
     }
   }
 
-  protected _checkValue(value: number): void {
+  protected _checkValue(value: number) {
     // @see child
   }
 }

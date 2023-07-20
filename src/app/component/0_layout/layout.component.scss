@@ -25,6 +25,9 @@
     color: darkgrey;
   }
 
+  .container {
+    text-align: left;
+
     mat-spinner {
       position: absolute;
       top: 50%;
@@ -41,4 +44,5 @@
       background: rgba(0, 0, 0, 0.2);
       z-index: 10000;
     }
+  }
 }

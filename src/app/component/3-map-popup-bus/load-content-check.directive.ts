@@ -18,15 +18,37 @@ export class LoadContentCheckDirective extends ContentCheckBase {
 
   protected override _maxValue = 1000
 
-  protected override _checkValue(value: number): void {
+  protected override _checkValue(value: number) {
     if (this.load != undefined) {
       this.load.newConsumeMW = value
       if (this.load.newConsumeMW > this._maxValue) {
         this._elRef.nativeElement.innerText = this._maxValue
       }
-      this._editsService.saveLoad(this.load, this.bus)
+      this._saveValue()
     }
   }
 
+  private _saveValue() {
 
+    if (this.load.newConsumeMW > this._maxValue) {
+      this.load.newConsumeMW = this._maxValue
+    }
+    if (this.load.newConsumeMW !== this.load.consumeMW) {
+      this._editsService.editionMade = true
+
+      const pantagruel_data = this._pantagruelData.getValue()
+
+      Object.keys(pantagruel_data.load).forEach((l) => {
+        if (this.load.index == pantagruel_data.load[l].index) {
+          pantagruel_data.load[l].consumeMW = this.load.newConsumeMW
+          pantagruel_data.load[l].pd = this.load.newConsumeMW / pantagruel_data.baseMVA
+          return
+        }
+      })
+
+      this._pantagruelData.next(pantagruel_data)
+
+      this._editsService.handleSidenavInEditMode()
+    }
+  }
 }

@@ -27,7 +27,6 @@ export class Branch {
               public oldLoadInjected : number,
               public totalPowerMW : number,
               public oldTotalPowerMW : number,
-              public originalStatus: number,
               public thermalRatingMW : number,
               public losses : number,
               public fromBus : Bus,

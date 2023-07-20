@@ -19,5 +19,6 @@ export class Bus {
               // Added properties
               public loads:  Load[],
               public gens:  Gen[]) {
+
   }
 }

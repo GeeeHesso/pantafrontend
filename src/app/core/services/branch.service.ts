@@ -6,7 +6,6 @@ import { MapPopupBranch } from '../../component/3-map-popup-branch/map-popup-bra
 import { DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR } from '../core.const'
 import { Branch } from '../models/branch.model'
 import { Pantagruel } from '../models/pantagruel'
-import { Polyline } from "leaflet";
 
 /**
  * Draw branches and transformers
@@ -15,8 +14,6 @@ import { Polyline } from "leaflet";
   providedIn: 'root',
 })
 export class BranchService {
-  public branchMarker : Polyline[] = []
-
   constructor() {}
 
   /**
@@ -25,92 +22,64 @@ export class BranchService {
    * @param data Pantagruel reprocessed data
    * @param showColor boolean to show color of branch (actual load)
    * @param showWidth boolean to show proportional width (thermal rate)
-   * @param showArrow boolean to show arrow when zoom is fairly high
    */
-  public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean, showArrow: boolean): void {
+  public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean) {
     const zoom = map.getZoom()
-    //const branches = L.layerGroup()
+    const branches = L.layerGroup()
 
     // Draw all the branches
     Object.keys(data.branch).forEach((b) => {
-      //Position: WARNING lat long reverse, so [1][0]
+      // WARNING lat long reverse
       const pointA = new L.LatLng(data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0])
       const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0])
       const pointList = [pointA, pointB]
 
-      // Style of line
       const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
       const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
 
-      // Define line
-      const branch = new L.Polyline(pointList, {
+      // Style of branch
+      let branch = new L.Polyline(pointList, {
         weight: weight + zoom/3,
         color: color,
       })
 
-
-      if (zoom > 8 && showArrow){
-       const arrowHead = L.polylineDecorator(branch, {
-          patterns: [
-            {offset: '50%', repeat: 0, symbol: L.Symbol.arrowHead({pixelSize: (weight+zoom), polygon: true, pathOptions:
-                  {stroke: true, color: color}})}
-          ]})
-        arrowHead.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
-        //branches.addLayer(arrowHead)
-        arrowHead.addTo(map)
-      }
-
-      // Link popup to the line
+      branches.addLayer(branch)
       branch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
-
-      // Center element when clicked
       branch.on('click', function (e: any) {
         const latlng = map.mouseEventToLatLng(e.originalEvent)
         map.panTo(latlng)
       })
-
-      // Add branch to the layer
-      this.branchMarker[data.branch[b].index] = branch.addTo(map)
+      branches.addLayer(branch)
     })
 
-    if (showColor){
-      // Draw a dashed branches over the other if  load injected > 150
-      //  WARNING lat long reverse, so [1][0]
-      Object.keys(data.branch).forEach((b) => {
-        if (data.branch[b].loadInjected > 100) {
-          //Position: WARNING lat long reverse, so [1][0]
-          const pointA = new L.LatLng(data.branch[b].fromBus.coord[1],data.branch[b].fromBus.coord[0])
-          const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0])
-          const pointList = [pointA, pointB]
+    // Draw a dashed branches over the other if  load injected > 150
+    //  WARNING lat long reverse
+    Object.keys(data.branch).forEach((b) => {
+      if (data.branch[b].loadInjected > 100) {
+        const pointA = new L.LatLng(
+          data.branch[b].fromBus.coord[1],
+          data.branch[b].fromBus.coord[0],
+        )
+        const pointB = new L.LatLng(data.branch[b].toBus.coord[1], data.branch[b].toBus.coord[0])
+        const pointList = [pointA, pointB]
+        const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
 
-          // Style of line
-          const weight = showWidth ? this._getWidth(data.branch[b].rate_a) : DEFAULT_WIDTH_BRANCH
+        const dashedBranch = new L.Polyline(pointList, {
+          weight: weight + zoom/3,
+          color: 'black',
+          dashArray: '5, 10',
+        })
 
-          // Define line
-          const dashedBranch = new L.Polyline(pointList, {
-            weight: weight + zoom/3,
-            color: 'black',
-            dashArray: '5, 10',
-          })
+        branches.addLayer(dashedBranch)
+        dashedBranch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
+        dashedBranch.on('click', function (e: any) {
+          const latlng = map.mouseEventToLatLng(e.originalEvent)
+          map.panTo(latlng)
+        })
+      }
+    })
 
-          // Link popup to the line
-          dashedBranch.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
-
-          // Center element when clicked
-          dashedBranch.on('click', function (e: any) {
-            const latlng = map.mouseEventToLatLng(e.originalEvent)
-            map.panTo(latlng)
-          })
-
-          // Add branch to the layer
-          //branches.addLayer(dashedBranch)
-          dashedBranch.addTo(map)
-        }
-      })
-    }
-
-    // Add layer to the map
-    //map.addLayer(branches)
+    map.addLayer(branches)
   }
 
   /**
@@ -119,21 +88,17 @@ export class BranchService {
    * @param data to search branch with same coord
    * @private
    */
-  private _createPopupWithTab(data: any, branch: Branch): NgElement {
+  private _createPopupWithTab(data: any, branch: Branch) {
     const PopupBranchEl: NgElement & WithProperties<MapPopupBranch> = document.createElement(
       'popup-branch-element',
     ) as any
-
     // Listen to the close event
     PopupBranchEl.addEventListener('closed', () => document.body.removeChild(PopupBranchEl))
 
-    // Init the values
     PopupBranchEl.branchesFT = []
     PopupBranchEl.branchesTF = []
-    // Add the current branch
     PopupBranchEl.branchesFT.push(branch)
-
-    // Add branch with same coords and same direction (from to)
+    // search branch with same coords
     Object.keys(data.branch).forEach((br) => {
       if (
         data.branch[br].f_bus == branch.f_bus &&
@@ -143,15 +108,13 @@ export class BranchService {
         PopupBranchEl.branchesFT.push(data.branch[br])
       }
     })
-
-    // Add branch with same coords and opposite direction (to from)
+    // search branch with same coords but in opposite (no case for now)
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].f_bus == branch.t_bus && data.branch[br].t_bus == branch.f_bus) {
         console.log(data.branch[br].index + ' is opposite of ' + branch.index)
         PopupBranchEl.branchesTF.push(data.branch[br])
       }
     })
-
     document.body.appendChild(PopupBranchEl)
     return PopupBranchEl
   }
@@ -162,8 +125,9 @@ export class BranchService {
    * @param data Pantagruel reprocessed data
    * @param showColor boolean to construct with color (actual load)
    */
-  public drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean): void {
+  public drawTransformer(map: L.Map, data: Pantagruel, showColor: boolean) {
     const zoom = map.getZoom()
+    map.createPane('transfoMarker')
 
     Object.keys(data.branch).forEach((b) => {
       if (data.branch[b].transformer) {
@@ -176,45 +140,38 @@ export class BranchService {
           )
         }
 
-        //Uncomment to display one transformer > 150%
-        /*if (data.branch[b].index == 8279) {
+        if (data.branch[b].index == 8335) {
           data.branch[b].loadInjected = 150
-        }*/
-
-        // Color
-        const color = showColor ? this._getColorOfBranch(data.branch[b]): DEFAULT_COLOR_BRANCH
-        const strokeColor  = showColor
+        }
+        const color = showColor ? this._getColorOfBranch(data.branch[b]) : DEFAULT_COLOR_BRANCH
+        const strokeColor = showColor
           ? data.branch[b].loadInjected > 100
             ? '#ff0000'
             : '#000000'
           : '#000000'
 
-        // Construct SVG icon
-        const svgHtml = this._constructTransformerSVG(color, strokeColor)
-        const width = zoom/8*11
-        const height = zoom/8*25
+        const svgHtml = this._transformer(color, strokeColor)
+        const width = zoom/6*11
+        const height = zoom/6*25
         const svgIcon = L.divIcon({
           html: svgHtml,
           className: 'svg-icon',
+          //iconAnchor: [6, 13.75],
           iconAnchor: [width/2, height/2],
           popupAnchor: [0, 0],
           iconSize: [width, height],
         })
-
-        // Construct icon
-        //  WARNING lat long reverse, so [1][0]
-        const branchIcon = L.marker(
+        map.getPane('transfoMarker')!.style.zIndex = String(400 + data.branch[b].loadInjected)
+        //  WARNING lat long reverse
+        let branchIcon = L.marker(
           [data.branch[b].fromBus.coord[1], data.branch[b].fromBus.coord[0]],
           {
             icon: svgIcon,
-            //icon are ordered by the load injected, -1000 is for being under bus icon (linked popup)
-            zIndexOffset : data.branch[b].loadInjected - 1000
+            pane: 'transfoMarker',
           },
         )
 
-        // Add icon to the map
         map.addLayer(branchIcon)
-
       } else {
         if (
           data.branch[b].fromBus.coord[0] == data.branch[b].toBus.coord[0] &&
@@ -222,8 +179,8 @@ export class BranchService {
         ) {
           console.warn(
             'The branch ' +
-            data.branch[b].index +
-            ' cannot be display. The FROM coordinates are the same as the TO coordinates',
+              data.branch[b].index +
+              ' cannot be display. The from coordinates are the same as the to coordinates',
           )
         }
       }
@@ -236,7 +193,7 @@ export class BranchService {
    * @param colorStroke of the line and circle
    * @private
    */
-  private _constructTransformerSVG(color: string, colorStroke: string): string {
+  private _transformer(color: string, colorStroke: string) {
     return (
       `<svg viewBox="0 0 22 50" xmlns="http://www.w3.org/2000/svg">
         <rect x="10" y="0" width="2" height="10" style="fill:` +
@@ -266,7 +223,7 @@ export class BranchService {
    * @param branch use to know if the object is inactive and the %
    * @private
    */
-  private _getColorOfBranch(branch: Branch): string {
+  private _getColorOfBranch(branch: Branch) {
     // Inactive branches
     if (branch.br_status == 0) {
       console.warn('Inactive branch: ' + branch.index)
@@ -319,7 +276,7 @@ export class BranchService {
    * @param g green value on 255
    * @param b blue value on 255
    */
-  private _rgbToHex(r: number, g: number, b: number): string {
+  private _rgbToHex(r: number, g: number, b: number) {
     return '#' + this._componentToHex(r) + this._componentToHex(g) + this._componentToHex(b)
   }
 
@@ -328,8 +285,8 @@ export class BranchService {
    * @param c : color value on 255
    * @private
    */
-  private _componentToHex(c: number): string  {
-    const hex = c.toString(16)
+  private _componentToHex(c: number) {
+    let hex = c.toString(16)
     return hex.length == 1 ? '0' + hex : hex
   }
 
@@ -342,15 +299,12 @@ export class BranchService {
     let width = rate_a / 6 // increase difference
     if (width < 0.5) {
       // set a min
-      //console.log("<0.5: "+width)
       width = 0.5
-    }else if (width > 2.5) {
-      // set a max
-      //console.log(">2.5: "+width)
-      width = 2.5
-    } else {
-      //console.log(width)
     }
-    return width
+    if (width > 3) {
+      // set a max
+      width = 3
+    }
+    return width // increase global size
   }
 }

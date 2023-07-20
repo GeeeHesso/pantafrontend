@@ -31,7 +31,7 @@ import {DatePipe} from "@angular/common";
   providers: [
     { provide: PANTAGRUEL_DATA, useValue: new BehaviorSubject(null) },
     { provide: MAT_SNACK_BAR_DEFAULT_OPTIONS, useValue: { duration: 3000 } },
-    { provide: Window, useValue: window },
+    {provide: Window, useValue: window},
     DatePipe
   ],
 })
