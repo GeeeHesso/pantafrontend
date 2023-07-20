@@ -49,7 +49,7 @@ export class BranchService {
       })
 
 
-      if (zoom > 8 && showArrow){
+      if (zoom > 7 && showArrow){
        const arrowHead = L.polylineDecorator(branch, {
           patterns: [
             {offset: '50%', repeat: 0, symbol: L.Symbol.arrowHead({pixelSize: (weight+zoom), polygon: true, pathOptions:
