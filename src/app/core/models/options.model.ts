@@ -9,7 +9,6 @@ export class MapOptions {
     public showBranch: boolean,
     public showBranchColor: boolean,
     public showBranchWidth: boolean,
-    public showBranchArrow: boolean,
     public showTransformer: boolean,
     public showTransColor: boolean,
     public showLoad: boolean,

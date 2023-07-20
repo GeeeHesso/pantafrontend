@@ -1,5 +1,5 @@
 <mat-toolbar color="primary">
-  <span>PanTaGruEl App</span>
+  <span>PanTaGruEl frontend</span>
   <span class="spacer"></span>
   <span [hidden]="!this.mapService.scenarioMode">Scenario {{this.title}}</span>
   <div [hidden]="this.mapService.scenarioMode">
@@ -47,28 +47,15 @@
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
-  <div [hidden]="this.editsService.editMode || this.mapService.scenarioMode">
-    <button
-      mat-icon-button
-      class="icon"
-      aria-label="Send"
-      (click)="changeDateTime()"
-      title="Request load data by date and time"
-    >
-      <mat-icon>schedule_send</mat-icon>
-    </button>
   <button
     mat-icon-button
     class="icon"
     aria-label="Send"
-    (click)="loadByCountry()"
-    title="Change load data by country"
+    [hidden]="this.editsService.editMode || this.mapService.scenarioMode"
+    (click)="changeDateTime()"
   >
-    <mat-icon>view_list</mat-icon>
+    <mat-icon>send</mat-icon>
   </button>
-  </div>
-
-
   <span class="spacer"></span>
   <button
     [hidden]="!this.editsService.editMode"
@@ -98,7 +85,7 @@
   </button>
 </mat-toolbar>
 
-<mat-sidenav-container>
+<mat-sidenav-container class="container" autosize>
   <mat-sidenav #sidenav class="sidenav" mode="side" position="end">
     <app-sidenav-options *ngIf="isOpened('options')"></app-sidenav-options>
     <app-sidenav-edits *ngIf="isOpened('edits') || isOpened('editionmade')"></app-sidenav-edits>

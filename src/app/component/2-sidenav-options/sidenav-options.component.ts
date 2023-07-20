@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon'
 import { MatSlideToggleModule } from '@angular/material/slide-toggle'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { MapOptions } from '../../core/models/options.model'
+import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import {DEFAULT_OPTIONS} from "../../core/core.const";
 
@@ -19,12 +20,12 @@ import {DEFAULT_OPTIONS} from "../../core/core.const";
   imports: [MatSlideToggleModule, NgIf, MatIconModule, MatButtonModule, MatToolbarModule],
 })
 export class SidenavOptionsComponent {
-  constructor(public mapService: MapService) {}
+  constructor(public dataService: DataService, public mapService: MapService) {}
 
   /**
    * Apply display options
    */
-  applyOptions(options: MapOptions) {
+  apply(options: MapOptions) {
     this.mapService.clearMap()
     this.mapService.drawOnMap(options)
   }
@@ -32,14 +33,14 @@ export class SidenavOptionsComponent {
   /**
    * Save display options in local storage
    */
-  saveOptions(): void {
+  saveOptions() {
     this.mapService.userOptions = this.mapService.selectedOptions
     this.mapService.userOptions.zoom = this.mapService.map.getZoom()
     this.mapService.userOptions.center = this.mapService.map.getCenter()
     localStorage.setItem('Display options', JSON.stringify(this.mapService.userOptions))
-    this.applyOptions(this.mapService.userOptions)
+    this.apply(this.mapService.userOptions)
     //Check
-    const optionLs = localStorage.getItem('Display options')
+    let optionLs = localStorage.getItem('Display options')
     if (optionLs == JSON.stringify(this.mapService.userOptions)) {
       this.mapService.showSnackbar('Options saved')
     } else {
@@ -50,9 +51,9 @@ export class SidenavOptionsComponent {
   /**
    * Reset display to europe with colored lines and bus
    */
-  resetOptions(): void {
+  defaultOptions() {
     this.mapService.selectedOptions = Object.assign({}, DEFAULT_OPTIONS)
-    this.applyOptions(this.mapService.selectedOptions)
+    this.apply(this.mapService.selectedOptions)
     this.mapService.map.flyTo(
       DEFAULT_OPTIONS.center,
       DEFAULT_OPTIONS.zoom,
@@ -62,9 +63,9 @@ export class SidenavOptionsComponent {
   /**
    * Reset display to last saved made by user
    */
-  reloadOptions(): void {
+  reloadOptions() {
     this.mapService.selectedOptions = Object.assign({}, this.mapService.userOptions)
-    this.applyOptions(this.mapService.userOptions)
+    this.apply(this.mapService.userOptions)
     this.mapService.map.flyTo(this.mapService.userOptions.center, this.mapService.userOptions.zoom)
   }
 }
