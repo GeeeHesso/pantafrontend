@@ -234,6 +234,33 @@ export class MapService {
     })
   }
 
+  public askDataDispatchCountry(data: Pantagruel, url: string): void {
+    this.isDataLoading$.next(true)
+    this.showSnackbar('Requesting API (with country value)...')
+
+    this._http.post<Pantagruel>(url, data).subscribe({
+      next: (resultData: Pantagruel) => {
+        const formattedPantagruelData = this._getFormattedPantagruelData(resultData)
+        this._pantagruelData.next(formattedPantagruelData)
+
+        this.drawOnMap()
+        this.isDataLoading$.next(false)
+
+        // To handle cancel after edit
+        this._originalData = structuredClone(formattedPantagruelData)
+        // To handle if edited data cannot be resolved by the API
+        this._lastResultData = structuredClone(formattedPantagruelData)
+
+        this.showSnackbar(
+          'SUCCESS with API :'
+        )
+      },
+      error: (error) => {
+        this._handleError(error)
+      },
+    })
+  }
+
   /**
    * POST HTTP dcpf
    * Pass the edited data to the API url in parameter

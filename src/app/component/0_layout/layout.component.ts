@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
-import { PANTAGRUEL_DATA} from '../../core/core.const'
+import {PANTAGRUEL_DATA, URL_API_AC_OPF_COUNTRY, URL_API_DC_OPF_COUNTRY} from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
 import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
@@ -391,7 +391,8 @@ export class DialogCountry {
   public displayedColumns: string[] = ['name', 'pd']
   public countryList = []
 
-  constructor(public dialCogRef: MatDialogRef<DialogCountry>,
+  constructor(public dialogRef: MatDialogRef<DialogCountry>,
+              public mapService: MapService,
               @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
   ) {
     for (const country in COUNTRY.country) {
@@ -407,14 +408,22 @@ export class DialogCountry {
     }
   }
 
-  public sendCountry(countryList: any[]):void{
+  public sendCountry(current: string):void{
     let pantagruel = this._pantagruelData.getValue()
     pantagruel.country = {}
-    for (const c in countryList){
-      let country: Country = {pd: Number(countryList[c].pd)}
-      let countryName: string = countryList[c].name
+    for (const c in this.countryList){
+      // @ts-ignore
+      let country: Country = {pd: Number(this.countryList[c].pd)}
+      // @ts-ignore
+      let countryName: string = this.countryList[c].name
       pantagruel.country[countryName] = country
     }
     console.log(pantagruel.country)
+    let url = URL_API_DC_OPF_COUNTRY
+    if (current == "AC"){
+      url = URL_API_AC_OPF_COUNTRY
+    }
+    this.mapService.askDataDispatchCountry(pantagruel, url)
+    this.dialogRef.close()
   }
 }
