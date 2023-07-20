@@ -136,17 +136,23 @@ export class BranchService {
     // Add branch with same coords and same direction (from to)
     Object.keys(data.branch).forEach((br) => {
       if (
-        data.branch[br].fromBus.index == branch.fromBus.index &&
-        data.branch[br].toBus.index == branch.toBus.index &&
+        data.branch[br].fromBus.coord[0] == branch.fromBus.coord[0] &&
+        data.branch[br].fromBus.coord[1] == branch.fromBus.coord[1] &&
+        data.branch[br].toBus.coord[0] == branch.toBus.coord[0] &&
+        data.branch[br].toBus.coord[1] == branch.toBus.coord[1] &&
         data.branch[br].index !== branch.index
       ) {
+        console.log(data.branch[br].index)
         PopupBranchEl.branchesFT.push(data.branch[br])
       }
     })
 
     // Add branch with same coords and opposite direction (to from)
     Object.keys(data.branch).forEach((br) => {
-      if (data.branch[br].fromBus.index == branch.toBus.index && data.branch[br].toBus.index == branch.fromBus.index) {
+      if (data.branch[br].fromBus.coord[0] == branch.toBus.coord[0] &&
+        data.branch[br].fromBus.coord[1] == branch.toBus.coord[1] &&
+        data.branch[br].toBus.coord[0] == branch.fromBus.coord[0] &&
+        data.branch[br].toBus.coord[1] == branch.fromBus.coord[1]) {
         console.log(data.branch[br].index + ' is opposite of ' + branch.index)
         PopupBranchEl.branchesTF.push(data.branch[br])
       }
