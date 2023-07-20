@@ -130,8 +130,8 @@ export class MapService {
 
   /**
    * Get all available date of ENTSOE data set
-   * ToDo: check with date/time picker
    */
+  //ToDo: check with date/time picker
   private _getAvailableDate(): void {
     this.isDataLoading$.next(true)
 
@@ -252,7 +252,7 @@ export class MapService {
         this._lastResultData = structuredClone(formattedPantagruelData)
 
         this.showSnackbar(
-          'SUCCESS with API :'
+          'SUCCESS with API : EDITED country values'
         )
       },
       error: (error) => {

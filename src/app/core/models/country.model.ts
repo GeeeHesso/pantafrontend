@@ -1,5 +1,8 @@
 
-export class Country {
-  constructor(public pd: number){
-  }
+export interface  Country {
+    pd: number,
+    qd: number,
+  // Added properties
+    alpha: string,
+    countryName: string
 }

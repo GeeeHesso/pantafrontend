@@ -1,4 +1,4 @@
-import {AsyncPipe, DatePipe, NgIf, NgStyle} from '@angular/common'
+import {AsyncPipe, DatePipe, NgForOf, NgIf, NgStyle} from '@angular/common'
 import { Component, Inject, OnInit, ViewChild } from '@angular/core'
 import {FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
@@ -12,7 +12,7 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
-import {PANTAGRUEL_DATA, URL_API_AC_OPF_COUNTRY, URL_API_DC_OPF_COUNTRY} from '../../core/core.const'
+import { PANTAGRUEL_DATA, URL_API_AC_OPF_COUNTRY, URL_API_DC_OPF_COUNTRY } from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
 import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
@@ -21,16 +21,16 @@ import { ref as refDb, set, get, child} from "firebase/database";
 import { MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
-import {FirebaseService} from "../../core/services/firebase.service";
-import {SidenavOptionsComponent} from "../2-sidenav-options/sidenav-options.component";
-import {SidenavEditsComponent} from "../2-sidenav-edits/sidenav-edits.component";
-import {EditsService} from "../../core/services/edits.service";
+import { FirebaseService } from "../../core/services/firebase.service";
+import { SidenavOptionsComponent } from "../2-sidenav-options/sidenav-options.component";
+import { SidenavEditsComponent } from "../2-sidenav-edits/sidenav-edits.component";
+import { EditsService } from "../../core/services/edits.service";
 // @ts-ignore
 import domToImageMore from 'dom-to-image-more';
-import {MatRadioModule} from "@angular/material/radio";
-import {COUNTRY} from "../../../assets/data/country";
-import {MatTableModule} from "@angular/material/table";
-import {Country} from "../../core/models/country.model";
+import { MatRadioModule } from "@angular/material/radio";
+import { MatTableModule } from "@angular/material/table";
+import { Country } from "../../core/models/country.model";
+import { MatSortModule, Sort } from "@angular/material/sort";
 
 
 /**
@@ -226,7 +226,7 @@ export class LayoutComponent implements OnInit {
   }
 
   loadByCountry(): void {
-    this._dialog.open(DialogCountry);
+    this._dialog.open(DialogCountry)
   }
 
 }
@@ -381,49 +381,63 @@ export class DialogLink {
   styles: [
     '.mdc-dialog-content {padding: 0}',
     'table { width: 100%; }',
-    '.mdc-data-table__cell {text-align: center; justify-content: center; padding-top: 2px; padding-bottom: 2px}',
+    '.mdc-data-table__cell {padding-top: 2px; padding-bottom: 2px}',
+    'input{width: 60px}',
     '.mdc-data-table__header-row, .mdc-data-table__row  {height: auto;}',
   ],
   standalone: true,
-  imports: [MatDialogModule, MatTableModule, MatButtonModule, FormsModule],
+  imports: [MatDialogModule, MatTableModule, MatButtonModule, FormsModule, MatSortModule, NgForOf],
 })
 export class DialogCountry {
-  public displayedColumns: string[] = ['name', 'pd']
-  public countryList = []
+  public countryList: Country[] = []
 
   constructor(public dialogRef: MatDialogRef<DialogCountry>,
               public mapService: MapService,
               @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
   ) {
-    for (const country in COUNTRY.country) {
-      if (COUNTRY.country.hasOwnProperty(country)) {
-        const obj ={
-          name : country,
-          // @ts-ignore
-          pd : COUNTRY.country[country].pd
-        }
-        // @ts-ignore
-        this.countryList.push(obj);
-      }
-    }
+    this.countryList = structuredClone(this.mapService.dataService.COUNTRIES)
+    this.sortData({
+      "active": "alpha",
+      "direction": "asc"
+    })
+    dialogRef.afterClosed().subscribe(() => {
+      this.countryList = structuredClone(this.mapService.dataService.COUNTRIES)
+    });
   }
 
+  public sortData(sort: Sort) {
+  this.countryList.sort((a: Country, b: Country) =>{
+        const isAsc = sort.direction === 'asc';
+        switch (sort.active) {
+          case 'alpha': return this.compare(a.alpha, b.alpha, isAsc);
+          case 'name': return this.compare(a.countryName, b.countryName, isAsc);
+          case 'pd': return this.compare(a.pd, b.pd, isAsc);
+          case 'qd': return this.compare(a.qd, b.qd, isAsc);
+          default: return 0;
+        }
+    })
+  }
+
+  private compare(a: number | string, b: number | string, isAsc: boolean) {
+    return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
+  }
+
+
   public sendCountry(current: string):void{
-    let pantagruel = this._pantagruelData.getValue()
+    let pantagruel = structuredClone(this._pantagruelData.getValue())
     pantagruel.country = {}
     for (const c in this.countryList){
-      // @ts-ignore
-      let country: Country = {pd: Number(this.countryList[c].pd)}
-      // @ts-ignore
-      let countryName: string = this.countryList[c].name
-      pantagruel.country[countryName] = country
+      let country = {pd: Number(this.countryList[c].pd), qd: Number(this.countryList[c].qd)}
+      let alpha: string = this.countryList[c].alpha
+      pantagruel.country[alpha] = country
     }
-    console.log(pantagruel.country)
+
     let url = URL_API_DC_OPF_COUNTRY
     if (current == "AC"){
       url = URL_API_AC_OPF_COUNTRY
     }
     this.mapService.askDataDispatchCountry(pantagruel, url)
     this.dialogRef.close()
+    //this.countryList= []
   }
 }

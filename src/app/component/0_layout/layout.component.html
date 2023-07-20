@@ -1,5 +1,5 @@
 <mat-toolbar color="primary">
-  <span>PanTaGruEl frontend</span>
+  <span>PanTaGruEl App</span>
   <span class="spacer"></span>
   <span [hidden]="!this.mapService.scenarioMode">Scenario {{this.title}}</span>
   <div [hidden]="this.mapService.scenarioMode">
@@ -47,7 +47,7 @@
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
-  <span [hidden]="this.editsService.editMode || this.mapService.scenarioMode">
+  <div [hidden]="this.editsService.editMode || this.mapService.scenarioMode">
     <button
       mat-icon-button
       class="icon"
@@ -55,19 +55,19 @@
       (click)="changeDateTime()"
       title="Request load data by date and time"
     >
-      <mat-icon>send</mat-icon>
+      <mat-icon>schedule_send</mat-icon>
     </button>
-    or
-    <button
-      mat-icon-button
-      class="icon"
-      aria-label="Send"
-      (click)="loadByCountry()"
-      title="Change load data by country"
-    >
-      <mat-icon>view_list</mat-icon>
-    </button>
-  </span>
+  <button
+    mat-icon-button
+    class="icon"
+    aria-label="Send"
+    (click)="loadByCountry()"
+    title="Change load data by country"
+  >
+    <mat-icon>view_list</mat-icon>
+  </button>
+  </div>
+
 
   <span class="spacer"></span>
   <button
