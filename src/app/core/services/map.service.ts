@@ -196,7 +196,6 @@ export class MapService {
    * @param date after selection
    */
   public askDataDateTime(date: any): void {
-    this.isDataLoading$.next(true)
     this.showSnackbar('Requesting API (with date)...')
 
     const data = this._pantagruelData.getValue()
@@ -234,7 +233,6 @@ export class MapService {
   }
 
   public askDataDispatchCountry(data: Pantagruel, url: string): void {
-    this.isDataLoading$.next(true)
     this.showSnackbar('Requesting API (with country value)...')
 
     this._http.post<Pantagruel>(url, data).subscribe({

@@ -186,27 +186,29 @@ export class LayoutComponent implements OnInit {
    * Validate the new dateTime selected to charge new data
    */
   changeDateTime(): void {
-    this.mapService.isDataLoading$.next(true)
-    const dateTime = {
-      year: this._dateInput.getFullYear(),
-      month: this._dateInput.getMonth() + 1,
-      day: this._dateInput.getDate(),
-      hour: this.timeInput,
+    if (!this.mapService.isDataLoading$.getValue()){
+      this.mapService.isDataLoading$.next(true)
+      const dateTime = {
+        year: this._dateInput.getFullYear(),
+        month: this._dateInput.getMonth() + 1,
+        day: this._dateInput.getDate(),
+        hour: this.timeInput,
+      }
+
+      this.mapService.askDataDateTime(dateTime)
+
+      console.log(
+        'POST API data : ' +
+        dateTime.day +
+        '/' +
+        dateTime.month +
+        '/' +
+        dateTime.year +
+        ' ' +
+        dateTime.hour +
+        ':00',
+      )
     }
-
-    this.mapService.askDataDateTime(dateTime)
-
-    console.log(
-      'POST API data : ' +
-      dateTime.day +
-      '/' +
-      dateTime.month +
-      '/' +
-      dateTime.year +
-      ' ' +
-      dateTime.hour +
-      ':00',
-    )
   }
 
   leaveScenarioMode(): void {
@@ -378,13 +380,6 @@ export class DialogLink {
 @Component({
   selector: 'dialog-country',
   templateUrl: 'dialog-country.html',
-  styles: [
-    '.mdc-dialog-content {padding: 0}',
-    'table { width: 100%; }',
-    '.mdc-data-table__cell {padding-top: 2px; padding-bottom: 2px}',
-    'input{width: 60px}',
-    '.mdc-data-table__header-row, .mdc-data-table__row  {height: auto;}',
-  ],
   standalone: true,
   imports: [MatDialogModule, MatTableModule, MatButtonModule, FormsModule, MatSortModule, NgForOf],
 })
@@ -396,7 +391,7 @@ export class DialogCountry {
               @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
   ) {
     this.countryList = structuredClone(this.mapService.dataService.COUNTRIES)
-    this.sortData({
+    this.sortCountry({
       "active": "alpha",
       "direction": "asc"
     })
@@ -405,7 +400,7 @@ export class DialogCountry {
     });
   }
 
-  public sortData(sort: Sort) {
+  public sortCountry(sort: Sort) {
   this.countryList.sort((a: Country, b: Country) =>{
         const isAsc = sort.direction === 'asc';
         switch (sort.active) {
@@ -422,22 +417,24 @@ export class DialogCountry {
     return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
   }
 
-
   public sendCountry(current: string):void{
-    let pantagruel = structuredClone(this._pantagruelData.getValue())
-    pantagruel.country = {}
-    for (const c in this.countryList){
-      let country = {pd: Number(this.countryList[c].pd), qd: Number(this.countryList[c].qd)}
-      let alpha: string = this.countryList[c].alpha
-      pantagruel.country[alpha] = country
-    }
+    if (!this.mapService.isDataLoading$.getValue()){
+      this.mapService.isDataLoading$.next(true)
+      let pantagruel = structuredClone(this._pantagruelData.getValue())
+      pantagruel.country = {}
+      for (const c in this.countryList){
 
-    let url = URL_API_DC_OPF_COUNTRY
-    if (current == "AC"){
-      url = URL_API_AC_OPF_COUNTRY
+        let country = {pd: Number(this.countryList[c].pd), qd: Number(this.countryList[c].qd)}
+        let alpha: string = this.countryList[c].alpha
+        pantagruel.country[alpha] = country
+      }
+
+      let url = URL_API_DC_OPF_COUNTRY
+      if (current == "AC"){
+        url = URL_API_AC_OPF_COUNTRY
+      }
+      this.mapService.askDataDispatchCountry(pantagruel, url)
+      this.dialogRef.close()
     }
-    this.mapService.askDataDispatchCountry(pantagruel, url)
-    this.dialogRef.close()
-    //this.countryList= []
   }
 }
