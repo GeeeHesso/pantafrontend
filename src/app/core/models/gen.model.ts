@@ -16,12 +16,13 @@ export class Gen {
                public type: string,
                public pmin: number,
                public ncost: number,
-               // Addes properties
+               // Added properties
                public produceMW: number,
                public maxMW: number,
                public coord: number[],
                public categoryText: string,
-               public newProduceMW: number) {
+               public newProduceMW: number,
+               public originalProduceMW: number) {
 
   }
 }

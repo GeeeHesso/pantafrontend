@@ -4,7 +4,7 @@ import {AppComponent} from "../app.component";
 
 const ROUTES: Routes = [
   {path: '', component: AppComponent},
-  {path: 'scenarios/:name', component: AppComponent},
+  {path: 'scenario/:name', component: AppComponent},
   {path: '**', redirectTo: '/'},
 ];
 

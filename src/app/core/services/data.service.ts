@@ -5,6 +5,9 @@ import { Bus } from '../models/bus.model'
 import { Gen } from '../models/gen.model'
 import { Pantagruel } from '../models/pantagruel'
 import {PANTAGRUEL_DATA} from "../core.const";
+import {Load} from "../models/load.model";
+import {Country} from "../models/country.model";
+import {ALPHA_COUNTRY} from "../../../assets/data/ISO_3166-1_alpha-2";
 
 /**
  * Data Service is called by map Service
@@ -21,17 +24,25 @@ export class DataService {
   public GEN_MIN_MAX_PROD!: number // the lowest value of field max prod of gen
   public BRANCH_MIN_P_MW!: number
   public BRANCH_MAX_P_MW!: number
+  public TOTAL_PROD!: number
+  public TOTAL_CONS!: number
+  public BASE_MVA!: number
+  public COUNTRIES: Country[] = []
+  public editedTotalProd$: BehaviorSubject<number> = new BehaviorSubject(0)
+  public editedTotalCons$: BehaviorSubject<number> = new BehaviorSubject(0)
+  public editedProdMinusEditedCons$: BehaviorSubject<number> = new BehaviorSubject(0)
   public currentDateTime$: BehaviorSubject<Date> = new BehaviorSubject(new Date())
+  public editedBus$: BehaviorSubject<Bus[]> = new BehaviorSubject<Bus[]>([])
 
   constructor(
     @Inject(PANTAGRUEL_DATA) protected _pantagruelData: BehaviorSubject<Pantagruel>
   ) {}
 
   /**
-   * Calculate the constante of a Pantagruel data set
+   * Calculate the constant of a Pantagruel data set
    * @param data Pantagruel received file
    */
-  public setConstOfDataSet(data: Pantagruel) {
+  public setConstOfDataSet(data: Pantagruel): void {
     let dateTime = new Date(data.date.year, data.date.month - 1, data.date.day, data.date.hour)
     this.currentDateTime$.next(dateTime)
     this.BUS_MAX_POP = this._setBusMaxPopulation(data.bus)
@@ -40,6 +51,9 @@ export class DataService {
     this.GEN_MIN_MAX_PROD = this._setGenMinOfMaxProduction(data.gen)
     this.BRANCH_MAX_P_MW = this._setBranchMaxPf(data.branch)
     this.BRANCH_MIN_P_MW = this._setBranchMinPf(data.branch)
+    this.BASE_MVA = data.baseMVA
+    this._setCountries(data)
+    this.setTotalProdCons(data)
   }
 
 
@@ -48,7 +62,7 @@ export class DataService {
    * @param buses
    * @private
    */
-  private _setBusMaxPopulation(buses: { [key: string]: Bus }) {
+  private _setBusMaxPopulation(buses: { [key: string]: Bus }): number {
     let max: number = 0
     Object.keys(buses).forEach((b) => {
       if (max < buses[b].population) {
@@ -131,5 +145,94 @@ export class DataService {
       }
     })
     return Math.round(min)
+  }
+
+
+  private setTotalProdCons(data: Pantagruel): void {
+    this.TOTAL_PROD = this._getTotalProduction(data.gen)
+    this.TOTAL_CONS = this._getTotalConsumption(data.load)
+    this.editedTotalProd$.next(Math.round((this.TOTAL_PROD+ Number.EPSILON) * 100) / 100)
+    this.editedTotalCons$.next(Math.round((this.TOTAL_CONS+ Number.EPSILON) * 100) / 100)
+  }
+
+  public resetTotal(){
+    this.editedTotalProd$.next(this.TOTAL_PROD)
+    this.editedTotalCons$.next(this.TOTAL_CONS)
+  }
+
+  private _getTotalProduction(gens: { [key: string]: Gen }): number {
+    let total: number = 0
+    Object.keys(gens).forEach((b) => {
+      total = total + gens[b].pg
+    })
+    return total * this.BASE_MVA
+  }
+
+  private _getTotalConsumption(loads: { [key: string]: Load }): number {
+    let total: number = 0
+    Object.keys(loads).forEach((l) => {
+      total = total + loads[l].pd
+    })
+    return total * this.BASE_MVA
+  }
+
+  /**
+   * Return false if one element attached to the given bus has been edited
+   * @param indexBus
+   */
+  public isSameAsOriginal(indexBus: number): boolean{
+    const editedBus = this.editedBus$.getValue()
+    let isSameAsOriginal = true
+
+    // Get all branch (line, transformer) connect to the bus
+    const transformers: Branch[] = []
+    const data = this._pantagruelData.getValue()
+    Object.keys(data.branch).forEach((br) => {
+      if (indexBus == data.branch[br].f_bus || indexBus == data.branch[br].t_bus) {
+        transformers.push(data.branch[br])
+      }
+    })
+
+    editedBus.forEach((b)=>{
+      if (b.index == indexBus){
+        b.gens.forEach((g)=>{
+          if (g.originalProduceMW != g.newProduceMW){
+            isSameAsOriginal = false
+          }
+        })
+        b.loads.forEach((l)=>{
+          if (l.originalConsumeMW != l.newConsumeMW){
+            isSameAsOriginal = false
+          }
+        })
+        transformers.forEach((t)=>{
+          if (t.originalStatus != t.br_status){
+            isSameAsOriginal = false
+          }
+        })
+      }
+    })
+    return isSameAsOriginal
+  }
+
+  private _setCountries(data: Pantagruel) {
+    Object.keys(data.load).forEach((l) => {
+      Object.keys(data.bus).forEach((b)=>{
+        if (data.bus[b].index == data.load[l].load_bus){
+          let index = this.COUNTRIES.findIndex(x => x.alpha == data.bus[b].country)
+          if (index === -1){
+            // @ts-ignore
+            const countryName: string = ALPHA_COUNTRY[data.bus[b].country]
+            index = this.COUNTRIES.push({alpha: data.bus[b].country, countryName: countryName, pd: 0, qd: 0 }) -1
+          }
+          this.COUNTRIES[index].pd = this.COUNTRIES[index].pd + data.load[l].pd
+          this.COUNTRIES[index].qd = this.COUNTRIES[index].qd + data.load[l].qd
+          return
+        }
+      })
+    })
+    this.COUNTRIES.forEach((c) => {
+      c.pd = Math.round(c.pd * this.BASE_MVA/100)*100
+    })
   }
 }
