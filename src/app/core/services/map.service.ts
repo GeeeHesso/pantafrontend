@@ -83,7 +83,6 @@ export class MapService {
   public drawOnMap(option: MapOptions = this.selectedOptions): void {
     const PANTAGRUEL_DATA = this._pantagruelData.getValue()
 
-    //this.map.closePopup()
     this.clearMap()
     if (option.showBranch)
       this.branchService.drawBranch(
@@ -501,8 +500,15 @@ export class MapService {
               Number.EPSILON,
           ) * 100,
         ) / 100
-      pantagruelData.branch[br].fromBus = pantagruelData.bus[pantagruelData.branch[br].f_bus]
-      pantagruelData.branch[br].toBus = pantagruelData.bus[pantagruelData.branch[br].t_bus]
+
+      // Define the direction of the branch depends on the value of pf (negative go other way)
+      if (pantagruelData.branch[br].pf>=0){
+        pantagruelData.branch[br].fromBus = pantagruelData.bus[pantagruelData.branch[br].f_bus]
+        pantagruelData.branch[br].toBus = pantagruelData.bus[pantagruelData.branch[br].t_bus]
+      } else {
+        pantagruelData.branch[br].fromBus = pantagruelData.bus[pantagruelData.branch[br].t_bus]
+        pantagruelData.branch[br].toBus = pantagruelData.bus[pantagruelData.branch[br].f_bus]
+      }
     })
     this.dataService.setConstOfDataSet(pantagruelData)
 

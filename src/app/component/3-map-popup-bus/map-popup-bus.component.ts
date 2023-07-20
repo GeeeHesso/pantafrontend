@@ -38,6 +38,7 @@ import { EditsService } from "../../core/services/edits.service";
 })
 export class MapPopupBusComponent {
   constructor(public editsService: EditsService) {}
+  //ToDo: can be change with BusPoint model
   @Input() buses!: Bus[]
   @Input() transformers!: Branch[]
 }

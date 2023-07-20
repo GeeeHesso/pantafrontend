@@ -63,11 +63,11 @@ export class SidenavEditsComponent implements OnInit{
         const busPoint: BusPoint = {bus: b, lines: [], transfo: []}
         Object.keys(data.branch).forEach((br) => {
           if (data.branch[br].transformer) {
-            if (b.index == data.branch[br].f_bus || b.index == data.branch[br].t_bus) {
+            if (b.index == data.branch[br].fromBus.index || b.index == data.branch[br].toBus.index) {
               busPoint.transfo.push(data.branch[br])
             }
           } else {
-            if (b.index == data.branch[br].f_bus || b.index == data.branch[br].t_bus) {
+            if (b.index == data.branch[br].fromBus.index || b.index == data.branch[br].toBus.index) {
               busPoint.lines.push(data.branch[br])
             }
           }

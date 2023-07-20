@@ -73,10 +73,10 @@ export class EditsService {
       let fromAlreadyEdited = false
       let toAlreadyEdited = false
       editedBus.forEach((b) => {
-        if (b.index == branch.f_bus) {
+        if (b.index == branch.fromBus.index) {
           fromAlreadyEdited = true
         }
-        if (b.index == branch.t_bus) {
+        if (b.index == branch.toBus.index) {
           toAlreadyEdited = true
         }
       })
@@ -90,19 +90,19 @@ export class EditsService {
       }
 
     } else {
-      if (this.mapService.dataService.isSameAsOriginal(branch.t_bus)){
+      if (this.mapService.dataService.isSameAsOriginal(branch.toBus.index)){
         const editedBus = this.mapService.dataService.editedBus$.getValue()
         editedBus.forEach((b,i)=>{
-          if (b.index == branch.t_bus){
+          if (b.index == branch.toBus.index){
             editedBus.splice(i,1)
           }
         })
         this.mapService.dataService.editedBus$.next(editedBus)
       }
-      if (this.mapService.dataService.isSameAsOriginal(branch.f_bus)){
+      if (this.mapService.dataService.isSameAsOriginal(branch.fromBus.index)){
         const editedBus = this.mapService.dataService.editedBus$.getValue()
         editedBus.forEach((b,i)=>{
-          if (b.index == branch.f_bus){
+          if (b.index == branch.fromBus.index){
             editedBus.splice(i,1)
           }
         })

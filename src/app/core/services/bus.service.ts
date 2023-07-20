@@ -176,24 +176,38 @@ export class BusService {
     // Listen to the close event
     popupBusEl.addEventListener('closed', () => document.body.removeChild(popupBusEl))
 
-    //ToDo: can be change with BusPoint model
-    popupBusEl.buses = []
     popupBusEl.transformers = []
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].transformer) {
-        if (bus.index == data.branch[br].f_bus || bus.index == data.branch[br].t_bus) {
+        if (bus.index == data.branch[br].fromBus.index || bus.index == data.branch[br].toBus.index) {
           popupBusEl.transformers.push(data.branch[br])
         }
       }
     })
 
+    popupBusEl.buses = []
     popupBusEl.buses.push(bus)
-    // search bus at the same coord
+    // Search bus at the same coordinates
     Object.keys(data.bus).forEach((b) => {
       if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
         popupBusEl.buses.push(data.bus[b])
+        // Search transfomer at this new  bus
+        Object.keys(data.branch).forEach((tr) => {
+          // if it's a transformer
+          if (data.branch[tr].transformer) {
+            // if it is not already in list of transfomer
+            if(!popupBusEl.transformers.some(t => t.index == data.branch[tr].index)){
+              // if the bus index equal to from or to index bus of the transformer
+              if ((data.bus[b].index == data.branch[tr].fromBus.index || data.bus[b].index == data.branch[tr].toBus.index)) {
+                popupBusEl.transformers.push(data.branch[tr])
+              }
+            }
+          }
+        })
       }
     })
+
+
     document.body.appendChild(popupBusEl)
     return popupBusEl
   }

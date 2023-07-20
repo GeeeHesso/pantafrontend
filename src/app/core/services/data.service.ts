@@ -188,7 +188,7 @@ export class DataService {
     const transformers: Branch[] = []
     const data = this._pantagruelData.getValue()
     Object.keys(data.branch).forEach((br) => {
-      if (indexBus == data.branch[br].f_bus || indexBus == data.branch[br].t_bus) {
+      if (indexBus == data.branch[br].fromBus.index || indexBus == data.branch[br].toBus.index) {
         transformers.push(data.branch[br])
       }
     })

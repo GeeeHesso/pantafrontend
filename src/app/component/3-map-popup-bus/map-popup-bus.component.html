@@ -99,7 +99,7 @@
             >
             </mat-slide-toggle>
             <br />
-            {{ trans.f_bus }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}kV)
+            {{ trans.fromBus.index }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.toBus.index }} ({{ trans.toBus.base_kv }}kV)
             <br />
             Load injected: {{ trans.loadInjected }} %
             <br />
@@ -215,7 +215,7 @@
                 >
                 </mat-slide-toggle>
                 <br />
-                {{ trans.f_bus }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.t_bus }} ({{ trans.toBus.base_kv }}kV)
+                {{ trans.fromBus.index }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.toBus.index }} ({{ trans.toBus.base_kv }}kV)
                 <br />
                 Load injected: {{ trans.loadInjected }} %
                 <br />

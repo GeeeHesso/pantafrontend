@@ -136,8 +136,8 @@ export class BranchService {
     // Add branch with same coords and same direction (from to)
     Object.keys(data.branch).forEach((br) => {
       if (
-        data.branch[br].f_bus == branch.f_bus &&
-        data.branch[br].t_bus == branch.t_bus &&
+        data.branch[br].fromBus.index == branch.fromBus.index &&
+        data.branch[br].toBus.index == branch.toBus.index &&
         data.branch[br].index !== branch.index
       ) {
         PopupBranchEl.branchesFT.push(data.branch[br])
@@ -146,7 +146,7 @@ export class BranchService {
 
     // Add branch with same coords and opposite direction (to from)
     Object.keys(data.branch).forEach((br) => {
-      if (data.branch[br].f_bus == branch.t_bus && data.branch[br].t_bus == branch.f_bus) {
+      if (data.branch[br].fromBus.index == branch.toBus.index && data.branch[br].toBus.index == branch.fromBus.index) {
         console.log(data.branch[br].index + ' is opposite of ' + branch.index)
         PopupBranchEl.branchesTF.push(data.branch[br])
       }
