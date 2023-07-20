@@ -43,7 +43,7 @@ export class SidenavEditsComponent implements OnInit{
     const data = this._pantagruelData.getValue()
     this.editsService.mapService.dataService.editedTotalProd$.subscribe((val: number) => {
       this.editedTotalProd = val
-      const differenceRounded =  Math.abs(Math.round((val-this.editsService.mapService.dataService.editedTotalProd$.getValue())*100)/100)
+      const differenceRounded =  Math.abs(Math.round((val-this.editsService.mapService.dataService.editedTotalCons$.getValue())*100)/100)
       this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
 
     })
