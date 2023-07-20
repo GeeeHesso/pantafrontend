@@ -1,6 +1,5 @@
 <div id="edits">
   <mat-toolbar>
-    <mat-toolbar-row>
       <mat-card>
         <mat-card-header *ngIf="!this.editsService.editionMade">
           <mat-card-title>
@@ -51,7 +50,6 @@
         </mat-card-actions>
       </mat-card>
 
-    </mat-toolbar-row>
   </mat-toolbar>
 
   <mat-card class="editList" *ngIf="this.editsService.mapService.devMode">

@@ -47,26 +47,28 @@
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
-  <button
-    mat-icon-button
-    class="icon"
-    aria-label="Send"
-    [hidden]="this.editsService.editMode || this.mapService.scenarioMode"
-    (click)="changeDateTime()"
-    title="Request load data by date and time"
-  >
-    <mat-icon>send</mat-icon>
-  </button>
-  or
-  <button
-    mat-icon-button
-    class="icon"
-    aria-label="Send"
-    (click)="loadByCountry()"
-    title="Change load data by country"
-  >
-    <mat-icon>view_list</mat-icon>
-  </button>
+  <span [hidden]="this.editsService.editMode || this.mapService.scenarioMode">
+    <button
+      mat-icon-button
+      class="icon"
+      aria-label="Send"
+      (click)="changeDateTime()"
+      title="Request load data by date and time"
+    >
+      <mat-icon>send</mat-icon>
+    </button>
+    or
+    <button
+      mat-icon-button
+      class="icon"
+      aria-label="Send"
+      (click)="loadByCountry()"
+      title="Change load data by country"
+    >
+      <mat-icon>view_list</mat-icon>
+    </button>
+  </span>
+
   <span class="spacer"></span>
   <button
     [hidden]="!this.editsService.editMode"
