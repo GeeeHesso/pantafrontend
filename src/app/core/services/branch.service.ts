@@ -29,7 +29,6 @@ export class BranchService {
    */
   public drawBranch(map: L.Map, data: Pantagruel, showColor: boolean, showWidth: boolean, showArrow: boolean): void {
     const zoom = map.getZoom()
-    //const branches = L.layerGroup()
 
     // Draw all the branches
     Object.keys(data.branch).forEach((b) => {
@@ -48,7 +47,7 @@ export class BranchService {
         color: color,
       })
 
-
+      // Draw arrow if necessary
       if (zoom > 7 && showArrow){
        const arrowHead = L.polylineDecorator(branch, {
           patterns: [
@@ -56,7 +55,6 @@ export class BranchService {
                   {stroke: true, color: color}})}
           ]})
         arrowHead.bindPopup(() => this._createPopupWithTab(data, data.branch[b]))
-        //branches.addLayer(arrowHead)
         arrowHead.addTo(map)
       }
 
@@ -73,9 +71,9 @@ export class BranchService {
       this.branchMarker[data.branch[b].index] = branch.addTo(map)
     })
 
+    // Draw a dashed branches over the other if  load injected > 150
     if (showColor){
-      // Draw a dashed branches over the other if  load injected > 150
-      //  WARNING lat long reverse, so [1][0]
+      // WARNING lat long reverse, so [1][0]
       Object.keys(data.branch).forEach((b) => {
         if (data.branch[b].loadInjected > 100) {
           //Position: WARNING lat long reverse, so [1][0]
@@ -103,14 +101,10 @@ export class BranchService {
           })
 
           // Add branch to the layer
-          //branches.addLayer(dashedBranch)
           dashedBranch.addTo(map)
         }
       })
     }
-
-    // Add layer to the map
-    //map.addLayer(branches)
   }
 
   /**
@@ -142,7 +136,6 @@ export class BranchService {
         data.branch[br].toBus.coord[1] == branch.toBus.coord[1] &&
         data.branch[br].index !== branch.index
       ) {
-        console.log(data.branch[br].index)
         PopupBranchEl.branchesFT.push(data.branch[br])
       }
     })
@@ -153,7 +146,7 @@ export class BranchService {
         data.branch[br].fromBus.coord[1] == branch.toBus.coord[1] &&
         data.branch[br].toBus.coord[0] == branch.fromBus.coord[0] &&
         data.branch[br].toBus.coord[1] == branch.fromBus.coord[1]) {
-        console.log(data.branch[br].index + ' is opposite of ' + branch.index)
+        //console.log(data.branch[br].index + ' is opposite of ' + branch.index)
         PopupBranchEl.branchesTF.push(data.branch[br])
       }
     })

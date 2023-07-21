@@ -147,7 +147,11 @@ export class DataService {
     return Math.round(min)
   }
 
-
+  /**
+   * Set totals of production and consumption and copy to the edited value (to initialise)
+   * @param data
+   * @private
+   */
   private setTotalProdCons(data: Pantagruel): void {
     this.TOTAL_PROD = this._getTotalProduction(data.gen)
     this.TOTAL_CONS = this._getTotalConsumption(data.load)
@@ -155,11 +159,19 @@ export class DataService {
     this.editedTotalCons$.next(Math.round((this.TOTAL_CONS+ Number.EPSILON) * 100) / 100)
   }
 
-  public resetTotal(){
+  /**
+   * Reset edited total of production and consumption
+   */
+  public resetTotalEditedProdCons(){
     this.editedTotalProd$.next(this.TOTAL_PROD)
     this.editedTotalCons$.next(this.TOTAL_CONS)
   }
 
+  /**
+   * Calculate the sum of all production of gens
+   * @param gens
+   * @private
+   */
   private _getTotalProduction(gens: { [key: string]: Gen }): number {
     let total: number = 0
     Object.keys(gens).forEach((b) => {
@@ -168,6 +180,11 @@ export class DataService {
     return total * this.BASE_MVA
   }
 
+  /**
+   * Calculate the sum of all consumption of loads
+   * @param loads
+   * @private
+   */
   private _getTotalConsumption(loads: { [key: string]: Load }): number {
     let total: number = 0
     Object.keys(loads).forEach((l) => {
@@ -215,6 +232,11 @@ export class DataService {
     return isSameAsOriginal
   }
 
+  /**
+   * Calculate sum of production by country
+   * @param data
+   * @private
+   */
   private _setCountries(data: Pantagruel) {
     this.COUNTRIES = []
     Object.keys(data.load).forEach((l) => {

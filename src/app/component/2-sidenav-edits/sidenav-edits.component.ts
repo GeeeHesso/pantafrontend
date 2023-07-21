@@ -40,20 +40,23 @@ export class SidenavEditsComponent implements OnInit{
 
 
   ngOnInit() {
-    const data = this._pantagruelData.getValue()
+    // Each time the edited total production change, the difference is recalculated
     this.editsService.mapService.dataService.editedTotalProd$.subscribe((val: number) => {
       this.editedTotalProd = val
       const differenceRounded =  Math.abs(Math.round((val-this.editsService.mapService.dataService.editedTotalCons$.getValue())*100)/100)
       this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
 
     })
+    // Each time the edited total consumption change, the difference is recalculated
     this.editsService.mapService.dataService.editedTotalCons$.subscribe((val: number) => {
       this.editedTotalCons = val
       const differenceRounded =  Math.abs(Math.round((this.editsService.mapService.dataService.editedTotalProd$.getValue()-val)*100)/100)
       this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
     })
 
-    // Add all transformer at a bus coord at each modification of editedBus
+    // Add all lines at a bus coord at each modification of editedBus
+    // Shown in html only if value is not the same as original
+    const data = this._pantagruelData.getValue()
     this.editsService.mapService.dataService.editedBus$.subscribe((val: Bus[]) => {
       if (val.length==0){
         this.editsService.editionMade = false
@@ -77,33 +80,61 @@ export class SidenavEditsComponent implements OnInit{
     })
   }
 
-  public sendButton(): void {
+  /**
+   * Handle "Calculate" button with parameter of radio button (AC/DC, optimal/normal power flow)
+   */
+  public handleButtonCalculateGrid(): void {
     const request = this.flow+"/"+this.current+"_"+this.flow
     this.editsService.mapService.askData(request)
     this.editsService.mapService.map.closePopup()
   }
 
+  /**
+   * Handle click on title of the title (of the card)
+   * or on a bus element in edits list
+   * It's simulated the click on the bus concerned (open popup, center)
+   * @param bus
+   */
   public goToBus(bus: Bus): void{
     const marker = this.editsService.mapService.busService.busMarkers[bus.index]
     marker.fireEvent('click');
   }
 
+  /**
+   * Handle click on a line in edits list
+   * It's simulated the click on the line concerned (open popup, center)
+   * @param line
+   */
   public goToLine(line: Branch): void{
     const marker = this.editsService.mapService.branchService.branchMarker[line.index]
     marker.fireEvent('click');
   }
 
-  public cancelEditLoad(load: Load, bus: Bus): void{
+  /**
+   * Handle the cancellation of a load modification
+   * @param load
+   * @param bus
+   */
+  public handleButtonCancelEditLoad(load: Load, bus: Bus): void{
     load.newConsumeMW = load.originalConsumeMW
     this.editsService.saveLoad(load, bus)
   }
 
-  public cancelEditGen(gen: Gen, bus: Bus): void{
+  /**
+   * Handle the cancellation of a gen modification
+   * @param gen
+   * @param bus
+   */
+  public handleButtonCancelEditGen(gen: Gen, bus: Bus): void{
     gen.newProduceMW = gen.originalProduceMW
     this.editsService.saveGen(gen, bus)
   }
 
-  public cancelEditTrans(tran: Branch): void{
-    this.editsService.toggleBranch(tran, tran.originalStatus == 1)
+  /**
+   * Handle the cancellation of a branch (line, transformer) modification
+   * @param branch
+   */
+  public handleButtonCancelEditBranch(branch: Branch): void{
+    this.editsService.toggleBranch(branch, branch.originalStatus == 1)
   }
 }

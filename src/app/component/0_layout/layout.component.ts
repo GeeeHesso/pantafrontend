@@ -25,12 +25,12 @@ import { FirebaseService } from "../../core/services/firebase.service";
 import { SidenavOptionsComponent } from "../2-sidenav-options/sidenav-options.component";
 import { SidenavEditsComponent } from "../2-sidenav-edits/sidenav-edits.component";
 import { EditsService } from "../../core/services/edits.service";
-// @ts-ignore
-import domToImageMore from 'dom-to-image-more';
 import { MatRadioModule } from "@angular/material/radio";
 import { MatTableModule } from "@angular/material/table";
 import { Country } from "../../core/models/country.model";
 import { MatSortModule, Sort } from "@angular/material/sort";
+// @ts-ignore
+import domToImageMore from 'dom-to-image-more';
 
 
 /**
@@ -94,6 +94,7 @@ export class LayoutComponent implements OnInit {
           this.mapService.devMode = true
         }
 
+        // In case of normal app (not scenario url)
         if (!routerData.url.includes("?scenario=")) {
           this.mapService.initMap()
           this.mapService.getData()
@@ -148,30 +149,6 @@ export class LayoutComponent implements OnInit {
     })
   }
 
-  isOpened(sidenav: string): boolean  {
-    return this.editsService.sidenavOpened == sidenav
-  }
-
-  toggleOptionsSidenav(): void {
-    if (this.editsService.sidenavOpened == 'options') {
-      this.editsService.sidenavOpened = 'none'
-      this.sidenav.close()
-    } else {
-      this.editsService.sidenavOpened = 'options'
-      this.sidenav.open()
-    }
-  }
-
-  toggleEditsSidenav(): void {
-    if (this.editsService.sidenavOpened == 'edits') {
-      this.editsService.sidenavOpened = 'none'
-      this.sidenav.close()
-    } else {
-      this.editsService.sidenavOpened = 'edits'
-      this.sidenav.open()
-    }
-  }
-
   /**
    * Update date value each time the hour input is edited
    * @param event
@@ -185,7 +162,7 @@ export class LayoutComponent implements OnInit {
   /**
    * Validate the new dateTime selected to charge new data
    */
-  changeDateTime(): void {
+  handleButtonSendDateTime(): void {
     if (!this.mapService.isDataLoading$.getValue()){
       this.mapService.isDataLoading$.next(true)
       const dateTime = {
@@ -211,24 +188,67 @@ export class LayoutComponent implements OnInit {
     }
   }
 
-  leaveScenarioMode(): void {
+  /**
+   * Handle button to provide consumption by country
+   */
+  public handleButtonConsumptionByCountry(): void {
+    this._dialog.open(DialogCountry)
+  }
+
+  /**
+   * Handle button that leave the scenario mode by reload the main page
+   */
+  public handleButtonCancelScenarioMode(): void {
     this._router.navigate(['']).then(() => window.location.reload())
   }
 
-  public exportImage() : void {
+  /**
+   * Handle click on edits buttons
+   */
+  public handleButtonEdits(): void {
+    // If side panel already open with the edits --> close the edits panel
+    if (this.editsService.sidenavOpened == 'edits') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
+      // If side panel closed or open with options --> open the edits panel
+    } else {
+      this.editsService.sidenavOpened = 'edits'
+      this.sidenav.open()
+    }
+  }
+
+  /**
+   * Handle button to export image button
+   */
+  public handleButtonExportImage() : void {
     this._dialog.open(DialogImage, {
       data: {fileType: 'JPG'},
     });
   }
 
-  share(): void {
+  /**
+   * Handle button to create a shareable link
+   */
+  public handleButtonShareScenario(): void {
     this._dialog.open(DialogLink, {
       data: {fileName: this._jsonFileName},
     });
   }
 
-  loadByCountry(): void {
-    this._dialog.open(DialogCountry)
+  /**
+   * Handle click on options buttons
+   */
+  public handleButtonOptions(): void {
+    // If side panel already open with the option --> close the option panel
+    if (this.editsService.sidenavOpened == 'options') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
+
+      // If side panel closed or open with edits --> open the option panel
+    } else {
+      this.editsService.sidenavOpened = 'options'
+      this.sidenav.open()
+    }
   }
 
 }
@@ -256,7 +276,7 @@ export class DialogImage {
 
   public async createImage(): Promise<void> {
     this.isImageLoading$.next(true)
-    // without timeout, loadind element not working
+    // without timeout, loading spinner not working
     await new Promise(f => setTimeout(f, 100));
 
 

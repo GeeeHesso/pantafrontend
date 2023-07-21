@@ -32,7 +32,7 @@ export class EditsService {
     this.mapService.resetData()
     const editsSidenav: HTMLElement = document.getElementById('btnEditsSidenav') as HTMLElement
     this.mapService.dataService.editedBus$.next([])
-    this.mapService.dataService.resetTotal()
+    this.mapService.dataService.resetTotalEditedProdCons()
 
     editsSidenav.click()
   }
@@ -120,13 +120,8 @@ export class EditsService {
       this.editionMade = true
 
       // Balance between production and consumption
-      console.log(gen.produceMW +" --> "+ gen.newProduceMW)
       const difference = gen.produceMW - gen.newProduceMW
-      console.log(gen.produceMW +" - " + gen.newProduceMW + " = "+ difference)
-      console.log("rounded difference: "+ Math.round(difference*100)/100)
       const newTotal = this.mapService.dataService.editedTotalProd$.getValue() - Math.round(difference*100)/100
-      console.log( this.mapService.dataService.editedTotalProd$.getValue() +" - " +  Math.round(difference*100)/100 + "= "+newTotal)
-      console.log("rounded new total prod: "+ Math.round(newTotal*100)/100)
       this.mapService.dataService.editedTotalProd$.next(Math.round(newTotal*100)/100)
 
       // Edit the displayed value
@@ -180,15 +175,9 @@ export class EditsService {
       this.editionMade = true
 
       // Balance between production and consumption
-      console.log(load.consumeMW +" --> "+ load.newConsumeMW)
       const difference = (load.consumeMW - load.newConsumeMW)
-      console.log(load.consumeMW +" - " + load.newConsumeMW + " = "+ difference)
-      console.log("rounded difference: "+ Math.round(difference*100)/100)
       const newTotal = this.mapService.dataService.editedTotalCons$.getValue() - Math.round(difference*100)/100
-      console.log( this.mapService.dataService.editedTotalCons$.getValue() +" - " +  Math.round(difference*100)/100 + "= "+newTotal)
-      console.log("rounded new total cons: "+ Math.round(newTotal*100)/100)
       this.mapService.dataService.editedTotalCons$.next(Math.round(newTotal*100)/100)
-      console.log("------------------------------")
 
       // Edit the displayed value
       const data = this._pantagruelData.getValue()

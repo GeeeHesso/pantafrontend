@@ -1,11 +1,14 @@
 <div id="edits">
+  <!-- Fixed bar at fixed at the top-->
   <mat-toolbar>
       <mat-card>
+
         <mat-card-header *ngIf="!this.editsService.editionMade">
           <mat-card-title>
             No change
           </mat-card-title>
         </mat-card-header>
+
         <mat-card-header *ngIf="editedTotalCons !== editedTotalProd">
           <mat-card-title>
             <mat-icon>warning</mat-icon>
@@ -18,6 +21,8 @@
               Production is higher than consumption from {{this.editsService.mapService.dataService.editedProdMinusEditedCons$.getValue()}}MW</b>
           </mat-card-subtitle>
         </mat-card-header>
+
+        <!-- Options and button to calculate the grid with edits-->
         <mat-card-content>
           <!--label id="radio-group-current">Current</label-->
           <mat-radio-group   aria-labelledby="radio-group-current"
@@ -42,16 +47,16 @@
                   mat-raised-button
                   color="primary"
                   aria-label="Send"
-                  (click)="sendButton()"
+                  (click)="handleButtonCalculateGrid()"
           >
             <mat-icon>send</mat-icon>
             Calculate
           </button>
         </mat-card-actions>
       </mat-card>
-
   </mat-toolbar>
 
+  <!-- Total consumption and production shown only in dev mode -->
   <mat-card class="editList" *ngIf="this.editsService.mapService.devMode">
     <mat-card-header>
       <mat-card-title>
@@ -69,6 +74,7 @@
     </mat-card-content>
   </mat-card>
 
+  <!-- All edited data -->
   <span *ngFor="let busPoint of this.editedBusPoint">
     <mat-card class="editList" >
       <mat-card-header (click)="goToBus(busPoint.bus)">
@@ -85,7 +91,7 @@
               <b>{{ busPoint.bus.base_kv }} kV</b>
               (load {{ load.index }})
               <button  class="mat-icon-button" aria-label="Cancel"
-                       (click)="cancelEditLoad(load, busPoint.bus)">
+                       (click)="handleButtonCancelEditLoad(load, busPoint.bus)">
                     <i class="material-icons">cancel</i>
               </button>
               <br>
@@ -99,7 +105,7 @@
               <mat-icon>check_box_outline_blank</mat-icon>
               <b>{{gen.categoryText}} - {{ gen.type }}</b> (gen {{gen.index}})
                             <button  class="mat-icon-button" aria-label="Cancel"
-                                     (click)="cancelEditGen(gen, busPoint.bus)">
+                                     (click)="handleButtonCancelEditGen(gen, busPoint.bus)">
                     <i class="material-icons">cancel</i>
               </button>
               <br>
@@ -129,7 +135,7 @@
                   <rect x="5.5" y="20" width="2" height="5" style="fill: #000000"></rect>
                 </svg>
                 <b>{{ trans.fromBus.index }} ({{ trans.fromBus.base_kv }}kV) → {{ trans.toBus.index }} ({{ trans.toBus.base_kv }}kV)</b>
-                <button  class="mat-icon-button" aria-label="Cancel" (click)="cancelEditTrans(trans)">
+                <button  class="mat-icon-button" aria-label="Cancel" (click)="handleButtonCancelEditBranch(trans)">
                     <i class="material-icons">cancel</i>
                 </button>
               <br>
@@ -144,7 +150,7 @@
                 <line stroke="#000" stroke-width="3px" y1="4" x1="4"  y2="20" x2="20"/>
               </svg>
               <b>{{ line.fromBus.index }} ({{ line.fromBus.base_kv }}kV) → {{ line.toBus.index }} ({{ line.toBus.base_kv }}kV)</b>
-              <button  class="mat-icon-button" aria-label="Cancel" (click)="cancelEditTrans(line)">
+              <button  class="mat-icon-button" aria-label="Cancel" (click)="handleButtonCancelEditBranch(line)">
                 <i class="material-icons">cancel</i>
               </button>
               <br>
@@ -153,70 +159,6 @@
           </span>
         </span>
       </mat-card-content>
-      <!--mat-card-actions align="end">
-        <button mat-button>Delete</button>
-      </mat-card-actions-->
     </mat-card>
   </span>
-
-  <!--mat-card class="editList">
-    <mat-card-header>
-      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
-      <mat-card-title>Bentwisch (DE)</mat-card-title>
-      <mat-card-subtitle>Load 2292</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>Load change from 0 to 100 MW</p>
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <button mat-button>Delete</button>
-    </mat-card-actions>
-  </mat-card>
-
-  <mat-card class="editList">
-    <mat-card-header>
-      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
-      <mat-card-title>Bentwisch (DE)</mat-card-title>
-      <mat-card-subtitle>Load 2292</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>Load change from 0 to 100 MW</p>
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <button mat-button>Delete</button>
-    </mat-card-actions>
-  </mat-card>
-
-  <mat-card class="editList">
-    <mat-card-header>
-      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
-      <mat-card-title>Bentwisch (DE)</mat-card-title>
-      <mat-card-subtitle>Load 2292</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>Load change from 0 to 100 MW</p>
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <button mat-button>Delete</button>
-    </mat-card-actions>
-  </mat-card>
-
-  <mat-card class="editList">
-    <mat-card-header>
-      <div mat-card-avatar><mat-icon>blur_circular</mat-icon></div>
-      <mat-card-title>Bentwisch (DE)</mat-card-title>
-      <mat-card-subtitle>Load 2292</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content>
-      <p>Load change from 0 to 100 MW</p>
-    </mat-card-content>
-    <mat-card-actions align="end">
-      <button mat-button>Delete</button>
-    </mat-card-actions>
-  </mat-card-->
-
-  <!--div id="editsMessage">
-    <p *ngIf="editsService.editionMade">You made some change</p>
-  </div-->
-
 </div>
