@@ -4,11 +4,11 @@ import { Pantagruel } from './models/pantagruel'
 import {MapOptions} from "./models/options.model";
 import {LatLng} from "leaflet";
 
-export const URL_LOCAL_NETWORK = '/assets/data/pantagruelDate.json'
+export const URL_LOCAL_GRID = '/assets/data/pantagruelDate.json'
 
 export const URL_API_BASE = 'https://pantagruelapi.p645.hevs.ch/'
-//const PANTAGRUEL_API = 'http://127.0.0.1:8080/'
-export const URL_API_DEFAULT_NETWORK = URL_API_BASE + 'networks/pantagruel'
+//export const URL_API_BASE = 'http://127.0.0.1:8080/'
+export const URL_API_DEFAULT_GRID = URL_API_BASE + 'networks/pantagruel'
 export const URL_API_AVAILABLE_DATES = URL_API_BASE + 'entsoe/available_dates'
 export const URL_API_DC_PF = URL_API_BASE + 'pf/dc_pf'
 export const URL_API_AC_PF = URL_API_BASE + 'pf/ac_pf'

@@ -7,9 +7,9 @@ import {
   DEFAULT_OPTIONS, URL_API_BASE,
   URL_API_AVAILABLE_DATES,
   URL_API_DC_OPF_ENTSOE,
-  URL_API_DEFAULT_NETWORK,
+  URL_API_DEFAULT_GRID,
   PANTAGRUEL_DATA,
-  URL_LOCAL_NETWORK,
+  URL_LOCAL_GRID,
 } from '../core.const'
 import { MapOptions } from '../models/options.model'
 import { Pantagruel } from '../models/pantagruel'
@@ -33,7 +33,7 @@ export class MapService {
   public userOptions!: MapOptions
   public selectedOptions: MapOptions = DEFAULT_OPTIONS
 
-  private _entsoeAvailableDate!: [Date]
+  public entsoeAvailableDate!: [String]
   private _originalData!: Pantagruel
   private _lastResultData!: Pantagruel
   constructor(
@@ -43,7 +43,8 @@ export class MapService {
     private _snackBar: MatSnackBar,
     private _http: HttpClient,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-  ) {}
+  ) {
+  }
 
   /**
    * Initialise preferred option from local storage
@@ -75,6 +76,8 @@ export class MapService {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     })
     tiles.addTo(this.map)
+
+    this._getAvailableDate()
   }
 
   /**
@@ -130,16 +133,13 @@ export class MapService {
   /**
    * Get all available date of ENTSOE data set
    */
-  //ToDo: check with date/time picker
-  private _getAvailableDate(): void {
-    this.isDataLoading$.next(true)
-
+  private _getAvailableDate(): any {
     this._http.get<any>(URL_API_AVAILABLE_DATES).subscribe({
       next: (data) => {
-        this._entsoeAvailableDate = data
+        this.entsoeAvailableDate = data
       },
       error: (error) => {
-        console.warn('There was an error when requestion available date.', error)
+        console.warn('There was an error when request available date.', error)
       },
     })
   }
@@ -151,7 +151,7 @@ export class MapService {
    * of by default ask the API for default data
    * @param url where retrieve json file
    */
-  public getData(url: string = URL_API_DEFAULT_NETWORK): void {
+  public getData(url: string = URL_API_DEFAULT_GRID): void {
     this.isDataLoading$.next(true)
 
     this._http.get<Pantagruel>(url).subscribe({
@@ -166,7 +166,7 @@ export class MapService {
         if (this.scenarioMode){
           //If URL does not correspond to a file in Firebase, it redirects to /
           // and ask again getData
-          if (this.scenarioMode && url === URL_API_DEFAULT_NETWORK){
+          if (this.scenarioMode && url === URL_API_DEFAULT_GRID){
             this.showSnackbar("This scenario doesn't exist")
             this.scenarioMode = false
           } else {
@@ -338,7 +338,7 @@ export class MapService {
             ' :  the API could not be accessed. The LOCAL data are displayed',
         )
 
-        this._http.get<Pantagruel>(URL_LOCAL_NETWORK).subscribe((data) => {
+        this._http.get<Pantagruel>(URL_LOCAL_GRID).subscribe((data) => {
           const formattedPantagruelData = this._getFormattedPantagruelData(data)
           this._pantagruelData.next(formattedPantagruelData)
 

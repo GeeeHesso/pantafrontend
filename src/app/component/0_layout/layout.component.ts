@@ -165,26 +165,40 @@ export class LayoutComponent implements OnInit {
   handleButtonSendDateTime(): void {
     if (!this.mapService.isDataLoading$.getValue()){
       this.mapService.isDataLoading$.next(true)
+      const year = this._dateInput.getFullYear()
+      const month = this._dateInput.getMonth()
+      const day = this._dateInput.getDate()
+      const hour = this.timeInput
+
       const dateTime = {
-        year: this._dateInput.getFullYear(),
-        month: this._dateInput.getMonth() + 1,
-        day: this._dateInput.getDate(),
-        hour: this.timeInput,
+        year: year,
+        month: month + 1,
+        day: day,
+        hour: hour,
       }
 
-      this.mapService.askDataDateTime(dateTime)
+      const ISOString = new Date(year, month, day, hour).toISOString()
+      const stringToCompare = ISOString.toString().replace("000Z","0")
 
-      console.log(
-        'POST API data : ' +
-        dateTime.day +
-        '/' +
-        dateTime.month +
-        '/' +
-        dateTime.year +
-        ' ' +
-        dateTime.hour +
-        ':00',
-      )
+      if(this.mapService.entsoeAvailableDate==undefined || !this.mapService.entsoeAvailableDate.includes(stringToCompare)){
+        this.mapService.askDataDateTime(dateTime)
+
+        console.log(
+          'POST API data : ' +
+          dateTime.day +
+          '/' +
+          dateTime.month +
+          '/' +
+          dateTime.year +
+          ' ' +
+          dateTime.hour +
+          ':00',
+        )
+      } else {
+        console.warn("Date not in the available ENTSO-E data.")
+        this.mapService.showSnackbar("Date not in the available ENTSO-E data.")
+        this.mapService.isDataLoading$.next(false)
+      }
     }
   }
 
