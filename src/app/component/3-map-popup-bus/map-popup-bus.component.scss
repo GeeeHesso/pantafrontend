@@ -3,14 +3,16 @@
     width: 30px
   }
 
-  mat-card, mat-card-content, mat-card-header {
+  mat-card {
     padding: 0;
     box-shadow: none !important;
+    overflow: auto;
+    max-height: 300px;
+    min-width: 280px;
   }
 
-  mat-tab-group {
-    max-height: 300px;
-    width: 280px;
+  mat-card-content, mat-card-header {
+  padding: 0;
   }
 
   mat-card-title {

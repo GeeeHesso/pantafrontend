@@ -230,7 +230,7 @@
     </mat-card>
   </mat-tab>
     <span *ngFor="let bus of buses">
-    <mat-tab label="{{ bus.base_kv }}kV">
+    <mat-tab label="B-{{ bus.index }}">
       <b>BUS {{ bus.index }}</b
       ><br />
       name: {{ bus.name }}<br />
@@ -264,8 +264,8 @@
       </div>
     </mat-tab>
   </span>
-  <mat-tab label="Transfo" *ngIf="transformers.length>0">
-    <div *ngFor="let trans of transformers">
+  <span *ngFor="let trans of transformers">
+      <mat-tab label="T-{{trans.index}}" >
       <b>BRANCH {{ trans.index }}</b
       ><br />
       br_r: {{ trans.br_r }}<br />
@@ -281,7 +281,7 @@
       qt: {{ trans.qt }}<br />
       tap: {{ trans.tap }}<br />
       pf: {{ trans.pf }}
-    </div>
   </mat-tab>
+  </span>
 </mat-tab-group>
 
