@@ -1,10 +1,20 @@
 <mat-toolbar color="primary">
-  <span>PanTaGruEl frontend</span>
+  <span>PanTaGruEl App</span>
   <span class="spacer"></span>
-  <span [hidden]="!this.mapService.scenarioMode">Scenario {{this.title}}</span>
-  <div [hidden]="this.mapService.scenarioMode">
+
+  <!-- In scenario mode -->
+  <span [hidden]="!this.mapService.scenarioMode">
+    Scenario {{this.title}}
+  </span>
+  <button mat-icon-button [hidden]="!this.mapService.scenarioMode" class="icon" aria-label="Cancel" title="Close this scenario"
+           (click)="this.handleButtonCancelScenarioMode()">
+    <mat-icon>cancel</mat-icon>
+  </button>
+
+  <!-- In normal mode -->
+  <div [hidden]="this.mapService.scenarioMode || this.editsService.editMode">
     <mat-form-field subscriptSizing="dynamic">
-      <input [readonly]="this.editsService.editMode"
+      <input
         id="date"
         matInput
         [min]="minDate"
@@ -15,10 +25,10 @@
         (dateChange)="dateChange($event)"
       />
       <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-      <mat-datepicker [disabled]="this.editsService.editMode" #picker></mat-datepicker>
+      <mat-datepicker #picker></mat-datepicker>
     </mat-form-field>
     <mat-form-field subscriptSizing="dynamic">
-      <mat-select [disabled]="this.editsService.editMode" [(value)]="timeInput">
+      <mat-select [(value)]="timeInput">
         <mat-option [value]="0">00:00</mat-option>
         <mat-option [value]="1">01:00</mat-option>
         <mat-option [value]="2">02:00</mat-option>
@@ -47,15 +57,29 @@
       <mat-icon class="grey-icon" matSuffix>access_time</mat-icon>
     </mat-form-field>
   </div>
+  <div [hidden]="this.editsService.editMode || this.mapService.scenarioMode">
+    <button
+      mat-icon-button
+      class="icon"
+      aria-label="Send"
+      (click)="handleButtonSendDateTime()"
+      title="Request consumption data by date and time"
+    >
+      <mat-icon>schedule_send</mat-icon>
+    </button>
   <button
     mat-icon-button
     class="icon"
     aria-label="Send"
-    [hidden]="this.editsService.editMode || this.mapService.scenarioMode"
-    (click)="changeDateTime()"
+    (click)="handleButtonConsumptionByCountry()"
+    title="Change consumption data by country"
   >
-    <mat-icon>send</mat-icon>
+    <mat-icon>view_list</mat-icon>
   </button>
+  </div>
+
+
+  <!-- In edits mode -->
   <span class="spacer"></span>
   <button
     [hidden]="!this.editsService.editMode"
@@ -63,32 +87,33 @@
     mat-icon-button
     class="icon"
     aria-label="Edit"
-    (click)="toggleEditsSidenav()"
+    (click)="handleButtonEdits()"
   >
     <mat-icon>edit_location</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Download" title="Download image"
-          (click)="exportImage()">
-    <mat-icon>download</mat-icon>
-  </button>
+
+  <!-- In normal and edits mode -->
   <button mat-icon-button class="icon" aria-label="Share" title="Create a shareable link"
-          [hidden]="this.mapService.scenarioMode" (click)="share()">
+          [hidden]="this.mapService.scenarioMode" (click)="handleButtonShareScenario()">
     <mat-icon>share</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Cancel" title="Close this scenario"
-          [hidden]="!this.mapService.scenarioMode" (click)="this.leaveScenarioMode()">
-    <mat-icon>cancel</mat-icon>
+
+  <!-- In all mode -->
+  <button mat-icon-button class="icon" aria-label="Download" title="Download image"
+          (click)="handleButtonExportImage()">
+    <mat-icon>download</mat-icon>
   </button>
-  <button mat-icon-button class="icon" aria-label="Settings" title="Toggle settings pane"
-          (click)="toggleOptionsSidenav()">
+  <button mat-icon-button class="icon" aria-label="Settings" title="Display settings"
+          (click)="handleButtonOptions()">
     <mat-icon>settings</mat-icon>
   </button>
 </mat-toolbar>
 
-<mat-sidenav-container class="container" autosize>
+<mat-sidenav-container>
+
   <mat-sidenav #sidenav class="sidenav" mode="side" position="end">
-    <app-sidenav-options *ngIf="isOpened('options')"></app-sidenav-options>
-    <app-sidenav-edits *ngIf="isOpened('edits') || isOpened('editionmade')"></app-sidenav-edits>
+    <app-sidenav-options *ngIf="this.editsService.sidenavOpened == 'options'"></app-sidenav-options>
+    <app-sidenav-edits *ngIf="this.editsService.sidenavOpened == 'edits' || this.editsService.sidenavOpened == 'editionmade'"></app-sidenav-edits>
   </mat-sidenav>
 
   <mat-sidenav-content>
@@ -98,4 +123,5 @@
     </div>
     <app-map></app-map>
   </mat-sidenav-content>
+
 </mat-sidenav-container>

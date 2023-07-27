@@ -1,6 +1,6 @@
-import {AsyncPipe, DatePipe, NgIf, NgStyle} from '@angular/common'
+import {AsyncPipe, DatePipe, NgForOf, NgIf, NgStyle} from '@angular/common'
 import { Component, Inject, OnInit, ViewChild } from '@angular/core'
-import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms'
+import {FormControl, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms'
 import { MatButtonModule } from '@angular/material/button'
 import { MatNativeDateModule } from '@angular/material/core'
 import { MatDatepickerInputEvent, MatDatepickerModule } from '@angular/material/datepicker'
@@ -12,23 +12,26 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
-import { PANTAGRUEL_DATA} from '../../core/core.const'
+import { PANTAGRUEL_DATA, URL_API_AC_OPF_COUNTRY, URL_API_DC_OPF_COUNTRY } from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
-import { DataService } from '../../core/services/data.service'
 import { MapService } from '../../core/services/map.service'
 import { MapComponent } from '../1_map/map.component'
-import { getDownloadURL, ref as refStorage, uploadString } from "firebase/storage"
+import { getDownloadURL, ref as refStorage, uploadString} from "firebase/storage"
 import { ref as refDb, set, get, child} from "firebase/database";
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
+import { MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 import { ResolveEnd, Router} from "@angular/router";
 import { Clipboard } from '@angular/cdk/clipboard';
-import {FirebaseService} from "../../core/services/firebase.service";
-import {SidenavOptionsComponent} from "../2-sidenav-options/sidenav-options.component";
-import {SidenavEditsComponent} from "../2-sidenav-edits/sidenav-edits.component";
-import {EditsService} from "../../core/services/edits.service";
-import domToImage from 'dom-to-image';
-import { saveAs } from 'file-saver';
-import {MatRadioModule} from "@angular/material/radio";
+import { FirebaseService } from "../../core/services/firebase.service";
+import { SidenavOptionsComponent } from "../2-sidenav-options/sidenav-options.component";
+import { SidenavEditsComponent } from "../2-sidenav-edits/sidenav-edits.component";
+import { EditsService } from "../../core/services/edits.service";
+import { MatRadioModule } from "@angular/material/radio";
+import { MatTableModule } from "@angular/material/table";
+import { Country } from "../../core/models/country.model";
+import { MatSortModule, Sort } from "@angular/material/sort";
+// @ts-ignore
+import domToImageMore from 'dom-to-image-more';
+
 
 /**
  * Main layout contains toolbar
@@ -74,7 +77,7 @@ export class LayoutComponent implements OnInit {
     public editsService: EditsService,
     public firebaseService: FirebaseService,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    private _dataService: DataService,
+    @Inject(Window) private _window: Window,
     private _dialog: MatDialog,
     private _router: Router,
   ) {
@@ -85,41 +88,50 @@ export class LayoutComponent implements OnInit {
       if (routerData instanceof ResolveEnd) {
 
         this.mapService.initOptionsFromLS()
-        if (routerData.url === "/") {
+
+        if (this._window.location.origin.includes("dev")
+          || this._window.location.origin.includes("localhost")) {
+          this.mapService.devMode = true
+        }
+
+        // In case of normal app (not scenario url)
+        if (!routerData.url.includes("?scenario=")) {
           this.mapService.initMap()
           this.mapService.getData()
 
         } else { // In case of scenario url
           this._jsonFileName = routerData.url.substring(11)
-          let fileName = routerData.url.slice(11, -5)
+          const fileName = routerData.url.slice(11, -5)
           this.title = routerData.url.slice(30, -5).replace(/-/g, ' ')
-          const FILE_REF = "scenarios/"+this._jsonFileName
-          const DATA_REF = refStorage(this.firebaseService.firebaseStorage, FILE_REF);
+          const fileRef = "scenarios/"+this._jsonFileName
+          const dataRef = refStorage(this.firebaseService.firebaseStorage, fileRef);
           this.mapService.scenarioMode = true
 
-          getDownloadURL(DATA_REF)
+          getDownloadURL(dataRef)
             .then((FirebaseUrl) => {
               this.mapService.getData(FirebaseUrl)
 
-              // Define options with saved one
-              const PATH = "ScenarioOptions/"+fileName
-              get(child(refDb(this.firebaseService.firebaseRealtimeDB), PATH)).then((snapshot) => {
+              // Define options with the options of saved scenario
+              const path = "ScenarioOptions/"+fileName
+              get(child(refDb(this.firebaseService.firebaseRealtimeDB), path)).then((snapshot) => {
                 if (snapshot.exists()) {
                   this.mapService.selectedOptions = snapshot.val()
                   this.mapService.initMap()
                 } else {
-                  this.mapService.initMap()
-                  console.log("Options of this scenarios not available");
+                  throw new Error("DataSnapshot doesn't exist")
                 }
               }).catch((error) => {
                 this.mapService.initMap()
-                console.error(error);
-                console.log("Options of this scenarios not available");
+                console.warn("Options of this scenarios not available. Detailed error above")
+                console.error(error)
               });
             })
             .catch((error) => {
-              //ToDo: display error message
-              this._router.navigate(['']).then(()=>this.mapService.getData())
+              console.error(error)
+              this._router.navigate(['']).then(()=> {
+                this.mapService.initMap()
+                this.mapService.getData()
+              })
             });
         }
       }
@@ -130,44 +142,18 @@ export class LayoutComponent implements OnInit {
     /**
      * Date and time input field change with the value given by the json file
      */
-    this._dataService.currentDateTime$.subscribe((date: Date) => {
+    this.mapService.dataService.currentDateTime$.subscribe((date: Date) => {
       this.defaultDate = new FormControl(date)
-      let hour = date.getHours()
       this._dateInput = date
-      this.timeInput = hour
+      this.timeInput = date.getHours()
     })
-  }
-
-  isOpened(sidenav: string) {
-    return this.editsService.sidenavOpened == sidenav
-  }
-
-  toggleOptionsSidenav() {
-    if (this.editsService.sidenavOpened == 'options') {
-      this.editsService.sidenavOpened = 'none'
-      this.sidenav.close()
-    } else {
-      this.editsService.sidenavOpened = 'options'
-      this.sidenav.open()
-    }
-  }
-
-  toggleEditsSidenav() {
-    if (this.editsService.sidenavOpened == 'edits') {
-      this.editsService.sidenavOpened = 'none'
-      this.sidenav.close()
-    } else {
-      this.editsService.sidenavOpened = 'edits'
-      this.sidenav.open()
-    }
   }
 
   /**
    * Update date value each time the hour input is edited
    * @param event
    */
-  dateChange(event: MatDatepickerInputEvent<Date>) {
-    console.log('The date has been changed')
+  dateChange(event: MatDatepickerInputEvent<Date>): void {
     if (event.value) {
       this._dateInput = event.value
     }
@@ -176,49 +162,109 @@ export class LayoutComponent implements OnInit {
   /**
    * Validate the new dateTime selected to charge new data
    */
-  changeDateTime() {
-    this.mapService.isDataLoading$.next(true)
-    const YEAR = this._dateInput.getFullYear()
-    const MONTH = this._dateInput.getMonth() + 1
-    const DAY = this._dateInput.getDate()
-    const HOUR: number = this.timeInput
-    const DATE_TIME = {
-      year: YEAR,
-      month: MONTH,
-      day: DAY,
-      hour: HOUR,
+  handleButtonSendDateTime(): void {
+    if (!this.mapService.isDataLoading$.getValue()){
+      this.mapService.isDataLoading$.next(true)
+      const year = this._dateInput.getFullYear()
+      const month = this._dateInput.getMonth()
+      const day = this._dateInput.getDate()
+      const hour = this.timeInput
+
+      const dateTime = {
+        year: year,
+        month: month + 1,
+        day: day,
+        hour: hour,
+      }
+
+      const ISOString = new Date(year, month, day, hour).toISOString()
+      const stringToCompare = ISOString.toString().replace("000Z","0")
+
+      if(this.mapService.entsoeAvailableDate==undefined || !this.mapService.entsoeAvailableDate.includes(stringToCompare)){
+        this.mapService.askDataDateTime(dateTime)
+
+        console.log(
+          'POST API data : ' +
+          dateTime.day +
+          '/' +
+          dateTime.month +
+          '/' +
+          dateTime.year +
+          ' ' +
+          dateTime.hour +
+          ':00',
+        )
+      } else {
+        console.warn("Date not in the available ENTSO-E data.")
+        this.mapService.showSnackbar("Date not in the available ENTSO-E data.")
+        this.mapService.isDataLoading$.next(false)
+      }
     }
-
-    this.mapService.askDataDateTime(DATE_TIME)
-
-    console.log(
-      'POST API data : ' +
-      DATE_TIME.day +
-      '/' +
-      DATE_TIME.month +
-      '/' +
-      DATE_TIME.year +
-      ' ' +
-      DATE_TIME.hour +
-      ':00',
-    )
   }
 
-  leaveScenarioMode(){
+  /**
+   * Handle button to provide consumption by country
+   */
+  public handleButtonConsumptionByCountry(): void {
+    this._dialog.open(DialogCountry)
+  }
+
+  /**
+   * Handle button that leave the scenario mode by reload the main page
+   */
+  public handleButtonCancelScenarioMode(): void {
     this._router.navigate(['']).then(() => window.location.reload())
   }
 
-  public async exportImage() {
+  /**
+   * Handle click on edits buttons
+   */
+  public handleButtonEdits(): void {
+    // If side panel already open with the edits --> close the edits panel
+    if (this.editsService.sidenavOpened == 'edits') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
+      // If side panel closed or open with options --> open the edits panel
+    } else {
+      this.editsService.sidenavOpened = 'edits'
+      this.sidenav.open()
+    }
+  }
+
+  /**
+   * Handle button to export image button
+   */
+  public handleButtonExportImage() : void {
     this._dialog.open(DialogImage, {
       data: {fileType: 'JPG'},
     });
   }
 
-  share(){
+  /**
+   * Handle button to create a shareable link
+   */
+  public handleButtonShareScenario(): void {
     this._dialog.open(DialogLink, {
       data: {fileName: this._jsonFileName},
     });
   }
+
+  /**
+   * Handle click on options buttons
+   */
+  public handleButtonOptions(): void {
+    // If side panel already open with the option --> close the option panel
+    if (this.editsService.sidenavOpened == 'options') {
+      this.editsService.sidenavOpened = 'none'
+      this.sidenav.close()
+
+      // If side panel closed or open with edits --> open the option panel
+    } else {
+      this.editsService.sidenavOpened = 'options'
+      this.sidenav.open()
+    }
+  }
+
 }
 
 @Component({
@@ -230,18 +276,21 @@ export class LayoutComponent implements OnInit {
 })
 export class DialogImage {
   public isImageLoading$: BehaviorSubject<boolean> = new BehaviorSubject(false)
+  public fileType: string
 
   constructor(
-    public dialogRef: MatDialogRef<DialogImage>,
-    @Inject(MAT_DIALOG_DATA) public data: DialogData,
-  ) {}
+    public dialogRef: MatDialogRef<DialogImage>
+  ) {
+    this.fileType = "JPG"
+  }
 
   public onCancelClick(): void {
     this.dialogRef.close();
   }
 
-  public async createImage() {
+  public async createImage(): Promise<void> {
     this.isImageLoading$.next(true)
+    // without timeout, loading spinner not working
     await new Promise(f => setTimeout(f, 100));
 
 
@@ -252,24 +301,33 @@ export class DialogImage {
     const width = mapforSize.clientWidth;
     const height = mapforSize.clientHeight;
 
-    if (this.data.fileType == "SVG") {
-      domToImage.toSvg(map, {width, height})
-        .then((dataUrl) => {
-          saveAs(dataUrl, 'map.svg')
+    if (this.fileType == "SVG") {
+      domToImageMore.toSvg(map, {width, height})
+        .then((dataUrl: string) => {
+          var link = document.createElement('a');
+          link.download = 'map.svg';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
-    } else if (this.data.fileType == "PNG") {
-      domToImage.toPng(map, {width, height})
-        .then((dataUrl) => {
-          saveAs(dataUrl, 'map.png');
+    } else if (this.fileType == "PNG") {
+      domToImageMore.toPng(map, {width, height})
+        .then((dataUrl: string) => {
+          var link = document.createElement('a');
+          link.download = 'map.png';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
     } else {
-      domToImage.toJpeg(map, {width, height})
-        .then((dataUrl) => {
-          saveAs(dataUrl, 'map.jpg');
+      domToImageMore.toJpeg(map, {width, height})
+        .then((dataUrl: string) => {
+          var link = document.createElement('a');
+          link.download = 'map.jpg';
+          link.href = dataUrl;
+          link.click();
           this.isImageLoading$.next(false)
           this.dialogRef.close()
         });
@@ -277,25 +335,21 @@ export class DialogImage {
   }
 }
 
-export interface DialogData {
-  fileName: string;
-  fileType: string;
-}
 
 @Component({
   selector: 'dialog-link',
   templateUrl: 'dialog-link.html',
   standalone: true,
-  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf],
+  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf, ReactiveFormsModule],
 })
 export class DialogLink {
   private _jsonFileName!: string
+  public fileName = new FormControl('', [Validators.required])
   public link: string = ""
 
   constructor(
     public dialogRef: MatDialogRef<DialogLink>,
     @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
-    @Inject(MAT_DIALOG_DATA) public data: DialogData,
     @Inject(Window) private _window: Window,
     private _clipboard: Clipboard,
     private _datePipe: DatePipe,
@@ -307,43 +361,114 @@ export class DialogLink {
     this.dialogRef.close();
   }
 
-  public createLink():void {
-    if (this.data.fileName !== ""){
-      const NOW_DATE = new Date()
-      const NOW_STR = this._datePipe.transform(NOW_DATE, "yyyy-MM-dd-hh-mm-ss")
-      let fileName = this.data.fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
-      fileName = NOW_STR+fileName
-      this._jsonFileName = fileName+".json"
+  getErrorMessage() {
+    /*if (this.fileName.hasError('firebase')) {
+      return 'Error during sending data. Try again later.';
+    }*/
 
-      //Option to Firebase
-      let optionsToSaved = this.mapService.selectedOptions
-      optionsToSaved.center = this.mapService.map.getCenter()
-      optionsToSaved.zoom = this.mapService.map.getZoom()
-      set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + fileName), optionsToSaved )
-        .then(r => console.log("Options send to firebase"));
-      //ToDo handle error with firebase realtime database
+    return this.fileName.hasError('required') ? 'You must enter a name' : '';
+  }
+
+  public createLink(): void {
+    if (this.fileName.value !== "" && this.fileName.value !== null && this.fileName.value !== undefined){
+      const fileName = this.fileName.value
+      const nowDate = new Date()
+      const nowStr = this._datePipe.transform(nowDate, "yyyy-MM-dd-hh-mm-ss")
+      const inputWithoutSpecialChar = fileName.replace(/ /g, "-").replace(/[^a-zA-Z0-9-]/g, "")
+      const nameWithDateTime = nowStr+inputWithoutSpecialChar
+      this._jsonFileName = nameWithDateTime+".json"
 
       //Json to Firebase
-      let dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName);
-      const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue());
+      const dataRef = refStorage(this.firebaseService.firebaseStorage, "scenarios/"+this._jsonFileName)
+      const PantagruelSTR = JSON.stringify(this._pantagruelData.getValue())
 
-      uploadString(dataRef, PantagruelSTR).then((snapshot) => {
-        //ToDo handle error with firebase storage
-        this.link = this._window.location.hostname
-        if (this.link  === 'localhost'){
-          this.link  = 'http://localhost:4200/?scenario='+this._jsonFileName
-        } else{
-          this.link  = 'https://'+this.link +"/?scenario="+this._jsonFileName
-        }
-      });
+        uploadString(dataRef, PantagruelSTR).then(() => {
+          console.log("Data send to Firebase")
+          this.link  = this._window.location.origin+this._window.location.pathname +"?scenario="+this._jsonFileName
+
+          //Option to Firebase
+          const optionsToSaved = this.mapService.selectedOptions
+          optionsToSaved.center = this.mapService.map.getCenter()
+          optionsToSaved.zoom = this.mapService.map.getZoom()
+          set(refDb(this.firebaseService.firebaseRealtimeDB, 'ScenarioOptions/' + nameWithDateTime), optionsToSaved )
+            .then(() => {
+              console.log("Options send to Firebase")
+            })
+        }).catch((error) => {
+          //Options not send to firebase
+          console.error(error)
+          // ToDo: delete scenarios in storage ?
+        })
+
     }else {
-      //ToDo required information
-      console.log("empty filename")
+      this.fileName.setErrors([Validators.required])
     }
   }
 
   public copyToClipboard(): void{
-    this._clipboard.copy(this.link )
+    this._clipboard.copy(this.link)
     this.mapService.showSnackbar("Link copied to clipboard!")
+  }
+}
+
+@Component({
+  selector: 'dialog-country',
+  templateUrl: 'dialog-country.html',
+  standalone: true,
+  imports: [MatDialogModule, MatTableModule, MatButtonModule, FormsModule, MatSortModule, NgForOf],
+})
+export class DialogCountry {
+  public countryList: Country[] = []
+
+  constructor(public dialogRef: MatDialogRef<DialogCountry>,
+              public mapService: MapService,
+              @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
+  ) {
+    this.countryList = structuredClone(this.mapService.dataService.COUNTRIES)
+    this.sortCountry({
+      "active": "alpha",
+      "direction": "asc"
+    })
+    dialogRef.afterClosed().subscribe(() => {
+      this.countryList = structuredClone(this.mapService.dataService.COUNTRIES)
+    });
+  }
+
+  public sortCountry(sort: Sort) {
+  this.countryList.sort((a: Country, b: Country) =>{
+        const isAsc = sort.direction === 'asc';
+        switch (sort.active) {
+          case 'alpha': return this.compare(a.alpha, b.alpha, isAsc);
+          case 'name': return this.compare(a.countryName, b.countryName, isAsc);
+          case 'pd': return this.compare(a.pd, b.pd, isAsc);
+          case 'qd': return this.compare(a.qd, b.qd, isAsc);
+          default: return 0;
+        }
+    })
+  }
+
+  private compare(a: number | string, b: number | string, isAsc: boolean) {
+    return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
+  }
+
+  public sendCountry(current: string):void{
+    if (!this.mapService.isDataLoading$.getValue()){
+      this.mapService.isDataLoading$.next(true)
+      let pantagruel = structuredClone(this._pantagruelData.getValue())
+      pantagruel.country = {}
+      for (const c in this.countryList){
+
+        let country = {pd: Number(this.countryList[c].pd), qd: Number(this.countryList[c].qd)}
+        let alpha: string = this.countryList[c].alpha
+        pantagruel.country[alpha] = country
+      }
+
+      let url = URL_API_DC_OPF_COUNTRY
+      if (current == "AC"){
+        url = URL_API_AC_OPF_COUNTRY
+      }
+      this.mapService.askDataDispatchCountry(pantagruel, url)
+      this.dialogRef.close()
+    }
   }
 }

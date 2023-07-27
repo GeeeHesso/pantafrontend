@@ -10,9 +10,9 @@ export class Branch {
               public g_to: number,
               public g_fr: number,
               public b_fr: number,
-              public f_bus: number,
+              public f_bus: number, // use the fromBus.index to work with direction
               public br_status: number,
-              public t_bus: number,
+              public t_bus: number, // use the toBus.index to work with direction
               public b_to: number,
               public index: number,
               public qf: number,
@@ -27,10 +27,11 @@ export class Branch {
               public oldLoadInjected : number,
               public totalPowerMW : number,
               public oldTotalPowerMW : number,
+              public originalStatus: number,
               public thermalRatingMW : number,
               public losses : number,
-              public fromBus : Bus,
-              public toBus : Bus
+              public fromBus : Bus, // !!! correspond to t_bus if pf negative
+              public toBus : Bus // !!! correspond to f_bus if pf negative
               ) {
 
   }

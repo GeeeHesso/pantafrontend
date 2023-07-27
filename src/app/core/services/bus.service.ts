@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { NgElement, WithProperties } from '@angular/elements'
 import * as L from 'leaflet'
-import { LatLngExpression } from 'leaflet'
+import {CircleMarker, LatLngExpression} from 'leaflet'
 import { MapPopupBusComponent } from '../../component/3-map-popup-bus/map-popup-bus.component'
 import {
   DEFAULT_COLOR_BUS,
@@ -24,6 +24,8 @@ import { DataService } from './data.service'
 export class BusService {
   private _sizeGen = DEFAULT_SIZE_GEN
   private _colorGen = DEFAULT_COLOR_GEN
+  private _zoomFactor = 0.6 // Factor multiplying zoom value for relative size of gen and load
+  public busMarkers : CircleMarker[] = []
 
   constructor(private _dataService: DataService) {}
 
@@ -32,39 +34,35 @@ export class BusService {
    * @param map
    * @param data Pantagruel reprocessed data
    */
-  public drawBus(map: L.Map, data: Pantagruel) {
+  public drawBus(map: L.Map, data: Pantagruel): void {
     Object.keys(data.bus).forEach((b) => {
-      //Position WARNING lat long reverse
+      //Position: WARNING lat long reverse, so [1][0]
       const latLng: LatLngExpression = [data.bus[b].coord[1], data.bus[b].coord[0]]
+
+      // Color
+      const color = data.bus[b].status == 1 ? DEFAULT_COLOR_BUS : INACTIVE_COLOR
+
+      // Define icon
       const busIcon = L.circleMarker(latLng, {
         radius: 2,
-        pane: 'markerPane', // explicit position
+        pane: 'markerPane', // explicit position,
+        fillColor: color,
+        fillOpacity: 0.5,
+        // invisible stroke to easily click on it
+        color: INACTIVE_COLOR,
+        opacity: 0,
+        weight: 15,
       })
-
-      // Colors
-      if (data.bus[b].status == 0) {
-        console.warn('Inactive bus: ' + data.bus[b].index)
-        busIcon.setStyle({
-          fillColor: INACTIVE_COLOR,
-          color: INACTIVE_COLOR,
-          fillOpacity: 1,
-          opacity: 1,
-        })
-      } else
-        busIcon.setStyle({
-          fillColor: DEFAULT_COLOR_BUS,
-          color: '#ffffff',
-          fillOpacity: 1,
-          // invisible stoke to easily click on it
-          opacity: 0,
-          weight: 15,
-        })
-
+      // Link popup to the icon
       busIcon.bindPopup(() => this._createPopupWithTab(data, data.bus[b]))
+
+      // Center element when clicked
       busIcon.addEventListener('click', function () {
         map.panTo(latLng)
       })
-      busIcon.addTo(map)
+
+      // Add icon to the map
+      this.busMarkers[data.bus[b].index] = busIcon.addTo(map)
     })
   }
 
@@ -74,15 +72,15 @@ export class BusService {
    * @param data Pantagruel reprocessed data
    * @param showSize boolean to define a proportional size or not (population)
    */
-  public drawLoad(map: L.Map, data: Pantagruel, showSize: boolean) {
+  public drawLoad(map: L.Map, data: Pantagruel, showSize: boolean): void {
     const zoom = map.getZoom()
     Object.keys(data.load).forEach((l) => {
       //Position
       const latlon: LatLngExpression = [data.load[l].coord[0], data.load[l].coord[1]]
       const loadIcon = L.circleMarker(latlon, {
         radius: showSize
-          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP) + zoom/2
-          : DEFAULT_SIZE_LOAD + zoom,
+          ? this._getSizeProportionalMax(data.load[l].pop, this._dataService.BUS_MAX_POP)/2 + zoom*this._zoomFactor
+          : DEFAULT_SIZE_LOAD + zoom*this._zoomFactor,
         pane: 'shadowPane',
       })
 
@@ -122,9 +120,9 @@ export class BusService {
     Object.keys(data.gen).forEach((g) => {
       if (showSize) {
         this._sizeGen =
-          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom/1.2
+          this._getSizeProportionalMax(data.gen[g].maxMW, this._dataService.GEN_MAX_MAX_PROD) + zoom*this._zoomFactor
       } else {
-        this._sizeGen = DEFAULT_SIZE_GEN + zoom/1.2
+        this._sizeGen = DEFAULT_SIZE_GEN + zoom*this._zoomFactor
       }
 
       // Color and type of icon (with cross inactive, full >94, half 6<X<94, empty <6)
@@ -134,17 +132,17 @@ export class BusService {
         this._colorGen = DEFAULT_COLOR_GEN
       }
 
-      let svgHtml: string = this._fullSquare(data.gen[g])
+      let svgHtml: string = this._constructFullSquareSVG(data.gen[g])
       if (showIcon) {
         if (data.gen[g].gen_status == 0) {
           console.warn('Inactive gen: ' + data.gen[g].index)
-          svgHtml = this._crossSquare(data.gen[g])
+          svgHtml = this._constructCrossSquareSVG(data.gen[g])
         } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 > 94) {
-          svgHtml = this._fullSquare(data.gen[g])
+          svgHtml = this._constructFullSquareSVG(data.gen[g])
         } else if ((data.gen[g].pg / data.gen[g].pmax) * 100 < 6) {
-          svgHtml = this._strokeSquare(data.gen[g])
+          svgHtml = this._constructStrokeSquareSVG(data.gen[g])
         } else {
-          svgHtml = this._halfStrokeSquare(data.gen[g])
+          svgHtml = this._constructHalfStrokeSquareSVG(data.gen[g])
         }
       }
 
@@ -156,7 +154,7 @@ export class BusService {
         iconAnchor: [this._sizeGen / 2, this._sizeGen / 2],
         popupAnchor: [0, 0],
       })
-      let genIcon = L.marker(data.gen[g].coord, {
+      const genIcon = L.marker(data.gen[g].coord, {
         icon: svgIcon,
         pane: 'shadowPane', // important to force bus go over svg (to bind popup)
       })
@@ -171,31 +169,45 @@ export class BusService {
    * @param bus
    * @private
    */
-  private _createPopupWithTab(data: any, bus: Bus) {
+  private _createPopupWithTab(data: any, bus: Bus): NgElement {
     const popupBusEl: NgElement & WithProperties<MapPopupBusComponent> = document.createElement(
       'popup-bus-element',
     ) as any
     // Listen to the close event
     popupBusEl.addEventListener('closed', () => document.body.removeChild(popupBusEl))
 
-    popupBusEl.buses = []
     popupBusEl.transformers = []
-
     Object.keys(data.branch).forEach((br) => {
       if (data.branch[br].transformer) {
-        if (bus.index == data.branch[br].f_bus || bus.index == data.branch[br].t_bus) {
+        if (bus.index == data.branch[br].fromBus.index || bus.index == data.branch[br].toBus.index) {
           popupBusEl.transformers.push(data.branch[br])
         }
       }
     })
 
+    popupBusEl.buses = []
     popupBusEl.buses.push(bus)
-    // search bus at the same coord
+    // Search bus at the same coordinates
     Object.keys(data.bus).forEach((b) => {
       if (data.bus[b].coord.toString() == bus.coord.toString() && data.bus[b].index != bus.index) {
         popupBusEl.buses.push(data.bus[b])
+        // Search transfomer at this new  bus
+        Object.keys(data.branch).forEach((tr) => {
+          // if it's a transformer
+          if (data.branch[tr].transformer) {
+            // if it is not already in list of transfomer
+            if(!popupBusEl.transformers.some(t => t.index == data.branch[tr].index)){
+              // if the bus index equal to from or to index bus of the transformer
+              if ((data.bus[b].index == data.branch[tr].fromBus.index || data.bus[b].index == data.branch[tr].toBus.index)) {
+                popupBusEl.transformers.push(data.branch[tr])
+              }
+            }
+          }
+        })
       }
     })
+
+
     document.body.appendChild(popupBusEl)
     return popupBusEl
   }
@@ -207,12 +219,18 @@ export class BusService {
    * @private
    */
   private _getSizeProportionalMax(val: number, maxValue: number): number {
-    let radius = (val / maxValue) * 10 // increase difference
-    if (radius < 0.01) {
+    let size = (val / maxValue) * 100
+    if (size < 2) {
+      //console.log("<1: "+ size)
       // set a min
-      radius = 0.01
+      size = 2
+    } else if (size > 10) {
+      //console.log(">10: "+ size)
+      size = 10
+    } else {
+      //console.log(size)
     }
-    return radius + 3 // increase global size
+    return size
   }
 
   /**
@@ -220,7 +238,7 @@ export class BusService {
    * @param gen
    * @private
    */
-  private _getColorOfGen(gen: Gen) {
+  private _getColorOfGen(gen: Gen): string {
     let color = '#000000'
     if (gen.category == 'C') color = '#ac4022'
     else if (gen.category == 'F') color = '#afafaf'
@@ -239,7 +257,7 @@ export class BusService {
    * @param gen
    * @private
    */
-  private _fullSquare(gen: Gen) {
+  private _constructFullSquareSVG(gen: Gen): string {
     return (
       `<svg width="` +
       this._sizeGen +
@@ -262,7 +280,7 @@ export class BusService {
    * @param gen
    * @private
    */
-  private _crossSquare(gen: Gen) {
+  private _constructCrossSquareSVG(gen: Gen): string {
     return (
       `<svg width="` +
       this._sizeGen +
@@ -307,7 +325,7 @@ export class BusService {
    * @param gen
    * @private
    */
-  private _halfStrokeSquare(gen: Gen) {
+  private _constructHalfStrokeSquareSVG(gen: Gen): string {
     return (
       `<svg width="` +
       this._sizeGen +
@@ -343,7 +361,7 @@ export class BusService {
    * @param gen
    * @private
    */
-  private _strokeSquare(gen: Gen) {
+  private _constructStrokeSquareSVG(gen: Gen): string {
     return (
       `<svg width="` +
       this._sizeGen +

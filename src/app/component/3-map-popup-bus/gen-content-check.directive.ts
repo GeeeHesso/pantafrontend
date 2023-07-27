@@ -1,6 +1,7 @@
 import { Directive, Input } from '@angular/core'
 import { Gen } from '../../core/models/gen.model'
 import { ContentCheckBase } from './content-check.base.directive'
+import {Bus} from "../../core/models/bus.model";
 
 /**
  * Check produceMW value of a gen according to its maximum,
@@ -13,41 +14,20 @@ import { ContentCheckBase } from './content-check.base.directive'
 })
 export class GenContentCheckDirective extends ContentCheckBase {
   private _gen!: Gen
+  @Input('bus') bus!: Bus
   @Input('gen') set gen(value: Gen) {
     this._gen = value
     this._maxValue = value.maxMW
   }
 
-  protected override _checkValue(value: number) {
+  protected override _checkValue(value: number): void {
     if (this._gen != undefined) {
       this._gen.newProduceMW = value
       if (this._gen.newProduceMW > this._maxValue) {
         this._elRef.nativeElement.innerText = this._maxValue
       }
-      this._saveValue()
+      this._editsService.saveGen(this._gen, this.bus)
     }
   }
 
-  private _saveValue() {
-    if (this._gen.newProduceMW > this._maxValue) {
-      this._gen.newProduceMW = this._maxValue
-    }
-    if (this._gen.newProduceMW !== this._gen.produceMW) {
-      this._editsService.editionMade = true
-
-      const PANTAGRUEL_DATA = this._pantagruelData.getValue()
-
-      Object.keys(PANTAGRUEL_DATA.gen).forEach((g) => {
-        if (this._gen.index == PANTAGRUEL_DATA.gen[g].index) {
-          PANTAGRUEL_DATA.gen[g].produceMW = this._gen.newProduceMW
-          PANTAGRUEL_DATA.gen[g].pg = this._gen.newProduceMW / PANTAGRUEL_DATA.baseMVA
-          return
-        }
-      })
-
-      this._pantagruelData.next(PANTAGRUEL_DATA)
-
-      this._editsService.handleSidenavInEditMode()
-    }
-  }
 }
