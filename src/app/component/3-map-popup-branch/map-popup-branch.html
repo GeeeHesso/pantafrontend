@@ -1,5 +1,6 @@
 <!--TODO: card code duplicate-->
-<mat-card *ngIf="!this.editsService.mapService.devMode">
+<div *ngIf="!this.editsService.mapService.devMode" class="popupContainer">
+  <mat-card>
   <mat-card-header>
     <mat-card-title>
       {{ branchesFT[0].fromBus.name }} → {{ branchesFT[0].toBus.name }} ({{ branchesFT[0].fromBus.country }})
@@ -93,9 +94,13 @@
     </div>
   </mat-card-content>
 </mat-card>
+</div>
 
-<mat-tab-group mat-stretch-tabs="false" headerPosition="below" *ngIf="this.editsService.mapService.devMode">
-<mat-tab label="Summary">
+
+<mat-tab-group class="popupContainer"
+               mat-stretch-tabs="false" headerPosition="below"
+               *ngIf="this.editsService.mapService.devMode">
+<mat-tab label="Summary" >
     <mat-card>
       <mat-card-header>
         <mat-card-title>
@@ -191,6 +196,7 @@
       </mat-card-content>
     </mat-card>
   </mat-tab>
+
   <div *ngFor="let branch of branchesFT">
     <mat-tab *ngIf="branch" label="{{ branch.index }}">
       <div><b>BRANCH {{ branch.index }}</b><br>
