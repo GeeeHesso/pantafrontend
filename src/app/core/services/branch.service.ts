@@ -6,7 +6,7 @@ import { MapPopupBranch } from '../../component/3-map-popup-branch/map-popup-bra
 import { DEFAULT_COLOR_BRANCH, DEFAULT_WIDTH_BRANCH, INACTIVE_COLOR } from '../core.const'
 import { Branch } from '../models/branch.model'
 import { Pantagruel } from '../models/pantagruel'
-import { Polyline } from "leaflet";
+import {LatLng, Polyline} from "leaflet";
 
 /**
  * Draw branches and transformers
@@ -63,8 +63,13 @@ export class BranchService {
 
       // Center element when clicked
       branch.on('click', function (e: any) {
-        const latlng = map.mouseEventToLatLng(e.originalEvent)
-        map.panTo(latlng)
+        const latLng = map.mouseEventToLatLng(e.originalEvent)
+
+        const bounds = map.getBounds()
+        const offset = (bounds.getNorthWest().lat - bounds.getSouthWest().lat) / 5
+
+        const center = new LatLng(latLng.lat + offset, latLng.lng)
+        map.panTo(center)
       })
 
       // Add branch to the layer
@@ -96,8 +101,13 @@ export class BranchService {
 
           // Center element when clicked
           dashedBranch.on('click', function (e: any) {
-            const latlng = map.mouseEventToLatLng(e.originalEvent)
-            map.panTo(latlng)
+            const latLng = map.mouseEventToLatLng(e.originalEvent)
+
+            const bounds = map.getBounds()
+            const offset = (bounds.getNorthWest().lat - bounds.getSouthWest().lat) / 5
+
+            const center = new LatLng(latLng.lat + offset, latLng.lng)
+            map.panTo(center)
           })
 
           // Add branch to the layer

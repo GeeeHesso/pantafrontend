@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core'
 import { NgElement, WithProperties } from '@angular/elements'
 import * as L from 'leaflet'
-import {CircleMarker, LatLngExpression} from 'leaflet'
+import {CircleMarker, LatLng, LatLngExpression} from 'leaflet'
 import { MapPopupBusComponent } from '../../component/3-map-popup-bus/map-popup-bus.component'
 import {
   DEFAULT_COLOR_BUS,
@@ -58,7 +58,11 @@ export class BusService {
 
       // Center element when clicked
       busIcon.addEventListener('click', function () {
-        map.panTo(latLng)
+        const bounds = map.getBounds()
+        const offset = (bounds.getNorthWest().lat - bounds.getSouthWest().lat) / 5
+
+        const center = new LatLng(latLng[0] + offset, latLng[1])
+        map.panTo(center)
       })
 
       // Add icon to the map
