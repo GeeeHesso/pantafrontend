@@ -166,23 +166,34 @@ export class LayoutComponent implements OnInit {
     if (!this.mapService.isDataLoading$.getValue()){
       this.mapService.isDataLoading$.next(true)
       const year = this._dateInput.getFullYear()
-      const month = this._dateInput.getMonth()
+      const month = this._dateInput.getMonth() + 1
       const day = this._dateInput.getDate()
       const hour = this.timeInput
 
-      const dateTime = {
-        year: year,
-        month: month + 1,
-        day: day,
-        hour: hour,
+      // String date for check in entsoeAvailableDate
+      let hourStr = hour.toString()
+      if (hour<10){
+        hourStr = '0'+hour
       }
+      let dayStr = day.toString()
+      if (day<10){
+        dayStr = '0'+day
+      }
+      let monthStr = month.toString()
+      if (month<10){
+        monthStr = '0'+month
+      }
+      const stringToCompare = year+'-'+monthStr+'-'+dayStr+"T"+hourStr+':00:00.0'
 
-      const ISOString = new Date(year, month, day, hour).toISOString()
-      const stringToCompare = ISOString.toString().replace("000Z","0")
+      if(this.mapService.entsoeAvailableDate==undefined || this.mapService.entsoeAvailableDate?.includes(stringToCompare)){
+        const dateTime = {
+          year: year,
+          month: month,
+          day: day,
+          hour: hour,
+        }
 
-      if(this.mapService.entsoeAvailableDate==undefined || !this.mapService.entsoeAvailableDate.includes(stringToCompare)){
         this.mapService.askDataDateTime(dateTime)
-
         console.log(
           'POST API data : ' +
           dateTime.day +
