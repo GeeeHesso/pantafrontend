@@ -1,5 +1,5 @@
 <!--TODO: card code duplicate-->
-<mat-card *ngIf="!this.editsService.mapService.devMode">
+<mat-card *ngIf="!this.editsService.mapService.devMode" class="popupContainer">
   <mat-card-header>
     <mat-card-title>
       {{ buses[0].name }} ({{ buses[0].country }})
@@ -113,7 +113,9 @@
   </mat-card-content>
 </mat-card>
 
-<mat-tab-group mat-stretch-tabs="false" headerPosition="below" *ngIf="this.editsService.mapService.devMode">
+<mat-tab-group class="popupContainer"
+               mat-stretch-tabs="false" headerPosition="below"
+               *ngIf="this.editsService.mapService.devMode">
   <mat-tab label="Summary">
     <mat-card>
       <mat-card-header>
@@ -254,33 +256,45 @@
       <div *ngFor="let gen of bus.gens">
         <b>GEN {{ gen.index }}</b
         ><br />
-        status: {{ gen.gen_status }}<br />
-        mbase: {{ gen.mbase }}<br />
         pg: {{ gen.pg }}<br />
+        model: {{ gen.model }}<br />
+        qg: {{ gen.qg }}<br />
         pmax: {{ gen.pmax }}<br />
-        pmin: {{ gen.pmin }}<br />
-        type: {{ gen.category }}<br />
+        mbase: {{ gen.mbase }}<br />
+        vg: {{ gen.vg }}<br />
+        category: {{ gen.category }}<br />
+        cost: {{ gen.cost }}<br />
+        gen_status: {{ gen.gen_status }}<br />
+        qmax: {{ gen.qmax }}<br />
+        qmin: {{ gen.qmin }}<br />
         type: {{ gen.type }}<br />
+        pmin: {{ gen.pmin }}<br />
+        ncost: {{ gen.ncost }}<br />
       </div>
     </mat-tab>
   </span>
   <span *ngFor="let trans of transformers">
       <mat-tab label="T-{{trans.index}}" >
-      <b>BRANCH {{ trans.index }}</b
+      <b>TRANSFORMER {{ trans.index }}</b
       ><br />
-      br_r: {{ trans.br_r }}<br />
-      rate_a: {{ trans.rate_a }}<br />
-      pt: {{ trans.pt }}<br />
-      br_x: {{ trans.br_x }}<br />
-      f_bus: {{ trans.f_bus }}<br>
-      br_status: {{ trans.br_status }}<br>
-      t_bus: {{ trans.t_bus }}<br>
-      angmin: {{ trans.angmin }}<br />
-      angmax: {{ trans.angmax }}<br />
-      transformer: {{ trans.transformer }}<br />
-      qt: {{ trans.qt }}<br />
-      tap: {{ trans.tap }}<br />
-      pf: {{ trans.pf }}
+        br_r: {{ trans.br_r }}<br>
+        rate_a: {{ trans.rate_a }}<br>
+        pt: {{ trans.pt }}<br>
+        br_x: {{ trans.br_x }}<br>
+        g_to: {{ trans.g_to }}<br>
+        g_fr: {{ trans.g_fr }}<br>
+        b_fr: {{ trans.b_fr }}<br>
+        f_bus: {{ trans.f_bus }}<br>
+        br_status: {{ trans.br_status }}<br>
+        t_bus: {{ trans.t_bus }}<br>
+        b_to: {{ trans.b_to }}<br>
+        qf: {{ trans.qf }}<br>
+        angmin: {{ trans.angmin }}<br>
+        angmax: {{ trans.angmax }}<br>
+        transformer: {{ trans.transformer }}<br>
+        qt: {{ trans.qt }}<br>
+        tap: {{ trans.tap }}<br>
+        pf: {{ trans.pf }}
   </mat-tab>
   </span>
 </mat-tab-group>

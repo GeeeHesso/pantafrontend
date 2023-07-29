@@ -249,7 +249,7 @@ export class DataService {
             index = this.COUNTRIES.push({alpha: data.bus[b].country, countryName: countryName, pd: 0, qd: 0 }) -1
           }
           this.COUNTRIES[index].pd = this.COUNTRIES[index].pd + data.load[l].pd
-          this.COUNTRIES[index].qd = this.COUNTRIES[index].qd + data.load[l].qd
+          //this.COUNTRIES[index].qd = this.COUNTRIES[index].qd + data.load[l].qd
           return
         }
       })
