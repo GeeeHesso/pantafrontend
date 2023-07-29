@@ -3,12 +3,15 @@
     width: 30px
   }
 
-  mat-card {
-    padding: 0;
-    box-shadow: none !important;
+  .popupContainer {
     overflow: auto;
     max-height: 300px;
     min-width: 280px;
+  }
+
+  mat-card {
+    padding: 0;
+    box-shadow: none !important;
   }
 
   mat-card-content, mat-card-header {

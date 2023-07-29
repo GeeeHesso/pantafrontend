@@ -452,7 +452,7 @@ export class DialogCountry {
           case 'alpha': return this.compare(a.alpha, b.alpha, isAsc);
           case 'name': return this.compare(a.countryName, b.countryName, isAsc);
           case 'pd': return this.compare(a.pd, b.pd, isAsc);
-          case 'qd': return this.compare(a.qd, b.qd, isAsc);
+          //case 'qd': return this.compare(a.qd, b.qd, isAsc);
           default: return 0;
         }
     })
