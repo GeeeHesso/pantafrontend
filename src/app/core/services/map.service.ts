@@ -272,15 +272,7 @@ export class MapService {
 
     this._http.post<Pantagruel>(URL_API_BASE+url, data).subscribe({
       next: (resultData) => {        this.showSnackbar(
-        'SUCCESS with API : EDITED data from ' +
-        resultData.date.day +
-        '/' +
-        resultData.date.month +
-        '/' +
-        resultData.date.year +
-        ' (DD/MM/YYYY) ' +
-        resultData.date.hour +
-        ':00',
+        'SUCCESS with API : EDITED data.'
       )
 
         const formattedPantagrualData = this._getFormattedPantagruelData(resultData)
@@ -319,14 +311,15 @@ export class MapService {
     console.warn('There was an ERROR with HTTP request', error)
 
     if (error.status == 422) {
-      this.showSnackbar('Error ' + error.status + ' : data not valid')
+      this.showSnackbar('Error ' + error.status + ' : data not valid.')
       this.resetData()
+      // Reset value in side panel Edits
+      this.dataService.editedBus$.next([])
 
     } else if (error.status == 500) {
         this.showSnackbar(
-          'Error : ' + error.error +' LAST LOADED data are displayed',
+          'Error : ' + error.error
         )
-        this._pantagruelData.next(this._lastResultData)
 
       // Error 0 is when the API cannot be accessed
     } else if (error.status == 0) {
@@ -335,7 +328,7 @@ export class MapService {
         this.showSnackbar(
           'Error ' +
             error.status +
-            ' :  the API could not be accessed. The LOCAL data are displayed',
+            ' :  the API could not be accessed. The LOCAL data are displayed.',
         )
 
         this._http.get<Pantagruel>(URL_LOCAL_GRID).subscribe((data) => {
@@ -355,13 +348,13 @@ export class MapService {
           this.showSnackbar(
             'Error ' +
             error.status +
-            ' :  the API could not be accessed. LAST LOADED data are displayed',
+            ' :  the API could not be accessed. LAST LOADED data are displayed.',
           )
           this._pantagruelData.next(this._lastResultData)
       }
     } else {
       //ToDo: simulated this case
-      this.showSnackbar('Error with data : ' + error.statusText + ' (' + error.status + ')')
+      this.showSnackbar('Other error with data : ' + error.statusText + ' (' + error.status + ').')
       this._pantagruelData.next(this._lastResultData)
       this.isDataLoading$.next(false)
       return
