@@ -92,17 +92,21 @@
     <mat-icon>edit_location</mat-icon>
   </button>
 
-  <!-- In normal and edits mode -->
+  <!-- In normal and edits mode if edition made -->
   <button mat-icon-button class="icon" aria-label="Share" title="Create a shareable link"
-          [hidden]="this.mapService.scenarioMode" (click)="handleButtonShareScenario()">
+          [hidden]="this.mapService.scenarioMode ||
+          this.mapService.dataService.editedBus$.getValue().length!==0"
+          (click)="handleButtonShareScenario()">
     <mat-icon>share</mat-icon>
   </button>
-
-  <!-- In all mode -->
   <button mat-icon-button class="icon" aria-label="Download" title="Download image"
+          [hidden]="this.mapService.scenarioMode ||
+          this.mapService.dataService.editedBus$.getValue().length!==0"
           (click)="handleButtonExportImage()">
     <mat-icon>download</mat-icon>
   </button>
+
+  <!-- In all mode (normal, edits, scenario) -->
   <button mat-icon-button class="icon" aria-label="Settings" title="Display settings"
           (click)="handleButtonOptions()">
     <mat-icon>settings</mat-icon>
