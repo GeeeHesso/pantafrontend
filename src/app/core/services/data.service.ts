@@ -155,16 +155,15 @@ export class DataService {
   private setTotalProdCons(data: Pantagruel): void {
     this.TOTAL_PROD = this._getTotalProduction(data.gen)
     this.TOTAL_CONS = this._getTotalConsumption(data.load)
-    this.editedTotalProd$.next(Math.round((this.TOTAL_PROD+ Number.EPSILON) * 100) / 100)
-    this.editedTotalCons$.next(Math.round((this.TOTAL_CONS+ Number.EPSILON) * 100) / 100)
+    this.resetTotalEditedProdCons()
   }
 
   /**
    * Reset edited total of production and consumption
    */
   public resetTotalEditedProdCons(){
-    this.editedTotalProd$.next(this.TOTAL_PROD)
-    this.editedTotalCons$.next(this.TOTAL_CONS)
+    this.editedTotalProd$.next(Math.round((this.TOTAL_PROD+ Number.EPSILON) * 100) / 100)
+    this.editedTotalCons$.next(Math.round((this.TOTAL_CONS+ Number.EPSILON) * 100) / 100)
   }
 
   /**
