@@ -34,6 +34,8 @@ export class MapService {
   public selectedOptions: MapOptions = DEFAULT_OPTIONS
 
   public entsoeAvailableDate!: [String]
+  public minDate: Date = new Date(2015, 0, 1)
+  public maxDate: Date = new Date(2023, 1, 28)
   private _originalData!: Pantagruel
   private _lastResultData!: Pantagruel
   constructor(
@@ -137,6 +139,8 @@ export class MapService {
     this._http.get<any>(URL_API_AVAILABLE_DATES).subscribe({
       next: (data) => {
         this.entsoeAvailableDate = data
+        this.minDate = new Date(data[0])
+        this.maxDate = new Date(data[data.length-1])
       },
       error: (error) => {
         console.warn('There was an error when request available date.', error)

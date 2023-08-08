@@ -64,8 +64,6 @@ import domToImageMore from 'dom-to-image-more';
 })
 export class LayoutComponent implements OnInit {
   @ViewChild('sidenav', { static: false }) sidenav!: MatSidenav
-  public minDate: Date
-  public maxDate: Date
   public defaultDate!: FormControl
   public timeInput!: number
   public title!: string
@@ -81,9 +79,6 @@ export class LayoutComponent implements OnInit {
     private _dialog: MatDialog,
     private _router: Router,
   ) {
-    this.minDate = new Date(2015, 0, 1)
-    this.maxDate = new Date(2023, 1, 28)
-
     this._router.events.subscribe((routerData) => {
       if (routerData instanceof ResolveEnd) {
 
@@ -206,7 +201,11 @@ export class LayoutComponent implements OnInit {
           ':00',
         )
       } else {
-        console.warn("Date not in the available ENTSO-E data.")
+        console.warn("Date "+
+          'POST API data : ' +
+          day +  '/' + month + '/' + year + ' ' +
+          hour + ':00' +
+          " not in the available ENTSO-E data.")
         this.mapService.showSnackbar("Date not in the available ENTSO-E data.")
         this.mapService.isDataLoading$.next(false)
       }
