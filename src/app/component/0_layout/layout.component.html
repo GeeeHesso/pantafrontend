@@ -17,8 +17,8 @@
       <input
         id="date"
         matInput
-        [min]="minDate"
-        [max]="maxDate"
+        [min]="this.mapService.minDate"
+        [max]="this.mapService.maxDate"
         [matDatepicker]="$any(picker)"
         [formControl]="defaultDate"
         (dateInput)="dateChange($event)"
