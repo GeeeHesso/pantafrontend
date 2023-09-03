@@ -3,11 +3,18 @@
 }
 
 mat-toolbar{
+  z-index: 2;
+  position: sticky;
+}
+
+#toolbartop{
   display: flex;
   justify-content: space-between;
-  position: sticky;
   top: 0;
-  z-index: 2;
+}
+#toolbarbottom{
+  justify-content: center;
+  bottom:0;
 }
 
 legend{
@@ -15,7 +22,7 @@ legend{
 }
 #optionsBlock{
   padding: 10px;
-  //width: 350px;
+  width: 350px;
 }
 
 mat-slide-toggle{

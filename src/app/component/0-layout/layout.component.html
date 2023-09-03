@@ -1,5 +1,8 @@
-<mat-toolbar color="primary">
-  <span>PanTaGruEl App</span>
+<mat-toolbar [color]="!this.mapService.selectedOptions.devMode ? 'primary' : 'accent'">
+  <span>PanTaGruEl App
+    <span *ngIf="this.mapService.selectedOptions.devMode"> - DEV MODE</span>
+  </span>
+
   <span class="spacer"></span>
 
   <!-- In scenario mode -->

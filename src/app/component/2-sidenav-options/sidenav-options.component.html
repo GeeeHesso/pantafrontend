@@ -1,6 +1,5 @@
 <div id="options">
-
-  <mat-toolbar>
+  <mat-toolbar id="toolbartop">
     <button mat-raised-button aria-label="Undo" title="Show default map"
             (click)="resetOptions()">
       <mat-icon>undo</mat-icon>
@@ -375,7 +374,17 @@
         <circle cx="5px" cy="5px" r="3px"
                 fill="white"/>
       </svg>
+
     </fieldset>
+    <br>
   </div>
 
+  <mat-toolbar id="toolbarbottom">
+    <mat-slide-toggle [checked]="mapService.selectedOptions.devMode"
+                      [color]="!this.mapService.selectedOptions.devMode ? 'primary' : 'accent'"
+                      (change)="this.changeDevMode($event.source.checked)">
+      Dev mode</mat-slide-toggle>
+  </mat-toolbar>
 </div>
+
+

@@ -8,8 +8,8 @@ import { BehaviorSubject } from 'rxjs'
 import { AppComponent } from './app.component'
 import { MapPopupBranch } from './component/3-map-popup-branch/map-popup-branch'
 import { MapPopupBusComponent } from './component/3-map-popup-bus/map-popup-bus.component'
-import { LayoutComponent } from './component/0_layout/layout.component'
-import { PANTAGRUEL_DATA } from './core/core.const'
+import { LayoutComponent } from './component/0-layout/layout.component'
+import {PANTAGRUEL_DATA} from './core/core.const'
 import {MatFormFieldModule} from "@angular/material/form-field"
 import {MatDialogModule} from "@angular/material/dialog";
 import {routingModule} from "./core/routing.module";
