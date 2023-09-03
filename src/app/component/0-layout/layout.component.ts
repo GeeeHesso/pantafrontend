@@ -12,10 +12,10 @@ import { MatSelectModule } from '@angular/material/select'
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav'
 import { MatToolbarModule } from '@angular/material/toolbar'
 import { BehaviorSubject,} from 'rxjs'
-import { PANTAGRUEL_DATA, URL_API_AC_OPF_COUNTRY, URL_API_DC_OPF_COUNTRY } from '../../core/core.const'
+import {PANTAGRUEL_DATA} from '../../core/core.const'
 import { Pantagruel } from '../../core/models/pantagruel'
 import { MapService } from '../../core/services/map.service'
-import { MapComponent } from '../1_map/map.component'
+import { MapComponent } from '../1-map/map.component'
 import { getDownloadURL, ref as refStorage, uploadString} from "firebase/storage"
 import { ref as refDb, set, get, child} from "firebase/database";
 import { MatDialog, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
@@ -84,10 +84,17 @@ export class LayoutComponent implements OnInit {
 
         this.mapService.initOptionsFromLS()
 
-        if (this._window.location.origin.includes("dev")
+
+        /*if (this.mapService.selectedOptions.devMode){
+          this.mapService.URL_API_BASE = 'http://127.0.0.1:8080/'
+        } else {
+          this.mapService.URL_API_BASE = 'https://pantagruelapi.p645.hevs.ch/'
+        }
+
+      if (this._window.location.origin.includes("dev")
           || this._window.location.origin.includes("localhost")) {
           this.mapService.devMode = true
-        }
+        }*/
 
         // In case of normal app (not scenario url)
         if (!routerData.url.includes("?scenario=")) {
@@ -473,9 +480,9 @@ export class DialogCountry {
         pantagruel.country[alpha] = country
       }
 
-      let url = URL_API_DC_OPF_COUNTRY
+      let url = this.mapService.URL_API_DC_OPF_COUNTRY
       if (current == "AC"){
-        url = URL_API_AC_OPF_COUNTRY
+        url = this.mapService.URL_API_AC_OPF_COUNTRY
       }
       this.mapService.askDataDispatchCountry(pantagruel, url)
       this.dialogRef.close()

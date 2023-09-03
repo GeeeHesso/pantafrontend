@@ -63,8 +63,15 @@ export class SidenavOptionsComponent {
    * Reset display to last saved made by user
    */
   reloadOptions(): void {
-    this.mapService.selectedOptions = Object.assign({}, this.mapService.userOptions)
-    this.applyOptions(this.mapService.userOptions)
+    const OPTION_LS = localStorage.getItem('Display options')
+    this.mapService.selectedOptions = Object.assign({}, JSON.parse(OPTION_LS!))
+    this.applyOptions(JSON.parse(OPTION_LS!))
     this.mapService.map.flyTo(this.mapService.userOptions.center, this.mapService.userOptions.zoom)
+    this.mapService.updateUrl()
+  }
+
+  changeDevMode(checked: boolean): void {
+    this.mapService.selectedOptions.devMode = checked
+    this.mapService.updateUrl()
   }
 }

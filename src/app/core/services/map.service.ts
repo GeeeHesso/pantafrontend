@@ -4,10 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar'
 import * as L from 'leaflet'
 import { BehaviorSubject } from 'rxjs'
 import {
-  DEFAULT_OPTIONS, URL_API_BASE,
-  URL_API_AVAILABLE_DATES,
-  URL_API_DC_OPF_ENTSOE,
-  URL_API_DEFAULT_GRID,
+  DEFAULT_OPTIONS,
   PANTAGRUEL_DATA,
   URL_LOCAL_GRID,
 } from '../core.const'
@@ -26,7 +23,13 @@ import { DataService } from './data.service'
 export class MapService {
   public map!: L.Map
   public scenarioMode: boolean = false
-  public devMode: boolean = false
+
+  public URL_API_BASE ! : string
+  public URL_API_DEFAULT_GRID ! : string
+  public URL_API_AVAILABLE_DATES ! : string
+  public URL_API_DC_OPF_COUNTRY! : string
+  public URL_API_AC_OPF_COUNTRY! : string
+  public URL_API_DC_OPF_ENTSOE! : string
 
   public isDataLoading$: BehaviorSubject<boolean> = new BehaviorSubject(true)
 
@@ -59,6 +62,7 @@ export class MapService {
     } else {
       this.selectedOptions = Object.assign({}, DEFAULT_OPTIONS)
     }
+    this.updateUrl()
   }
 
   /**
@@ -80,6 +84,20 @@ export class MapService {
     tiles.addTo(this.map)
 
     this._getAvailableDate()
+  }
+
+  public updateUrl():void {
+    if (this.selectedOptions.devMode){
+      this.URL_API_BASE = 'http://127.0.0.1:8080/'
+    }else {
+      this.URL_API_BASE = 'https://pantagruelapi.p645.hevs.ch/'
+    }
+    console.log("URL of the API is now: "+this.URL_API_BASE)
+    this.URL_API_DEFAULT_GRID = this.URL_API_BASE + 'networks/pantagruel'
+    this.URL_API_AVAILABLE_DATES = this.URL_API_BASE + 'entsoe/available_dates'
+    this.URL_API_DC_OPF_COUNTRY = this.URL_API_BASE + 'opf/dc_opf_country'
+    this.URL_API_AC_OPF_COUNTRY = this.URL_API_BASE + 'opf/ac_opf_country'
+    this.URL_API_DC_OPF_ENTSOE = this.URL_API_BASE + 'panta/dc_opf_entsoe'
   }
 
   /**
@@ -136,7 +154,7 @@ export class MapService {
    * Get all available date of ENTSOE data set
    */
   private _getAvailableDate(): any {
-    this._http.get<any>(URL_API_AVAILABLE_DATES).subscribe({
+    this._http.get<any>(this.URL_API_AVAILABLE_DATES).subscribe({
       next: (data) => {
         this.entsoeAvailableDate = data
         this.minDate = new Date(data[0])
@@ -155,7 +173,7 @@ export class MapService {
    * of by default ask the API for default data
    * @param url where retrieve json file
    */
-  public getData(url: string = URL_API_DEFAULT_GRID): void {
+  public getData(url: string = this.URL_API_DEFAULT_GRID): void {
     this.isDataLoading$.next(true)
 
     this._http.get<Pantagruel>(url).subscribe({
@@ -170,7 +188,7 @@ export class MapService {
         if (this.scenarioMode){
           //If URL does not correspond to a file in Firebase, it redirects to /
           // and ask again getData
-          if (this.scenarioMode && url === URL_API_DEFAULT_GRID){
+          if (this.scenarioMode && url === this.URL_API_DEFAULT_GRID){
             this.showSnackbar("This scenario doesn't exist")
             this.scenarioMode = false
           } else {
@@ -200,12 +218,13 @@ export class MapService {
    * @param date after selection
    */
   public askDataDateTime(date: any): void {
+    console.log(this.URL_API_BASE)
     this.showSnackbar('Requesting API (with date)...')
 
     const data = this._pantagruelData.getValue()
     data.date = date // Change the only value that is important for the API
 
-    this._http.post<Pantagruel>(URL_API_DC_OPF_ENTSOE, data).subscribe({
+    this._http.post<Pantagruel>(this.URL_API_DC_OPF_ENTSOE, data).subscribe({
       next: (resultData: Pantagruel) => {
         const formattedPantagruelData = this._getFormattedPantagruelData(resultData)
         this._pantagruelData.next(formattedPantagruelData)
@@ -274,7 +293,7 @@ export class MapService {
 
     const data = this._pantagruelData.getValue()
 
-    this._http.post<Pantagruel>(URL_API_BASE+url, data).subscribe({
+    this._http.post<Pantagruel>(this.URL_API_BASE+url, data).subscribe({
       next: (resultData) => {        this.showSnackbar(
         'SUCCESS with API : EDITED data.'
       )
