@@ -201,11 +201,11 @@ export class DataService {
     let isSameAsOriginal = true
 
     // Get all branch (line, transformer) connect to the bus
-    const transformers: Branch[] = []
+    const branchs: Branch[] = []
     const data = this._pantagruelData.getValue()
     Object.keys(data.branch).forEach((br) => {
       if (indexBus == data.branch[br].fromBus.index || indexBus == data.branch[br].toBus.index) {
-        transformers.push(data.branch[br])
+        branchs.push(data.branch[br])
       }
     })
 
@@ -221,8 +221,8 @@ export class DataService {
             isSameAsOriginal = false
           }
         })
-        transformers.forEach((t)=>{
-          if (t.originalStatus != t.br_status){
+        branchs.forEach((br)=>{
+          if (br.originalStatus != br.br_status){
             isSameAsOriginal = false
           }
         })
