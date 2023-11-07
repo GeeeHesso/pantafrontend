@@ -54,15 +54,21 @@ export class SidenavEditsComponent implements OnInit{
       this.editsService.mapService.dataService.editedProdMinusEditedCons$.next(differenceRounded)
     })
 
+    // Init data at first edition
+    let data = this._pantagruelData.getValue()
+    
     // Add all lines at a bus coord at each modification of editedBus
     // Shown in html only if value is not the same as original
-    const data = this._pantagruelData.getValue()
-    this.editsService.mapService.dataService.editedBus$.subscribe((val: Bus[]) => {
-      if (val.length==0){
+    this.editsService.mapService.dataService.editedBus$.subscribe((buses: Bus[]) => {
+      
+      // if dataService.editedBus$ has been reset "No change" is shown and reload actual data (edited after Calculate button)
+      if (buses.length==0){
         this.editsService.editionMade = false
+        data = this._pantagruelData.getValue()
       }
+
       this.editedBusPoint = []
-      val.forEach((b) => {
+      buses.forEach((b) => {
         const busPoint: BusPoint = {bus: b, lines: [], transfo: []}
         Object.keys(data.branch).forEach((br) => {
           if (data.branch[br].transformer) {
