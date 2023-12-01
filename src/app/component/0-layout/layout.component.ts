@@ -33,10 +33,17 @@ import { MatSortModule, Sort } from "@angular/material/sort";
 import domToImageMore from 'dom-to-image-more';
 
 
-/**
- * Main layout contains toolbar
- * calls side panels, map, dialog window
- */
+/*******************************************************************
+ * * Copyright         : 2023 Gwenaëlle Gustin
+ * * Description       : Main layout contains toolbar,
+ * *                     calls side panels, map, dialog window
+ * *
+ * * Revision History  :
+ * * Date				  Author    		      Comments
+ * * ---------------------------------------------------------------------------
+ * * 07/07/2014		Gwenaëlle Gustin		Created.
+ * *
+******************************************************************/
 @Component({
   selector: 'app-layout',
   templateUrl: './layout.component.html',
@@ -83,18 +90,6 @@ export class LayoutComponent implements OnInit {
       if (routerData instanceof ResolveEnd) {
 
         this.mapService.initOptionsFromLS()
-
-
-        /*if (this.mapService.selectedOptions.devMode){
-          this.mapService.URL_API_BASE = 'http://127.0.0.1:8080/'
-        } else {
-          this.mapService.URL_API_BASE = 'https://pantagruelapi.p645.hevs.ch/'
-        }
-
-      if (this._window.location.origin.includes("dev")
-          || this._window.location.origin.includes("localhost")) {
-          this.mapService.devMode = true
-        }*/
 
         // In case of normal app (not scenario url)
         if (!routerData.url.includes("?scenario=")) {
@@ -149,6 +144,13 @@ export class LayoutComponent implements OnInit {
       this._dateInput = date
       this.timeInput = date.getHours()
     })
+  }
+
+  /**
+   * Handle button to provide consumption by country
+   */
+  public handleButtonUpload(): void {
+    this._dialog.open(DialogUpload)
   }
 
   /**
@@ -352,6 +354,36 @@ export class DialogImage {
   }
 }
 
+@Component({
+  selector: 'dialog-upload',
+  templateUrl: 'dialog-upload.html',
+  standalone: true,
+  imports: [MatDialogModule, MatFormFieldModule, MatInputModule, FormsModule, MatButtonModule, NgIf, ReactiveFormsModule],
+})
+export class DialogUpload {
+  public file: any
+  constructor(
+    public dialogRef: MatDialogRef<DialogLink>,
+    @Inject(PANTAGRUEL_DATA) private _pantagruelData: BehaviorSubject<Pantagruel>,
+    @Inject(Window) private _window: Window,
+    public mapService: MapService,
+  ) {}
+
+  public onCancelClick(): void {
+    this.dialogRef.close();
+  }
+
+  public fileLoaded(event:any):void {
+    console.log(event.files)
+    this.file = event.files
+  }
+
+  public onUploadClick(): void {
+    this.mapService.getData(this.file)
+  }
+
+
+}
 
 @Component({
   selector: 'dialog-link',
