@@ -104,7 +104,7 @@ export class MapService {
    * Display data on the map according to option
    */
   public drawOnMap(option: MapOptions = this.selectedOptions): void {
-    const PANTAGRUEL_DATA = this._pantagruelData.getValue()
+    const PANTAGRUEL_DATA: Pantagruel = this._pantagruelData.getValue()
 
     this.clearMap()
     if (option.showBranch)
